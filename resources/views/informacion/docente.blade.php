@@ -515,7 +515,6 @@
 
 @push('scripts')
 <script>
-    // Ubigeo simulado
     const ubigeo = {
         'LIMA': {
             departamentos: ['LIMA', 'CAJATAMBO', 'HUARAL', 'HUAROCHIRI', 'KAÑARIS', 'OYÓN', 'YAUYOS'],
@@ -545,7 +544,8 @@
     let contadorFormacion = 0;
 
     $(document).ready(function() {
-        // Inicializar combos de nacimiento
+        cargarInformacion();
+
         $('#paisNacimiento').on('change', function() {
             const pais = $(this).val();
             if (pais === 'PERU') {
@@ -559,16 +559,13 @@
         });
 
         $('#departamentoNacimiento').on('change', function() {
-            const depto = $(this).val();
-            cargarProvincias('provinciaNacimiento', depto);
+            cargarProvincias('provinciaNacimiento', $(this).val());
         });
 
         $('#provinciaNacimiento').on('change', function() {
-            const prov = $(this).val();
-            cargarDistritos('distritoNacimiento', prov);
+            cargarDistritos('distritoNacimiento', $(this).val());
         });
 
-        // Inicializar combos de domicilio
         $('#paisDomicilio').on('change', function() {
             const pais = $(this).val();
             if (pais === 'PERU') {
@@ -582,126 +579,76 @@
         });
 
         $('#departamentoDomicilio').on('change', function() {
-            const depto = $(this).val();
-            cargarProvincias('provinciaDomicilio', depto);
+            cargarProvincias('provinciaDomicilio', $(this).val());
         });
 
         $('#provinciaDomicilio').on('change', function() {
-            const prov = $(this).val();
-            cargarDistritos('distritoDomicilio', prov);
+            cargarDistritos('distritoDomicilio', $(this).val());
         });
 
-        // Guardar domicilio
         $('#guardarDomicilio').on('click', function() {
             contadorDomicilio++;
-            const pais = $('#paisDomicilio').val();
-            const depto = $('#departamentoDomicilio').val() || '-';
-            const prov = $('#provinciaDomicilio').val() || '-';
-            const dist = $('#distritoDomicilio').val() || '-';
-            const dirExt = $('#direccionExtranjeraDomicilio').val() || '-';
-            const tipoVia = $('#tipoVia').val() || '-';
-            const nomVia = $('#nombreVia').val() || '-';
-            const tipo = $('#tipoInmueble').val() || '-';
-            const num = $('#numeroInmueble').val() || '-';
-
-            $('#domicilioBody').append(`
-                <tr>
-                    <td class="text-center">${contadorDomicilio}</td>
-                    <td>${pais}</td>
-                    <td>${dirExt}</td>
-                    <td>${depto}</td>
-                    <td>${prov}</td>
-                    <td>${dist}</td>
-                    <td>${tipoVia}</td>
-                    <td>${nomVia}</td>
-                    <td>${tipo}</td>
-                    <td>${num}</td>
-                    <td>
-                        <button class="btn btn-danger btn-sm btn-eliminar-domicilio">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `);
-
+            const row = '<tr>' +
+                '<td class="text-center">' + contadorDomicilio + '</td>' +
+                '<td>' + ($('#paisDomicilio').val() || '-') + '</td>' +
+                '<td>' + ($('#direccionExtranjeraDomicilio').val() || '-') + '</td>' +
+                '<td>' + ($('#departamentoDomicilio').val() || '-') + '</td>' +
+                '<td>' + ($('#provinciaDomicilio').val() || '-') + '</td>' +
+                '<td>' + ($('#distritoDomicilio').val() || '-') + '</td>' +
+                '<td>' + ($('#tipoVia').val() || '-') + '</td>' +
+                '<td>' + ($('#nombreVia').val() || '-') + '</td>' +
+                '<td>' + ($('#tipoInmueble').val() || '-') + '</td>' +
+                '<td>' + ($('#numeroInmueble').val() || '-') + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-domicilio"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            $('#domicilioBody').append(row);
             bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
             $('#modalDomicilio input, #modalDomicilio select').val('');
             alertify.success('Domicilio agregado correctamente');
         });
 
-        // Guardar familiar
         $('#guardarFamiliar').on('click', function() {
             contadorFamiliar++;
-            const nombre = $('#nombreFamiliar').val() || '-';
-            const parentesco = $('#parentesco').val() || '-';
-            const fechaNac = $('#fechaNacFamiliar').val() || '-';
-            const estCivil = $('#estadoCivilFamiliar').val() || '-';
-            const nivelEst = $('#nivelEstudios').val() || '-';
-            const ocupacion = $('#ocupacion').val() || '-';
-            const depende = $('input[name="depende"]:checked').val() === 'S' ? 'Sí' : 'No';
-
-            $('#familiaresBody').append(`
-                <tr>
-                    <td class="text-center">${contadorFamiliar}</td>
-                    <td>${nombre}</td>
-                    <td>${parentesco}</td>
-                    <td>${fechaNac}</td>
-                    <td>${estCivil}</td>
-                    <td>${nivelEst}</td>
-                    <td>${ocupacion}</td>
-                    <td class="text-center">${depende}</td>
-                    <td>
-                        <button class="btn btn-danger btn-sm btn-eliminar-familiar">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `);
-
+            const depende = $('input[name="depende"]:checked').val() === 'S' ? 'Si' : 'No';
+            const row = '<tr>' +
+                '<td class="text-center">' + contadorFamiliar + '</td>' +
+                '<td>' + ($('#nombreFamiliar').val() || '-') + '</td>' +
+                '<td>' + ($('#parentesco').val() || '-') + '</td>' +
+                '<td>' + ($('#fechaNacFamiliar').val() || '-') + '</td>' +
+                '<td>' + ($('#estadoCivilFamiliar').val() || '-') + '</td>' +
+                '<td>' + ($('#nivelEstudios').val() || '-') + '</td>' +
+                '<td>' + ($('#ocupacion').val() || '-') + '</td>' +
+                '<td class="text-center">' + depende + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            $('#familiaresBody').append(row);
             bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
             $('#modalFamiliar input, #modalFamiliar select').val('');
             alertify.success('Familiar agregado correctamente');
         });
 
-        // Guardar formación
         $('#guardarFormacion').on('click', function() {
             contadorFormacion++;
-            const tipo = $('#tipoFormacion').val() || '-';
-            const pais = $('#paisFormacion').val() || '-';
-            const universidad = $('#universidad').val() || '-';
-            const especialidad = $('#especialidad').val() || '-';
-            const fechaIni = $('#fechaInicioFormacion').val() || '-';
-            const fechaFin = $('#fechaFinalFormacion').val() || '-';
-            const grado = $('#gradoObtenido').val() || '-';
             const doc = $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '-';
-            const observacion = $('#observacionFormacion').val() || '-';
-
-            $('#formacionBody').append(`
-                <tr>
-                    <td class="text-center">${contadorFormacion}</td>
-                    <td>${tipo}</td>
-                    <td>${pais}</td>
-                    <td>${universidad}</td>
-                    <td>${especialidad}</td>
-                    <td>${fechaIni}</td>
-                    <td>${fechaFin}</td>
-                    <td>${grado}</td>
-                    <td>${doc}</td>
-                    <td>${observacion}</td>
-                    <td>
-                        <button class="btn btn-danger btn-sm btn-eliminar-formacion">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `);
-
+            const row = '<tr>' +
+                '<td class="text-center">' + contadorFormacion + '</td>' +
+                '<td>' + ($('#tipoFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#paisFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#universidad').val() || '-') + '</td>' +
+                '<td>' + ($('#especialidad').val() || '-') + '</td>' +
+                '<td>' + ($('#fechaInicioFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#fechaFinalFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#gradoObtenido').val() || '-') + '</td>' +
+                '<td>' + doc + '</td>' +
+                '<td>' + ($('#observacionFormacion').val() || '-') + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            $('#formacionBody').append(row);
             bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
             $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
-            alertify.success('Formación agregada correctamente');
+            alertify.success('Formacion agregada correctamente');
         });
 
-        // Eliminar registros
         $(document).on('click', '.btn-eliminar-domicilio', function() {
             $(this).closest('tr').remove();
             alertify.warning('Domicilio eliminado');
@@ -714,39 +661,200 @@
 
         $(document).on('click', '.btn-eliminar-formacion', function() {
             $(this).closest('tr').remove();
-            alertify.warning('Formación eliminada');
+            alertify.warning('Formacion eliminada');
         });
     });
 
+    function cargarInformacion() {
+        fetch('/json/informacion.json')
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Error HTTP ' + response.status + ': ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                renderizarDatosPersonales(data.datosPersonales || {});
+                renderizarDomicilio(data.domicilios || []);
+                renderizarFamiliares(data.familiares || []);
+                renderizarFormacion(data.formacion || []);
+            })
+            .catch(function(error) {
+                console.error('Error al cargar informacion.json:', error);
+                alertify.error('Error al cargar datos: ' + error.message);
+            });
+    }
+
+    function renderizarDatosPersonales(dp) {
+        if (!dp || Object.keys(dp).length === 0) return;
+
+        $('#sexo').val(dp.sexo || '');
+        $('#fechaNacimiento').val(dp.fechaNacimiento || '');
+        $('#dni').val(dp.dni || '');
+        $('#telefonoFijo').val(dp.telefonoFijo || '');
+        $('#celular').val(dp.celular || '');
+        $('#ruc').val(dp.ruc || '');
+        $('#libMilitar').val(dp.libMilitar || '');
+        $('#brevete').val(dp.brevete || '');
+        $('#estadoCivil').val(dp.estadoCivil || '');
+        $('#fechaMatrimonio').val(dp.fechaMatrimonio || '');
+        $('#grupoSanguineo').val(dp.grupoSanguineo || '');
+        $('#email').val(dp.email || '');
+
+        if (dp.lugarNacimiento) {
+            var ln = dp.lugarNacimiento;
+            $('#paisNacimiento').val(ln.pais || '').trigger('change');
+
+            setTimeout(function() {
+                $('#departamentoNacimiento').val(ln.departamento || '').trigger('change');
+
+                setTimeout(function() {
+                    $('#provinciaNacimiento').val(ln.provincia || '').trigger('change');
+
+                    setTimeout(function() {
+                        $('#distritoNacimiento').val(ln.distrito || '').trigger('change');
+                    }, 100);
+                }, 100);
+            }, 100);
+        }
+    }
+
+    function renderizarDomicilio(domicilios) {
+        var tbody = $('#domicilioBody');
+        tbody.empty();
+
+        if (!domicilios || domicilios.length === 0) {
+            tbody.html(
+                '<tr><td colspan="11" class="text-center text-muted py-3">' +
+                '<i class="fas fa-home fa-2x mb-2 d-block"></i>' +
+                'No hay registros de domicilio.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        domicilios.forEach(function(d) {
+            var row = '<tr>' +
+                '<td class="text-center">' + d.orden + '</td>' +
+                '<td>' + d.pais + '</td>' +
+                '<td>' + d.dirExtranjera + '</td>' +
+                '<td>' + d.departamento + '</td>' +
+                '<td>' + d.provincia + '</td>' +
+                '<td>' + d.distrito + '</td>' +
+                '<td>' + d.tipoVia + '</td>' +
+                '<td>' + d.nombreVia + '</td>' +
+                '<td>' + d.tipo + '</td>' +
+                '<td>' + d.numeroInmueble + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-domicilio"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+
+        contadorDomicilio = domicilios.reduce(function(max, d) {
+            return d.orden > max ? d.orden : max;
+        }, 0);
+    }
+
+    function renderizarFamiliares(familiares) {
+        var tbody = $('#familiaresBody');
+        tbody.empty();
+
+        if (!familiares || familiares.length === 0) {
+            tbody.html(
+                '<tr><td colspan="9" class="text-center text-muted py-3">' +
+                '<i class="fas fa-users fa-2x mb-2 d-block"></i>' +
+                'No hay familiares registrados.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        familiares.forEach(function(f) {
+            var depende = f.depende === 'S' ? 'Si' : 'No';
+            var row = '<tr>' +
+                '<td class="text-center">' + f.id + '</td>' +
+                '<td>' + f.nombre + '</td>' +
+                '<td>' + f.parentesco + '</td>' +
+                '<td>' + f.fechaNacimiento + '</td>' +
+                '<td>' + f.estadoCivil + '</td>' +
+                '<td>' + f.nivelEstudios + '</td>' +
+                '<td>' + f.ocupacion + '</td>' +
+                '<td class="text-center">' + depende + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+
+        contadorFamiliar = familiares.reduce(function(max, f) {
+            return f.id > max ? f.id : max;
+        }, 0);
+    }
+
+    function renderizarFormacion(formacion) {
+        var tbody = $('#formacionBody');
+        tbody.empty();
+
+        if (!formacion || formacion.length === 0) {
+            tbody.html(
+                '<tr><td colspan="11" class="text-center text-muted py-3">' +
+                '<i class="fas fa-graduation-cap fa-2x mb-2 d-block"></i>' +
+                'No hay formacion profesional registrada.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        formacion.forEach(function(f) {
+            var row = '<tr>' +
+                '<td class="text-center">' + f.id + '</td>' +
+                '<td>' + f.tipo + '</td>' +
+                '<td>' + f.pais + '</td>' +
+                '<td>' + f.universidad + '</td>' +
+                '<td>' + f.especialidad + '</td>' +
+                '<td>' + f.fechaInicio + '</td>' +
+                '<td>' + f.fechaFinal + '</td>' +
+                '<td>' + f.grado + '</td>' +
+                '<td>' + f.documento + '</td>' +
+                '<td>' + f.observacion + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+
+        contadorFormacion = formacion.reduce(function(max, f) {
+            return f.id > max ? f.id : max;
+        }, 0);
+    }
+
     function cargarDepartamentos(selectId, pais) {
-        const select = $(`#${selectId}`);
+        var select = $('#' + selectId);
         select.empty().append('<option value="">Seleccionar</option>');
         if (ubigeo[pais]) {
-            ubigeo[pais].departamentos.forEach(depto => {
-                select.append(`<option value="${depto}">${depto}</option>`);
+            ubigeo[pais].departamentos.forEach(function(depto) {
+                select.append('<option value="' + depto + '">' + depto + '</option>');
             });
         }
     }
 
     function cargarProvincias(selectId, depto) {
-        const select = $(`#${selectId}`);
+        var select = $('#' + selectId);
         select.empty().append('<option value="">Seleccionar</option>');
-        Object.keys(ubigeo).forEach(pais => {
+        Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].provincias[depto]) {
-                ubigeo[pais].provincias[depto].forEach(prov => {
-                    select.append(`<option value="${prov}">${prov}</option>`);
+                ubigeo[pais].provincias[depto].forEach(function(prov) {
+                    select.append('<option value="' + prov + '">' + prov + '</option>');
                 });
             }
         });
     }
 
     function cargarDistritos(selectId, prov) {
-        const select = $(`#${selectId}`);
+        var select = $('#' + selectId);
         select.empty().append('<option value="">Seleccionar</option>');
-        Object.keys(ubigeo).forEach(pais => {
+        Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].distritos[prov]) {
-                ubigeo[pais].distritos[prov].forEach(dist => {
-                    select.append(`<option value="${dist}">${dist}</option>`);
+                ubigeo[pais].distritos[prov].forEach(function(dist) {
+                    select.append('<option value="' + dist + '">' + dist + '</option>');
                 });
             }
         });

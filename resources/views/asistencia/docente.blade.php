@@ -223,39 +223,39 @@
 <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.11/locales/es.global.min.js"></script>
 
 <script>
-    // Datos simulados
-    const cursosHoy = [
-        { id: 1, curso: 'MB545 - Matemáticas', hrClase: '07:00 - 09:00', hrMarcacion: '07:02', estado: 'PUNTUAL', sesion: 1, docente: 'Dr. García', tema: 'Derivadas parciales' },
-        { id: 2, curso: 'MB546 - Física', hrClase: '09:00 - 11:00', hrMarcacion: '09:15', estado: 'TARDANZA', sesion: 2, docente: 'Dr. García', tema: 'Movimiento armónico' },
-        { id: 3, curso: 'MB547 - Química', hrClase: '11:00 - 13:00', hrMarcacion: '-', estado: 'PROGRAMADA', sesion: 3, docente: 'Dr. García', tema: 'Reacciones orgánicas' },
-        { id: 4, curso: 'MB548 - Programación', hrClase: '14:00 - 16:00', hrMarcacion: '-', estado: 'PROGRAMADA', sesion: 4, docente: 'Dr. García', tema: 'Estructuras de datos' },
-    ];
+    let cursosHoyData = [];
+    let alumnosData = [];
 
-    const alumnosAsistencia = [
-        { cod: '2021001', nombres: 'ALCANTARA DIAZ, JUAN', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: true },
-        { cod: '2021002', nombres: 'BENITES RODRIGUEZ, MARIA', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: true },
-        { cod: '2021003', nombres: 'CARRASCO TORRES, PEDRO', sec: 'A', responsable: 'GARCIA', actFisica: false, actVirtual: true },
-        { cod: '2021004', nombres: 'DELGADO LOPEZ, ANA', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: false },
-        { cod: '2021005', nombres: 'ESPINOZA RAMIREZ, CARLOS', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: true },
-        { cod: '2021006', nombres: 'FERNANDEZ GARCIA, LAURA', sec: 'A', responsable: 'GARCIA', actFisica: false, actVirtual: false },
-        { cod: '2021007', nombres: 'GOMEZ HUAMAN, LUIS', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: true },
-        { cod: '2021008', nombres: 'HERRERA MENDOZA, SOPHIA', sec: 'A', responsable: 'GARCIA', actFisica: true, actVirtual: true },
-    ];
-
-    const eventosCalendario = [
-        { title: 'MB545 - Matemáticas', start: '2026-08-25T07:00:00', end: '2026-08-25T09:00:00', className: 'fc-event-asistencia', tipo: 'asistencia' },
-        { title: 'MB546 - Física', start: '2026-08-25T09:00:00', end: '2026-08-25T11:00:00', className: 'fc-event-asistencia', tipo: 'asistencia' },
-        { title: 'MB547 - Química', start: '2026-08-26T11:00:00', end: '2026-08-26T13:00:00', className: 'fc-event-asistencia', tipo: 'asistencia' },
-        { title: 'Feriado - Fiestas Patrias', start: '2026-08-28', className: 'fc-event-feriado', tipo: 'feriado' },
-        { title: 'MB545 - Matemáticas', start: '2026-09-01T07:00:00', end: '2026-09-01T09:00:00', className: 'fc-event-asistencia', tipo: 'asistencia' },
-        { title: 'MB546 - Física', start: '2026-09-01T09:00:00', end: '2026-09-01T11:00:00', className: 'fc-event-asistencia', tipo: 'asistencia' },
-    ];
+    fetch('/json/asistencia.json')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Error HTTP ' + response.status + ': ' + response.statusText);
+            }
+            return response.json();
+        })
+        .then(data => {
+            cursosHoyData = data.cursosHoy;
+            alumnosData = data.alumnos;
+            renderizarCursosHoy();
+            inicializarCalendario(data.eventos);
+        })
+        .catch(error => {
+            console.error('Error al cargar asistencia.json:', error);
+            $('#cursosHoyBody').html(
+                '<tr><td colspan="6" class="text-center text-danger py-4">' +
+                '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' +
+                'Error al cargar los datos: ' + error.message +
+                '</td></tr>'
+            );
+            $('#calendarioAsistencia').html(
+                '<div class="text-center text-danger py-4">' +
+                '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' +
+                'No se pudieron cargar los eventos del calendario.' +
+                '</div>'
+            );
+        });
 
     $(document).ready(function() {
-        renderizarCursosHoy();
-        inicializarCalendario();
-
-        // Filtros de estado
         $('.filtro-estado').on('click', function() {
             $('.filtro-estado').removeClass('active');
             $(this).addClass('active');
@@ -268,7 +268,17 @@
         const tbody = $('#cursosHoyBody');
         tbody.empty();
 
-        cursosHoy.forEach(curso => {
+        if (cursosHoyData.length === 0) {
+            tbody.html(
+                '<tr><td colspan="6" class="text-center text-muted py-4">' +
+                '<i class="fas fa-calendar-times fa-2x mb-2"></i><br>' +
+                'No hay cursos programados para hoy.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        cursosHoyData.forEach(curso => {
             let badgeClass = '';
             switch(curso.estado) {
                 case 'PUNTUAL': badgeClass = 'bg-success'; break;
@@ -277,33 +287,32 @@
                 default: badgeClass = 'bg-secondary';
             }
 
-            tbody.append(`
-                <tr data-estado="${curso.estado}">
-                    <td class="text-center">${curso.id}</td>
-                    <td>${curso.curso}</td>
-                    <td class="text-center">${curso.hrClase}</td>
-                    <td class="text-center">${curso.hrMarcacion}</td>
-                    <td class="text-center">
-                        <span class="badge ${badgeClass}">${curso.estado}</span>
-                    </td>
-                    <td class="text-center">
-                        <button class="btn btn-info btn-sm btn-detalle" 
-                                data-id="${curso.id}"
-                                data-sesion="${curso.sesion}"
-                                data-docente="${curso.docente}"
-                                data-dia="Lunes"
-                                data-hora="${curso.hrClase}"
-                                data-curso="${curso.curso}"
-                                data-tena="${curso.tema}">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                    </td>
-                </tr>
-            `);
+            tbody.append(
+                '<tr data-estado="' + curso.estado + '">' +
+                    '<td class="text-center">' + curso.id + '</td>' +
+                    '<td>' + curso.curso + '</td>' +
+                    '<td class="text-center">' + curso.hrClase + '</td>' +
+                    '<td class="text-center">' + curso.hrMarcacion + '</td>' +
+                    '<td class="text-center">' +
+                        '<span class="badge ' + badgeClass + '">' + curso.estado + '</span>' +
+                    '</td>' +
+                    '<td class="text-center">' +
+                        '<button class="btn btn-info btn-sm btn-detalle" ' +
+                                'data-id="' + curso.id + '" ' +
+                                'data-sesion="' + curso.sesion + '" ' +
+                                'data-docente="' + curso.docente + '" ' +
+                                'data-dia="' + curso.dia + '" ' +
+                                'data-hora="' + curso.hrClase + '" ' +
+                                'data-curso="' + curso.curso + '" ' +
+                                'data-tema="' + curso.tema + '">' +
+                            '<i class="fas fa-eye"></i>' +
+                        '</button>' +
+                    '</td>' +
+                '</tr>'
+            );
         });
 
-        // Evento click en detalle
-        $(document).on('click', '.btn-detalle', function() {
+        $(document).off('click', '.btn-detalle').on('click', '.btn-detalle', function() {
             const data = $(this).data();
             abrirDetalleAsistencia(data);
         });
@@ -314,11 +323,11 @@
             $('#cursosHoyBody tr').show();
         } else {
             $('#cursosHoyBody tr').hide();
-            $(`#cursosHoyBody tr[data-estado="${estado}"]`).show();
+            $('#cursosHoyBody tr[data-estado="' + estado + '"]').show();
         }
     }
 
-    function inicializarCalendario() {
+    function inicializarCalendario(eventos) {
         const calendarEl = document.getElementById('calendarioAsistencia');
         const calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'dayGridMonth',
@@ -328,11 +337,11 @@
                 center: 'title',
                 right: 'dayGridMonth,timeGridWeek,timeGridDay'
             },
-            events: eventosCalendario,
+            events: eventos,
             eventClick: function(info) {
                 if (info.event.extendedProps.tipo === 'asistencia') {
-                    // Buscar curso correspondiente
-                    const curso = cursosHoy.find(c => c.curso.includes(info.event.title.split(' - ')[1]));
+                    const nombreCurso = info.event.title.split(' - ')[1];
+                    const curso = cursosHoyData.find(c => c.curso.includes(nombreCurso));
                     if (curso) {
                         abrirDetalleAsistencia({
                             id: curso.id,
@@ -365,7 +374,7 @@
         $('#detalleCurso').text(data.curso);
         $('#detalleHEntrada').text('07:00');
         $('#detalleHSalida').text('09:00');
-        $('#detalleAsistencias').text(alumnosAsistencia.length);
+        $('#detalleAsistencias').text(alumnosData.length);
         $('#detalleTema').text(data.tema);
 
         renderizarAsistenciaAlumnos();
@@ -378,24 +387,34 @@
         const tbody = $('#asistenciaAlumnosBody');
         tbody.empty();
 
-        alumnosAsistencia.forEach((alumno, index) => {
-            tbody.append(`
-                <tr>
-                    <td class="text-center">${index + 1}</td>
-                    <td>${alumno.cod}</td>
-                    <td>${alumno.nombres}</td>
-                    <td class="text-center">${alumno.sec}</td>
-                    <td>${alumno.responsable}</td>
-                    <td class="text-center">
-                        ${alumno.actFisica ? '<span class="text-success">✔</span>' : '<span class="text-danger">✗</span>'}
-                    </td>
-                    <td class="text-center">
-                        <input type="checkbox" class="form-check-input check-act-virtual" 
-                               ${alumno.actVirtual ? 'checked' : ''} 
-                               data-cod="${alumno.cod}">
-                    </td>
-                </tr>
-            `);
+        if (alumnosData.length === 0) {
+            tbody.html(
+                '<tr><td colspan="7" class="text-center text-muted py-4">' +
+                '<i class="fas fa-users-slash fa-2x mb-2"></i><br>' +
+                'No hay alumnos registrados.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        alumnosData.forEach((alumno, index) => {
+            tbody.append(
+                '<tr>' +
+                    '<td class="text-center">' + (index + 1) + '</td>' +
+                    '<td>' + alumno.cod + '</td>' +
+                    '<td>' + alumno.nombres + '</td>' +
+                    '<td class="text-center">' + alumno.sec + '</td>' +
+                    '<td>' + alumno.responsable + '</td>' +
+                    '<td class="text-center">' +
+                        (alumno.actFisica ? '<span class="text-success">&#10004;</span>' : '<span class="text-danger">&#10008;</span>') +
+                    '</td>' +
+                    '<td class="text-center">' +
+                        '<input type="checkbox" class="form-check-input check-act-virtual" ' +
+                               (alumno.actVirtual ? 'checked' : '') + ' ' +
+                               'data-cod="' + alumno.cod + '">' +
+                    '</td>' +
+                '</tr>'
+            );
         });
     }
 </script>

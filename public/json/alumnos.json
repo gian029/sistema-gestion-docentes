@@ -1,0 +1,85 @@
+{
+    "MBIF01-C": {
+        "codCurso": "MBIF01",
+        "secCurso": "C",
+        "codAula": "CCLAB-1D",
+        "semestre": 20251,
+        "alumnos": [
+            { "cod": "2021001", "apellidos": "PEREZ CARDENAS", "nombres": "CARLOS", "condicion": "N", "especialidad": "M4", "email": "c.perez@unjbg.edu.pe" },
+            { "cod": "2021002", "apellidos": "GARCIA LOPEZ", "nombres": "MARIA", "condicion": "N", "especialidad": "M5", "email": "m.garcia@unjbg.edu.pe" },
+            { "cod": "2021003", "apellidos": "RUIZ RAMIREZ", "nombres": "PEDRO", "condicion": "N", "especialidad": "M3", "email": "p.ruiz@unjbg.edu.pe" },
+            { "cod": "2021004", "apellidos": "TORRES DIAZ", "nombres": "ANA", "condicion": "N", "especialidad": "M3", "email": "a.torres@unjbg.edu.pe" },
+            { "cod": "2021005", "apellidos": "MENDOZA GARCIA", "nombres": "LUIS", "condicion": "N", "especialidad": "M4", "email": "l.mendoza@unjbg.edu.pe" },
+            { "cod": "2021006", "apellidos": "FLORES RODRIGUEZ", "nombres": "SOFIA", "condicion": "N", "especialidad": "M5", "email": "s.flores@unjbg.edu.pe" },
+            { "cod": "2021007", "apellidos": "CASTRO HUAMAN", "nombres": "JORGE", "condicion": "N", "especialidad": "M3", "email": "j.castro@unjbg.edu.pe" },
+            { "cod": "2021008", "apellidos": "DIAZ SANCHEZ", "nombres": "LAURA", "condicion": "N", "especialidad": "M4", "email": "l.diaz@unjbg.edu.pe" },
+            { "cod": "2021009", "apellidos": "SOTO MEJIA", "nombres": "DIANA", "condicion": "N", "especialidad": "M5", "email": "d.soto@unjbg.edu.pe" },
+            { "cod": "2021010", "apellidos": "RIVERA CARRASCO", "nombres": "MIGUEL", "condicion": "N", "especialidad": "M3", "email": "m.rivera@unjbg.edu.pe" },
+            { "cod": "2021011", "apellidos": "VALENCIA PAREDES", "nombres": "ROSA", "condicion": "N", "especialidad": "M4", "email": "r.valencia@unjbg.edu.pe" },
+            { "cod": "2021012", "apellidos": "MORALES TAPIA", "nombres": "FERNANDO", "condicion": "N", "especialidad": "M3", "email": "f.morales@unjbg.edu.pe" }
+        ]
+    },
+    "MMAT01-C": {
+        "codCurso": "MMAT01",
+        "secCurso": "C",
+        "codAula": "A201",
+        "semestre": 20251,
+        "alumnos": [
+            { "cod": "2022001", "apellidos": "ALCANTARA DIAZ", "nombres": "JUAN", "condicion": "N", "especialidad": "M4", "email": "j.alcantara@unjbg.edu.pe" },
+            { "cod": "2022002", "apellidos": "BENITES RODRIGUEZ", "nombres": "CARMEN", "condicion": "N", "especialidad": "M5", "email": "c.benites@unjbg.edu.pe" },
+            { "cod": "2022003", "apellidos": "CARRASCO TORRES", "nombres": "ROBERTO", "condicion": "N", "especialidad": "M3", "email": "r.carrasco@unjbg.edu.pe" },
+            { "cod": "2022004", "apellidos": "DELGADO LOPEZ", "nombres": "PATRICIA", "condicion": "N", "especialidad": "M4", "email": "p.delgado@unjbg.edu.pe" },
+            { "cod": "2022005", "apellidos": "ESPINOZA RAMIREZ", "nombres": "CARLOS", "condicion": "N", "especialidad": "M3", "email": "c.espinoza@unjbg.edu.pe" },
+            { "cod": "2022006", "apellidos": "GOMEZ HUAMAN", "nombres": "VERONICA", "condicion": "N", "especialidad": "M5", "email": "v.gomez@unjbg.edu.pe" },
+            { "cod": "2022007", "apellidos": "HERRERA MENDOZA", "nombres": "SOPHIA", "condicion": "N", "especialidad": "M4", "email": "s.herrera@unjbg.edu.pe" },
+            { "cod": "2022008", "apellidos": "IGLESIAS PAUCAR", "nombres": "ANDRES", "condicion": "N", "especialidad": "M3", "email": "a.iglesias@unjbg.edu.pe" }
+        ]
+    },
+    "MQUI01-C": {
+        "codCurso": "MQUI01",
+        "secCurso": "C",
+        "codAula": "ALABQ-2",
+        "semestre": 20251,
+        "alumnos": [
+            { "cod": "2023001", "apellidos": "JIMENEZ CRUZ", "nombres": "WALTER", "condicion": "N", "especialidad": "M4", "email": "w.jimenez@unjbg.edu.pe" },
+            { "cod": "2023002", "apellidos": "LEON GARCI", "nombres": "KATHERINE", "condicion": "N", "especialidad": "M5", "email": "k.leon@unjbg.edu.pe" },
+            { "cod": "2023003", "apellidos": "MEDINA SOTO", "nombres": "DIEGO", "condicion": "N", "especialidad": "M3", "email": "d.medina@unjbg.edu.pe" },
+            { "cod": "2023004", "apellidos": "NUÑEZ VALER", "nombres": "GLADYS", "condicion": "N", "especialidad": "M4", "email": "g.nunez@unjbg.edu.pe" },
+            { "cod": "2023005", "apellidos": "OBREGON RIOS", "nombres": "STEFANY", "condicion": "N", "especialidad": "M5", "email": "s.obregon@unjbg.edu.pe" },
+            { "cod": "2023006", "apellidos": "PALACIOS ZEVALLOS", "nombres": "ALONSO", "condicion": "N", "especialidad": "M3", "email": "a.palacios@unjbg.edu.pe" },
+            { "cod": "2023007", "apellidos": "QUISPE TAPIA", "nombres": "NELIDA", "condicion": "N", "especialidad": "M4", "email": "n.quispe@unjbg.edu.pe" }
+        ]
+    },
+    "MFIS01-C": {
+        "codCurso": "MFIS01",
+        "secCurso": "C",
+        "codAula": "B302",
+        "semestre": 20251,
+        "alumnos": [
+            { "cod": "2024001", "apellidos": "RAMOS GUTIERREZ", "nombres": "CLAUDIA", "condicion": "N", "especialidad": "M4", "email": "c.ramos@unjbg.edu.pe" },
+            { "cod": "2024002", "apellidos": "SALAZAR DE LA CRUZ", "nombres": "ENRIQUE", "condicion": "N", "especialidad": "M5", "email": "e.salazar@unjbg.edu.pe" },
+            { "cod": "2024003", "apellidos": "TREVINIO SIFUENTES", "nombres": "ROCIO", "condicion": "N", "especialidad": "M3", "email": "r.trevinio@unjbg.edu.pe" },
+            { "cod": "2024004", "apellidos": "URBINA TENORIO", "nombres": "ALEX", "condicion": "N", "especialidad": "M4", "email": "a.urbina@unjbg.edu.pe" },
+            { "cod": "2024005", "apellidos": "VARGAS ZEGLAMA", "nombres": "ISABEL", "condicion": "N", "especialidad": "M5", "email": "i.vargas@unjbg.edu.pe" },
+            { "cod": "2024006", "apellidos": "WONG CHANG", "nombres": "FRANK", "condicion": "N", "especialidad": "M3", "email": "f.wong@unjbg.edu.pe" }
+        ]
+    },
+    "MINF01-C": {
+        "codCurso": "MINF01",
+        "secCurso": "C",
+        "codAula": "CLAB-3",
+        "semestre": 20251,
+        "alumnos": [
+            { "cod": "2025001", "apellidos": "XIE LUJAN", "nombres": "DANIEL", "condicion": "N", "especialidad": "M4", "email": "d.xie@unjbg.edu.pe" },
+            { "cod": "2025002", "apellidos": "YAPURE MARTINEZ", "nombres": "SANDRA", "condicion": "N", "especialidad": "M5", "email": "s.yapure@unjbg.edu.pe" },
+            { "cod": "2025003", "apellidos": "ZAMORA PAREDES", "nombres": "MARIO", "condicion": "N", "especialidad": "M3", "email": "m.zamora@unjbg.edu.pe" },
+            { "cod": "2025004", "apellidos": "ACUÑA BUSTAMANTE", "nombres": "ELENA", "condicion": "N", "especialidad": "M4", "email": "e.acuna@unjbg.edu.pe" },
+            { "cod": "2025005", "apellidos": "BUSTAMANTE CHAVEZ", "nombres": "RICHARD", "condicion": "N", "especialidad": "M5", "email": "r.bustamante@unjbg.edu.pe" },
+            { "cod": "2025006", "apellidos": "CABALLERO ALVA", "nombres": "NATALY", "condicion": "N", "especialidad": "M3", "email": "n.caballero@unjbg.edu.pe" },
+            { "cod": "2025007", "apellidos": "CHAVEZ GONZALES", "nombres": "HECTOR", "condicion": "N", "especialidad": "M4", "email": "h.chavez@unjbg.edu.pe" },
+            { "cod": "2025008", "apellidos": "DONAYRE VALDIVIA", "nombres": "THALIA", "condicion": "N", "especialidad": "M5", "email": "t.donayre@unjbg.edu.pe" },
+            { "cod": "2025009", "apellidos": "ESCALANTE RAMOS", "nombres": "KARL", "condicion": "N", "especialidad": "M3", "email": "k.escalante@unjbg.edu.pe" },
+            { "cod": "2025010", "apellidos": "FERNANDEZ SOLIS", "nombres": "VALENTINA", "condicion": "N", "especialidad": "M4", "email": "v.fernandez@unjbg.edu.pe" }
+        ]
+    }
+}

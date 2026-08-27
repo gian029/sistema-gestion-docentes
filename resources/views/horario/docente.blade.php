@@ -78,10 +78,7 @@
                                 <th style="width: 80px;">Cond.</th>
                                 <th style="width: 80px;">Esp.</th>
                                 <th style="width: 100px;">Código</th>
-                                <th>Email</th>
-                                <th style="width: 50px;">
-                                    <input type="checkbox" id="selectAllAlumnos" class="form-check-input">
-                                </th>
+                                <th style="width: 120px;">Email</th>
                             </tr>
                         </thead>
                         <tbody id="alumnosBody">
@@ -97,74 +94,47 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .celda-horario .cursor-pointer {
+        transition: background-color 0.15s, transform 0.15s;
+        border-radius: 4px;
+        padding: 4px;
+    }
+    .celda-horario .cursor-pointer:hover {
+        background-color: rgba(78, 115, 223, 0.15);
+        transform: scale(1.03);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+</style>
+@endpush
+
 @push('scripts')
 <script>
     const HORA_INICIO = 7;
     const HORA_FIN = 23;
-    const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
-    const DIAS_LABELS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const DIAS_MAP = { 'LU': 'lunes', 'MA': 'martes', 'MI': 'miercoles', 'JU': 'jueves', 'VI': 'viernes', 'SA': 'sabado', 'DO': 'domingo' };
+    const DIAS_LABELS = { 'LU': 'Lunes', 'MA': 'Martes', 'MI': 'Miércoles', 'JU': 'Jueves', 'VI': 'Viernes', 'SA': 'Sábado', 'DO': 'Domingo' };
 
-    let semestresData = [];
     let horariosData = [];
 
-    // Inicializar Select2
     $(document).ready(function() {
-        $('.select2').select2({
-            width: '100%',
-            language: {
-                noResults: function() {
-                    return "No se encontraron resultados";
-                }
-            }
-        });
+        $('.select2').select2({ width: '100%' });
 
-        cargarSemestres();
         generarTablaHorario();
-
-        $('#semestre').on('change', function() {
-            const semestre = $(this).val();
-            if (semestre) {
-                cargarHorarios(semestre);
-            }
-        });
-
-        $('#selectAllAlumnos').on('change', function() {
-            const checked = $(this).prop('checked');
-            $('#alumnosBody input[type="checkbox"]').prop('checked', checked);
-        });
+        cargarHorarios();
     });
 
-    async function cargarSemestres() {
+    async function cargarHorarios() {
         try {
-            const response = await fetch('/json/semestres.json');
-            if (!response.ok) throw new Error('Error al cargar semestres');
-            semestresData = await response.json();
-
-            const select = $('#semestre');
-            select.append('<option value="">Seleccionar semestre</option>');
-            semestresData.forEach(sem => {
-                select.append(`<option value="${sem.codigo}">${sem.nombre}</option>`);
-            });
-
-            if (semestresData.length > 0) {
-                select.val(semestresData[0].codigo).trigger('change');
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alertify.error('Error al cargar semestres');
-        }
-    }
-
-    async function cargarHorarios(semestre) {
-        try {
-            const response = await fetch(`/horario/docente/data?semestre=${semestre}`);
-            if (!response.ok) throw new Error('Error al cargar horarios');
+            const response = await fetch('/json/horarios.json');
+            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             horariosData = await response.json();
             renderizarHorario();
             calcularCargaHoraria();
         } catch (error) {
-            console.error('Error:', error);
-            alertify.error('Error al cargar horarios');
+            console.error('Error al cargar horarios:', error);
+            alertify.error('Error al cargar horarios: ' + error.message);
             horariosData = [];
             renderizarHorario();
         }
@@ -173,54 +143,62 @@
     function generarTablaHorario() {
         const tbody = $('#horarioBody');
         tbody.empty();
-
-        for (let hora = HORA_INICIO; hora < HORA_FIN; hora++) {
-            const horaInicio = String(hora).padStart(2, '0') + ':00';
-            const horaFin = String(hora + 1).padStart(2, '0') + ':00';
-            const labelHora = `${horaInicio} - ${horaFin}`;
-
-            let row = `<tr>`;
-            row += `<td class="text-center align-middle"><small>${labelHora}</small></td>`;
-
-            DIAS.forEach(dia => {
-                row += `<td class="celda-horario p-1" data-hora="${hora}" data-dia="${dia}"></td>`;
+        for (let h = HORA_INICIO; h < HORA_FIN; h++) {
+            const hi = String(h).padStart(2, '0') + ':00';
+            const hf = String(h + 1).padStart(2, '0') + ':00';
+            let row = `<tr><td class="text-center align-middle"><small>${hi} - ${hf}</small></td>`;
+            Object.keys(DIAS_MAP).forEach(dia => {
+                row += `<td class="celda-horario p-1" data-hora="${h}" data-dia="${dia}"></td>`;
             });
-
-            row += `</tr>`;
+            row += '</tr>';
             tbody.append(row);
         }
     }
 
     function renderizarHorario() {
-        $('.celda-horario').empty().removeClass('table-info');
+        $('.celda-horario').empty().removeClass('table-info table-warning');
 
-        horariosData.forEach(horario => {
-            const horaInicio = parseInt(horario.horaInicio.split(':')[0]);
-            const horaFin = parseInt(horario.horaFin.split(':')[0]);
-            const dia = horario.dia.toLowerCase();
+        if (horariosData.length === 0) {
+            $('#horarioBody').html(
+                '<tr><td colspan="8" class="text-center text-muted py-4">' +
+                '<i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>' +
+                'No existen horarios disponibles para el semestre seleccionado.' +
+                '</td></tr>'
+            );
+            return;
+        }
 
-            for (let hora = horaInicio; hora < horaFin; hora++) {
-                const celda = $(`.celda-horario[data-hora="${hora}"][data-dia="${dia}"]`);
-                if (celda.length) {
-                    if (hora === horaInicio) {
-                        celda.addClass('table-info');
-                        celda.html(`
-                            <div class="text-center small cursor-pointer" 
-                                 data-codcurso="${horario.codCurso}" 
-                                 data-seccurso="${horario.secCurso}"
-                                 data-semestre="${$('#semestre').val()}">
-                                <strong>${horario.codCurso}</strong><br>
-                                <small>${horario.codAula}</small>
-                            </div>
-                        `);
-                    } else {
-                        celda.addClass('table-info');
-                    }
+        horariosData.forEach(function(horario) {
+            const partes = horario.hora.split('-');
+            const horaInicio = parseInt(partes[0]);
+            const horaFin = parseInt(partes[1]);
+            const diaCodigo = horario.dia;
+
+            for (let h = horaInicio; h < horaFin; h++) {
+                const celda = $(`.celda-horario[data-hora="${h}"][data-dia="${diaCodigo}"]`);
+                if (!celda.length) continue;
+
+                celda.addClass('table-info');
+
+                if (h === horaInicio) {
+                    const esPractica = horario.teopra === 'P';
+                    const badgeClass = esPractica ? 'bg-warning text-dark' : 'bg-primary';
+                    const tipoLabel = esPractica ? 'Práctica' : 'Teoría';
+
+                    celda.html(
+                        '<div class="text-center small cursor-pointer" ' +
+                             'data-codcurso="' + horario.codCurso + '" ' +
+                             'data-seccurso="' + horario.secCurso + '" ' +
+                             'data-semestre="' + horario.semestre + '">' +
+                            '<strong>' + horario.codCurso + '-' + horario.secCurso + '</strong><br>' +
+                            '<small class="text-muted">' + horario.codAula + '</small><br>' +
+                            '<span class="badge ' + badgeClass + '" style="font-size:0.6rem">' + tipoLabel + '</span>' +
+                        '</div>'
+                    );
                 }
             }
         });
 
-        // Evento click en celdas con clase
         $('.celda-horario .cursor-pointer').on('click', function() {
             const codCurso = $(this).data('codcurso');
             const secCurso = $(this).data('seccurso');
@@ -231,47 +209,51 @@
 
     function calcularCargaHoraria() {
         let totalHoras = 0;
-        horariosData.forEach(h => {
-            const inicio = parseInt(h.horaInicio.split(':')[0]);
-            const fin = parseInt(h.horaFin.split(':')[0]);
-            totalHoras += (fin - inicio);
+        horariosData.forEach(function(h) {
+            const partes = h.hora.split('-');
+            totalHoras += parseInt(partes[1]) - parseInt(partes[0]);
         });
-        $('#cargaHoraria').text(`${totalHoras} HRS`);
+        $('#cargaHoraria').text(totalHoras + ' HRS');
     }
 
     async function abrirModalAlumnos(codCurso, secCurso, semestre) {
         try {
-            const response = await fetch(`/horario/docente/alumnos?codCurso=${codCurso}&secCurso=${secCurso}&semestre=${semestre}`);
-            if (!response.ok) throw new Error('Error al cargar alumnos');
+            const response = await fetch('/json/alumnos.json');
+            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             const data = await response.json();
 
-            $('#modalAlumnosLabel').text(`${codCurso} - ${secCurso} | ${semestre}`);
-            $('#cantidadAlumnos').text(data.alumnos.length);
+            const clave = codCurso + '-' + secCurso;
+            const grupo = data[clave];
+
+            if (!grupo) {
+                alertify.warning('No se encontraron alumnos para ' + clave);
+                return;
+            }
+
+            $('#modalAlumnosLabel').text(grupo.codCurso + '-' + grupo.secCurso + ' / ' + grupo.codAula + ' | ' + grupo.semestre);
+            $('#cantidadAlumnos').text(grupo.alumnos.length);
 
             const tbody = $('#alumnosBody');
             tbody.empty();
 
-            data.alumnos.forEach((alumno, index) => {
-                tbody.append(`
-                    <tr>
-                        <td class="text-center">${index + 1}</td>
-                        <td>${alumno.apellidos} ${alumno.nombres}</td>
-                        <td class="text-center">${alumno.condicion}</td>
-                        <td class="text-center">${alumno.especialidad}</td>
-                        <td>${alumno.codigo}</td>
-                        <td>${alumno.email}</td>
-                        <td class="text-center">
-                            <input type="checkbox" class="form-check-input alumno-check">
-                        </td>
-                    </tr>
-                `);
+            grupo.alumnos.forEach(function(alumno, i) {
+                tbody.append(
+                    '<tr>' +
+                        '<td class="text-center">' + (i + 1) + '</td>' +
+                        '<td>' + alumno.apellidos + ', ' + alumno.nombres + '</td>' +
+                        '<td class="text-center">' + alumno.condicion + '</td>' +
+                        '<td class="text-center">' + alumno.especialidad + '</td>' +
+                        '<td>' + alumno.cod + '</td>' +
+                        '<td><a href="mailto:' + alumno.email + '" class="btn btn-outline-primary btn-sm" title="Enviar correo"><i class="fas fa-envelope"></i></a></td>' +
+                    '</tr>'
+                );
             });
 
             const modal = new bootstrap.Modal(document.getElementById('modalAlumnos'));
             modal.show();
         } catch (error) {
-            console.error('Error:', error);
-            alertify.error('Error al cargar alumnos');
+            console.error('Error al cargar alumnos:', error);
+            alertify.error('Error al cargar alumnos: ' + error.message);
         }
     }
 </script>

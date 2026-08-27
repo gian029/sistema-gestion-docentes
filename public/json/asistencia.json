@@ -1,0 +1,29 @@
+{
+    "cursosHoy": [
+        { "id": 1, "curso": "MBIF01 - Biología Celular", "hrClase": "07:00 - 09:00", "hrMarcacion": "07:02", "estado": "PUNTUAL", "sesion": 1, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Estructura celular y organelos" },
+        { "id": 2, "curso": "MMAT01 - Cálculo I", "hrClase": "09:00 - 11:00", "hrMarcacion": "09:15", "estado": "TARDANZA", "sesion": 2, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Límites y continuidad" },
+        { "id": 3, "curso": "MQUI01 - Química General", "hrClase": "11:00 - 13:00", "hrMarcacion": "-", "estado": "PROGRAMADA", "sesion": 3, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Enlaces químicos" },
+        { "id": 4, "curso": "MINF01 - Intro. Programación", "hrClase": "14:00 - 16:00", "hrMarcacion": "-", "estado": "PROGRAMADA", "sesion": 4, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Variables y tipos de datos" }
+    ],
+    "alumnos": [
+        { "cod": "2021001", "nombres": "PEREZ CARDENAS, CARLOS", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
+        { "cod": "2021002", "nombres": "GARCIA LOPEZ, MARIA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
+        { "cod": "2021003", "nombres": "RUIZ RAMIREZ, PEDRO", "sec": "C", "responsable": "GARCIA", "actFisica": false, "actVirtual": true },
+        { "cod": "2021004", "nombres": "TORRES DIAZ, ANA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": false },
+        { "cod": "2021005", "nombres": "MENDOZA GARCIA, LUIS", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
+        { "cod": "2021006", "nombres": "FLORES RODRIGUEZ, SOFIA", "sec": "C", "responsable": "GARCIA", "actFisica": false, "actVirtual": false },
+        { "cod": "2021007", "nombres": "CASTRO HUAMAN, JORGE", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
+        { "cod": "2021008", "nombres": "DIAZ SANCHEZ, LAURA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true }
+    ],
+    "eventos": [
+        { "title": "MBIF01 - Biología Celular", "start": "2026-08-24T07:00:00", "end": "2026-08-24T09:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MMAT01 - Cálculo I", "start": "2026-08-24T09:00:00", "end": "2026-08-24T11:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MQUI01 - Química General", "start": "2026-08-25T11:00:00", "end": "2026-08-25T13:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MINF01 - Intro. Programación", "start": "2026-08-25T14:00:00", "end": "2026-08-25T16:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "Feriado - Fiestas Patrias", "start": "2026-08-30", "className": "fc-event-feriado", "tipo": "feriado" },
+        { "title": "MBIF01 - Biología Celular", "start": "2026-08-31T07:00:00", "end": "2026-08-31T09:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MMAT01 - Cálculo I", "start": "2026-08-31T09:00:00", "end": "2026-08-31T11:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MQUI01 - Química General", "start": "2026-09-01T11:00:00", "end": "2026-09-01T13:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
+        { "title": "MINF01 - Intro. Programación", "start": "2026-09-01T14:00:00", "end": "2026-09-01T16:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" }
+    ]
+}

@@ -1,0 +1,126 @@
+{
+    "datosPersonales": {
+        "sexo": "M",
+        "fechaNacimiento": "1985-03-15",
+        "dni": "45123456",
+        "telefonoFijo": "01-4567890",
+        "celular": "987654321",
+        "ruc": "10451234567",
+        "libMilitar": "12345",
+        "brevete": "A-12345",
+        "estadoCivil": "C",
+        "fechaMatrimonio": "2010-06-20",
+        "grupoSanguineo": "O+",
+        "email": "cgarcia@universidad.edu.pe",
+        "lugarNacimiento": {
+            "pais": "PERU",
+            "departamento": "LIMA",
+            "provincia": "LIMA",
+            "distrito": "SANTIAGO DE SURCO"
+        }
+    },
+    "domicilios": [
+        {
+            "orden": 1,
+            "pais": "PERU",
+            "dirExtranjera": "-",
+            "departamento": "LIMA",
+            "provincia": "LIMA",
+            "distrito": "SANTIAGO DE SURCO",
+            "tipoVia": "AV",
+            "nombreVia": "Los Próceres",
+            "tipo": "C",
+            "numeroInmueble": "123"
+        },
+        {
+            "orden": 2,
+            "pais": "PERU",
+            "dirExtranjera": "-",
+            "departamento": "LIMA",
+            "provincia": "LIMA",
+            "distrito": "SAN MIGUEL",
+            "tipoVia": "C",
+            "nombreVia": "San Martín",
+            "tipo": "D",
+            "numeroInmueble": "456"
+        }
+    ],
+    "familiares": [
+        {
+            "id": 1,
+            "nombre": "GARCIA RAMIREZ, MARIA ELENA",
+            "parentesco": "CONYUGE",
+            "fechaNacimiento": "1987-05-10",
+            "estadoCivil": "C",
+            "nivelEstudios": "UNIVERSITARIO",
+            "ocupacion": "DOCENTE",
+            "depende": "N"
+        },
+        {
+            "id": 2,
+            "nombre": "GARCIA GARCIA, CARLOS ALBERTO",
+            "parentesco": "HIJO",
+            "fechaNacimiento": "2012-08-25",
+            "estadoCivil": "S",
+            "nivelEstudios": "PRIMARIA",
+            "ocupacion": "ESTUDIANTE",
+            "depende": "S"
+        },
+        {
+            "id": 3,
+            "nombre": "GARCIA GARCIA, ANA MARIA",
+            "parentesco": "HIJO",
+            "fechaNacimiento": "2015-11-03",
+            "estadoCivil": "S",
+            "nivelEstudios": "PRIMARIA",
+            "ocupacion": "ESTUDIANTE",
+            "depende": "S"
+        },
+        {
+            "id": 4,
+            "nombre": "GARCIA LOPEZ, JUAN JOSE",
+            "parentesco": "PADRE",
+            "fechaNacimiento": "1958-02-14",
+            "estadoCivil": "C",
+            "nivelEstudios": "SECUNDARIA",
+            "ocupacion": "INDEPENDIENTE",
+            "depende": "N"
+        },
+        {
+            "id": 5,
+            "nombre": "RAMIREZ TORRES, ROSA ELENA",
+            "parentesco": "MADRE",
+            "fechaNacimiento": "1960-07-22",
+            "estadoCivil": "V",
+            "nivelEstudios": "SECUNDARIA",
+            "ocupacion": "HOGAR",
+            "depende": "N"
+        }
+    ],
+    "formacion": [
+        {
+            "id": 1,
+            "tipo": "PROFESIONAL",
+            "pais": "PERU",
+            "universidad": "UNIVERSIDAD NACIONAL MAYOR DE SAN MARCOS",
+            "especialidad": "INGENIERIA DE SISTEMAS",
+            "fechaInicio": "2003-03-01",
+            "fechaFinal": "2008-12-15",
+            "grado": "BACHILLER",
+            "documento": "diploma_sistemas.pdf",
+            "observacion": "Mención honorífica"
+        },
+        {
+            "id": 2,
+            "tipo": "MAESTRIA",
+            "pais": "PERU",
+            "universidad": "PONTIFICIA UNIVERSIDAD CATÓLICA DEL PERÚ",
+            "especialidad": "GESTIÓN DE PROYECTOS DE INGENIERÍA",
+            "fechaInicio": "2012-03-15",
+            "fechaFinal": "2014-07-20",
+            "grado": "MAESTRO",
+            "documento": "diploma_maestria.pdf",
+            "observacion": "Tesis: Optimización de procesos académicos"
+        }
+    ]
+}
