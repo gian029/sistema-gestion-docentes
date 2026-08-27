@@ -1,0 +1,755 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i>Información Docente</h4>
+        <div>
+            <button class="btn btn-primary btn-sm me-2">
+                <i class="fas fa-sync-alt me-1"></i>Actualizar
+            </button>
+            <button class="btn btn-secondary btn-sm me-2">
+                <i class="fas fa-history me-1"></i>Historial
+            </button>
+            <button class="btn btn-danger btn-sm">
+                <i class="fas fa-file-pdf me-1"></i>Generar PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Pestañas -->
+    <ul class="nav nav-tabs" id="infoTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="primer-tab" data-bs-toggle="tab" 
+                    data-bs-target="#primer" type="button" role="tab">1er</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="segundo-tab" data-bs-toggle="tab" 
+                    data-bs-target="#segundo" type="button" role="tab">2do</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tercer-tab" data-bs-toggle="tab" 
+                    data-bs-target="#tercer" type="button" role="tab">3er</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cuarto-tab" data-bs-toggle="tab" 
+                    data-bs-target="#cuarto" type="button" role="tab">4to</button>
+        </li>
+    </ul>
+
+    <div class="tab-content border border-top-0 rounded-bottom p-3" id="infoTabsContent">
+        <!-- Pestaña 1er -->
+        <div class="tab-pane fade show active" id="primer" role="tabpanel">
+            <!-- Datos Personales -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-user me-2"></i>DATOS PERSONALES</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Sexo</label>
+                            <select class="form-select" id="sexo">
+                                <option value="">Seleccionar</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Nacimiento</label>
+                            <input type="date" class="form-control" id="fechaNacimiento">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">DNI</label>
+                            <input type="text" class="form-control" id="dni" maxlength="8">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Teléfono Fijo</label>
+                            <input type="text" class="form-control" id="telefonoFijo">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Celular</label>
+                            <input type="text" class="form-control" id="celular" maxlength="9">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">RUC</label>
+                            <input type="text" class="form-control" id="ruc" maxlength="11">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Lib. Militar</label>
+                            <input type="text" class="form-control" id="libMilitar">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Brevete</label>
+                            <input type="text" class="form-control" id="brevete">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Estado Civil</label>
+                            <select class="form-select" id="estadoCivil">
+                                <option value="">Seleccionar</option>
+                                <option value="S">Soltero(a)</option>
+                                <option value="C">Casado(a)</option>
+                                <option value="D">Divorciado(a)</option>
+                                <option value="V">Viudo(a)</option>
+                                <option value="U">Unión Libre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Matrimonio</label>
+                            <input type="date" class="form-control" id="fechaMatrimonio">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Grupo Sanguíneo</label>
+                            <select class="form-select" id="grupoSanguineo">
+                                <option value="">Seleccionar</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lugar de Nacimiento -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>LUGAR DE NACIMIENTO</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">País</label>
+                            <select class="form-select" id="paisNacimiento">
+                                <option value="">Seleccionar</option>
+                                <option value="PERU">Perú</option>
+                                <option value="COLOMBIA">Colombia</option>
+                                <option value="CHILE">Chile</option>
+                                <option value="ARGENTINA">Argentina</option>
+                                <option value="BRASIL">Brasil</option>
+                                <option value="OTRO">Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 div-departamento">
+                            <label class="form-label">Departamento</label>
+                            <select class="form-select" id="departamentoNacimiento">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 div-provincia">
+                            <label class="form-label">Provincia</label>
+                            <select class="form-select" id="provinciaNacimiento">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 div-distrito">
+                            <label class="form-label">Distrito</label>
+                            <select class="form-select" id="distritoNacimiento">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12 div-direccion-extranjera" style="display: none;">
+                            <label class="form-label">Dirección Extranjera</label>
+                            <input type="text" class="form-control" id="direccionExtranjeraNacimiento">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Domicilio -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-home me-2"></i>DOMICILIO</h6>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalDomicilio">
+                        <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="tablaDomicilio">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">Orden</th>
+                                    <th>País</th>
+                                    <th>Dir. Extranjera</th>
+                                    <th>Departamento</th>
+                                    <th>Provincia</th>
+                                    <th>Distrito</th>
+                                    <th>Tipo Vía</th>
+                                    <th>Nombre Vía</th>
+                                    <th>Tipo</th>
+                                    <th>Nº Inmueble</th>
+                                    <th style="width: 100px;">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="domicilioBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Familiares -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-users me-2"></i>FAMILIARES</h6>
+                    <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#modalFamiliar">
+                        <i class="fas fa-plus me-1"></i>AGREGAR FAMILIAR
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="tablaFamiliares">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>Apellidos y Nombres</th>
+                                    <th>Parentesco</th>
+                                    <th>F. Nacimiento</th>
+                                    <th>Est. Civil</th>
+                                    <th>Nivel Estudios</th>
+                                    <th>Ocupación</th>
+                                    <th>Depende</th>
+                                    <th style="width: 100px;">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="familiaresBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña 2do -->
+        <div class="tab-pane fade" id="segundo" role="tabpanel">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>FORMACIÓN PROFESIONAL</h6>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalFormacion">
+                        <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="tablaFormacion">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">Orden</th>
+                                    <th>Formación Profesional</th>
+                                    <th>País</th>
+                                    <th>Universidad</th>
+                                    <th>Especialidad</th>
+                                    <th>F. Inicio</th>
+                                    <th>F. Final</th>
+                                    <th>Grado Obtenido</th>
+                                    <th>Documento</th>
+                                    <th>Observación</th>
+                                    <th style="width: 100px;">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="formacionBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña 3er -->
+        <div class="tab-pane fade" id="tercer" role="tabpanel">
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-cog fa-3x mb-3"></i>
+                <p>Contenido de la pestaña 3er - Próximamente</p>
+            </div>
+        </div>
+
+        <!-- Pestaña 4to -->
+        <div class="tab-pane fade" id="cuarto" role="tabpanel">
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-cog fa-3x mb-3"></i>
+                <p>Contenido de la pestaña 4to - Próximamente</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Domicilio -->
+<div class="modal fade" id="modalDomicilio" tabindex="-1" aria-labelledby="modalDomicilioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="modalDomicilioLabel">Agregar Domicilio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">País</label>
+                        <select class="form-select" id="paisDomicilio">
+                            <option value="">Seleccionar</option>
+                            <option value="PERU">Perú</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 div-departamento-dom">
+                        <label class="form-label">Departamento</label>
+                        <select class="form-select" id="departamentoDomicilio">
+                            <option value="">Seleccionar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 div-provincia-dom">
+                        <label class="form-label">Provincia</label>
+                        <select class="form-select" id="provinciaDomicilio">
+                            <option value="">Seleccionar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 div-distrito-dom">
+                        <label class="form-label">Distrito</label>
+                        <select class="form-select" id="distritoDomicilio">
+                            <option value="">Seleccionar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8 div-dir-extranjera-dom" style="display: none;">
+                        <label class="form-label">Dirección Extranjera</label>
+                        <input type="text" class="form-control" id="direccionExtranjeraDomicilio">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tipo de Vía</label>
+                        <select class="form-select" id="tipoVia">
+                            <option value="">Seleccionar</option>
+                            <option value="AV">Avenida</option>
+                            <option value="C">Calle</option>
+                            <option value="J">Jirón</option>
+                            <option value="PS">Pasaje</option>
+                            <option value="OT">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre de la Vía</label>
+                        <input type="text" class="form-control" id="nombreVia">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Tipo</label>
+                        <input type="text" class="form-control" id="tipoInmueble">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Nº Inmueble</label>
+                        <input type="text" class="form-control" id="numeroInmueble">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-success" id="guardarDomicilio">GUARDAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Familiar -->
+<div class="modal fade" id="modalFamiliar" tabindex="-1" aria-labelledby="modalFamiliarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modalFamiliarLabel">Agregar Familiar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Apellidos y Nombres</label>
+                        <input type="text" class="form-control" id="nombreFamiliar">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Parentesco</label>
+                        <select class="form-select" id="parentesco">
+                            <option value="">Seleccionar</option>
+                            <option value="PADRE">Padre</option>
+                            <option value="MADRE">Madre</option>
+                            <option value="CONYUGE">Cónyuge</option>
+                            <option value="HIJO">Hijo(a)</option>
+                            <option value="HERMANo">Hermano(a)</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Nacimiento</label>
+                        <input type="date" class="form-control" id="fechaNacFamiliar">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Est. Civil</label>
+                        <select class="form-select" id="estadoCivilFamiliar">
+                            <option value="">Seleccionar</option>
+                            <option value="S">Soltero(a)</option>
+                            <option value="C">Casado(a)</option>
+                            <option value="D">Divorciado(a)</option>
+                            <option value="V">Viudo(a)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Nivel Estudios</label>
+                        <select class="form-select" id="nivelEstudios">
+                            <option value="">Seleccionar</option>
+                            <option value="PRIMARIA">Primaria</option>
+                            <option value="SECUNDARIA">Secundaria</option>
+                            <option value="TECNICO">Técnico</option>
+                            <option value="UNIVERSITARIO">Universitario</option>
+                            <option value="POSGRADO">Posgrado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ocupación</label>
+                        <select class="form-select" id="ocupacion">
+                            <option value="">Seleccionar</option>
+                            <option value="DOCENTE">Docente</option>
+                            <option value="ESTUDIANTE">Estudiante</option>
+                            <option value="EMPLEADO">Empleado</option>
+                            <option value="INDEPENDIENTE">Independiente</option>
+                            <option value="HOGAR">Hogar</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">¿Depende económicamente?</label>
+                        <div class="d-flex gap-3 mt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="depende" id="dependeSi" value="S">
+                                <label class="form-check-label" for="dependeSi">Sí</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="depende" id="dependeNo" value="N" checked>
+                                <label class="form-check-label" for="dependeNo">No</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-warning" id="guardarFamiliar">GUARDAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Formación Profesional -->
+<div class="modal fade" id="modalFormacion" tabindex="-1" aria-labelledby="modalFormacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalFormacionLabel">Agregar Formación Profesional</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Formación Profesional</label>
+                        <select class="form-select" id="tipoFormacion">
+                            <option value="">Seleccionar</option>
+                            <option value="TECNICO">Técnico</option>
+                            <option value="TECNOLOGO">Tecnólogo</option>
+                            <option value="PROFESIONAL">Profesional</option>
+                            <option value="MAESTRIA">Maestría</option>
+                            <option value="DOCTORADO">Doctorado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">País</label>
+                        <select class="form-select" id="paisFormacion">
+                            <option value="">Seleccionar</option>
+                            <option value="PERU">Perú</option>
+                            <option value="COLOMBIA">Colombia</option>
+                            <option value="CHILE">Chile</option>
+                            <option value="ARGENTINA">Argentina</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Universidad</label>
+                        <input type="text" class="form-control" id="universidad">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Especialidad</label>
+                        <input type="text" class="form-control" id="especialidad">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Inicio</label>
+                        <input type="date" class="form-control" id="fechaInicioFormacion">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Final</label>
+                        <input type="date" class="form-control" id="fechaFinalFormacion">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Grado Obtenido</label>
+                        <input type="text" class="form-control" id="gradoObtenido">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Documento Sustentatorio</label>
+                        <input type="file" class="form-control" id="documentoFormacion" accept=".pdf">
+                        <small class="text-muted">Solo archivos PDF (1 archivo)</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Observación</label>
+                        <textarea class="form-control" id="observacionFormacion" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-primary" id="guardarFormacion">GUARDAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    // Ubigeo simulado
+    const ubigeo = {
+        'LIMA': {
+            departamentos: ['LIMA', 'CAJATAMBO', 'HUARAL', 'HUAROCHIRI', 'KAÑARIS', 'OYÓN', 'YAUYOS'],
+            provincias: {
+                'LIMA': ['LIMA', 'ANCON', 'ATE', 'BARRANCO', 'BREÑA', 'CARABAYLLO', 'CHACLACAYO', 'CHORRILLOS', 'CIENEGUILLA', 'COMAS', 'EL AGUSTINO', 'INDEPENDENCIA', 'JESUS MARIA', 'JOCKEY PLAZA', 'JSAN ISIDRO', 'JSAN MARTIN DE PORRES', 'SAN MIGUEL', 'SANTA MARIA DEL MAR', 'SANTA ROSA', 'SANTIAGO DE SURCO', 'SURQUILLO', 'VILLA EL SALVADOR', 'VILLA MARIA DEL TRIUNFO'],
+                'CAJATAMBO': ['CAJATAMBO', 'COPA', 'GORGOR', 'HUANCAPON', 'MANAS'],
+                'HUARAL': ['HUARAL', 'APANCALLA', 'CALADO', 'CARAMPOMA', 'CHICLA', 'CUENCA', 'HUACHUPA', 'HUARICHI', 'HUAYLLAY', 'NINACACA', 'PALLANCUPA', 'QUICLLO', 'SAN CRISTOBAL DE RAJAN', 'SAN PEDRO DE CHANCAY', 'SANTA CRUZ DE ANDAMARCA', 'SUMBILCA', 'VEINTISIETE DE NOVIEMBRE']
+            },
+            distritos: {
+                'LIMA': ['ANCON', 'ATE', 'BARRANCO', 'BREÑA', 'CARABAYLLO', 'CHACLACAYO', 'CHORRILLOS', 'CIENEGUILLA', 'COMAS', 'EL AGUSTINO', 'INDEPENDENCIA', 'JESUS MARIA', 'JSAN ISIDRO', 'JSAN MARTIN DE PORRES', 'SAN MIGUEL', 'SANTA MARIA DEL MAR', 'SANTA ROSA', 'SANTIAGO DE SURCO', 'SURQUILLO', 'VILLA EL SALVADOR', 'VILLA MARIA DEL TRIUNFO']
+            }
+        },
+        'ANCASH': {
+            departamentos: ['ANCASH'],
+            provincias: {
+                'ANCASH': ['HUARAZ', 'AIJA', 'ANTONIO RAYMONDI', 'ASUNCION', 'BOLOGNESI', 'CARHUAZ', 'CARLOS FERMIN FITZCARRALD', 'CASMA', 'CORONGO', 'HUARI', 'HUARMEY', 'HUAYLA', 'OCROS', 'PALLASCA', 'POMABAMBA', 'RECUAY', 'SANTA', 'SIHUAS', 'YUNGAY'],
+                'HUARI': ['HUARI', 'CAJAY', 'CHAVIN DE HUANTAR', 'HUACACHI', 'HUACCHIS', 'HUACHIS', 'HUANTAR', 'MASIN', 'PAJAN', 'POMABAMBA', 'QUEROPALCA', 'RONDOS', 'SAN PEDRO DE CHANA', 'UCO']
+            },
+            distritos: {
+                'HUARAZ': ['HUARAZ', 'COCHABAMBA', 'COLCABAMBA', 'JESUS', 'JOSE MANUEL QUIROZ', 'LA LIBERTAD', 'OLAN', 'PIRA', 'SAN FRANCISCO DE SIRA', 'SAN RAFAEL', 'SANTA ROSA', 'SANTOS']
+            }
+        }
+    };
+
+    let contadorDomicilio = 0;
+    let contadorFamiliar = 0;
+    let contadorFormacion = 0;
+
+    $(document).ready(function() {
+        // Inicializar combos de nacimiento
+        $('#paisNacimiento').on('change', function() {
+            const pais = $(this).val();
+            if (pais === 'PERU') {
+                $('.div-departamento, .div-provincia, .div-distrito').show();
+                $('.div-direccion-extranjera').hide();
+                cargarDepartamentos('departamentoNacimiento', pais);
+            } else {
+                $('.div-departamento, .div-provincia, .div-distrito').hide();
+                $('.div-direccion-extranjera').show();
+            }
+        });
+
+        $('#departamentoNacimiento').on('change', function() {
+            const depto = $(this).val();
+            cargarProvincias('provinciaNacimiento', depto);
+        });
+
+        $('#provinciaNacimiento').on('change', function() {
+            const prov = $(this).val();
+            cargarDistritos('distritoNacimiento', prov);
+        });
+
+        // Inicializar combos de domicilio
+        $('#paisDomicilio').on('change', function() {
+            const pais = $(this).val();
+            if (pais === 'PERU') {
+                $('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').show();
+                $('.div-dir-extranjera-dom').hide();
+                cargarDepartamentos('departamentoDomicilio', pais);
+            } else {
+                $('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').hide();
+                $('.div-dir-extranjera-dom').show();
+            }
+        });
+
+        $('#departamentoDomicilio').on('change', function() {
+            const depto = $(this).val();
+            cargarProvincias('provinciaDomicilio', depto);
+        });
+
+        $('#provinciaDomicilio').on('change', function() {
+            const prov = $(this).val();
+            cargarDistritos('distritoDomicilio', prov);
+        });
+
+        // Guardar domicilio
+        $('#guardarDomicilio').on('click', function() {
+            contadorDomicilio++;
+            const pais = $('#paisDomicilio').val();
+            const depto = $('#departamentoDomicilio').val() || '-';
+            const prov = $('#provinciaDomicilio').val() || '-';
+            const dist = $('#distritoDomicilio').val() || '-';
+            const dirExt = $('#direccionExtranjeraDomicilio').val() || '-';
+            const tipoVia = $('#tipoVia').val() || '-';
+            const nomVia = $('#nombreVia').val() || '-';
+            const tipo = $('#tipoInmueble').val() || '-';
+            const num = $('#numeroInmueble').val() || '-';
+
+            $('#domicilioBody').append(`
+                <tr>
+                    <td class="text-center">${contadorDomicilio}</td>
+                    <td>${pais}</td>
+                    <td>${dirExt}</td>
+                    <td>${depto}</td>
+                    <td>${prov}</td>
+                    <td>${dist}</td>
+                    <td>${tipoVia}</td>
+                    <td>${nomVia}</td>
+                    <td>${tipo}</td>
+                    <td>${num}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm btn-eliminar-domicilio">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `);
+
+            bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
+            $('#modalDomicilio input, #modalDomicilio select').val('');
+            alertify.success('Domicilio agregado correctamente');
+        });
+
+        // Guardar familiar
+        $('#guardarFamiliar').on('click', function() {
+            contadorFamiliar++;
+            const nombre = $('#nombreFamiliar').val() || '-';
+            const parentesco = $('#parentesco').val() || '-';
+            const fechaNac = $('#fechaNacFamiliar').val() || '-';
+            const estCivil = $('#estadoCivilFamiliar').val() || '-';
+            const nivelEst = $('#nivelEstudios').val() || '-';
+            const ocupacion = $('#ocupacion').val() || '-';
+            const depende = $('input[name="depende"]:checked').val() === 'S' ? 'Sí' : 'No';
+
+            $('#familiaresBody').append(`
+                <tr>
+                    <td class="text-center">${contadorFamiliar}</td>
+                    <td>${nombre}</td>
+                    <td>${parentesco}</td>
+                    <td>${fechaNac}</td>
+                    <td>${estCivil}</td>
+                    <td>${nivelEst}</td>
+                    <td>${ocupacion}</td>
+                    <td class="text-center">${depende}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm btn-eliminar-familiar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `);
+
+            bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
+            $('#modalFamiliar input, #modalFamiliar select').val('');
+            alertify.success('Familiar agregado correctamente');
+        });
+
+        // Guardar formación
+        $('#guardarFormacion').on('click', function() {
+            contadorFormacion++;
+            const tipo = $('#tipoFormacion').val() || '-';
+            const pais = $('#paisFormacion').val() || '-';
+            const universidad = $('#universidad').val() || '-';
+            const especialidad = $('#especialidad').val() || '-';
+            const fechaIni = $('#fechaInicioFormacion').val() || '-';
+            const fechaFin = $('#fechaFinalFormacion').val() || '-';
+            const grado = $('#gradoObtenido').val() || '-';
+            const doc = $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '-';
+            const observacion = $('#observacionFormacion').val() || '-';
+
+            $('#formacionBody').append(`
+                <tr>
+                    <td class="text-center">${contadorFormacion}</td>
+                    <td>${tipo}</td>
+                    <td>${pais}</td>
+                    <td>${universidad}</td>
+                    <td>${especialidad}</td>
+                    <td>${fechaIni}</td>
+                    <td>${fechaFin}</td>
+                    <td>${grado}</td>
+                    <td>${doc}</td>
+                    <td>${observacion}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm btn-eliminar-formacion">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `);
+
+            bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
+            $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
+            alertify.success('Formación agregada correctamente');
+        });
+
+        // Eliminar registros
+        $(document).on('click', '.btn-eliminar-domicilio', function() {
+            $(this).closest('tr').remove();
+            alertify.warning('Domicilio eliminado');
+        });
+
+        $(document).on('click', '.btn-eliminar-familiar', function() {
+            $(this).closest('tr').remove();
+            alertify.warning('Familiar eliminado');
+        });
+
+        $(document).on('click', '.btn-eliminar-formacion', function() {
+            $(this).closest('tr').remove();
+            alertify.warning('Formación eliminada');
+        });
+    });
+
+    function cargarDepartamentos(selectId, pais) {
+        const select = $(`#${selectId}`);
+        select.empty().append('<option value="">Seleccionar</option>');
+        if (ubigeo[pais]) {
+            ubigeo[pais].departamentos.forEach(depto => {
+                select.append(`<option value="${depto}">${depto}</option>`);
+            });
+        }
+    }
+
+    function cargarProvincias(selectId, depto) {
+        const select = $(`#${selectId}`);
+        select.empty().append('<option value="">Seleccionar</option>');
+        Object.keys(ubigeo).forEach(pais => {
+            if (ubigeo[pais].provincias[depto]) {
+                ubigeo[pais].provincias[depto].forEach(prov => {
+                    select.append(`<option value="${prov}">${prov}</option>`);
+                });
+            }
+        });
+    }
+
+    function cargarDistritos(selectId, prov) {
+        const select = $(`#${selectId}`);
+        select.empty().append('<option value="">Seleccionar</option>');
+        Object.keys(ubigeo).forEach(pais => {
+            if (ubigeo[pais].distritos[prov]) {
+                ubigeo[pais].distritos[prov].forEach(dist => {
+                    select.append(`<option value="${dist}">${dist}</option>`);
+                });
+            }
+        });
+    }
+</script>
+@endpush
