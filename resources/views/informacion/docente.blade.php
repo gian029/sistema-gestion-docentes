@@ -442,6 +442,59 @@
     </div>
 </div>
 
+<!-- Modal Detalle Familiar -->
+<div class="modal fade" id="modalDetalleFamiliar" tabindex="-1" aria-labelledby="modalDetalleFamiliarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modalDetalleFamiliarLabel">Detalle del Familiar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <th class="bg-light" style="width: 40%;">ID</th>
+                            <td id="detFamiliaId">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Apellidos y Nombres</th>
+                            <td id="detFamiliaNombre">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Parentesco</th>
+                            <td id="detFamiliaParentesco">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Fecha de Nacimiento</th>
+                            <td id="detFamiliaFechaNac">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Estado Civil</th>
+                            <td id="detFamiliaEstCivil">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Nivel de Estudios</th>
+                            <td id="detFamiliaNivelEst">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Ocupación</th>
+                            <td id="detFamiliaOcupacion">-</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Depende Económicamente</th>
+                            <td id="detFamiliaDepende">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CERRAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Formación Profesional -->
 <div class="modal fade" id="modalFormacion" tabindex="-1" aria-labelledby="modalFormacionLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -542,6 +595,7 @@
     let contadorDomicilio = 0;
     let contadorFamiliar = 0;
     let contadorFormacion = 0;
+    let datosFamiliares = [];
 
     $(document).ready(function() {
         cargarInformacion();
@@ -610,16 +664,32 @@
         $('#guardarFamiliar').on('click', function() {
             contadorFamiliar++;
             const depende = $('input[name="depende"]:checked').val() === 'S' ? 'Si' : 'No';
+            const nuevoFamiliar = {
+                id: contadorFamiliar,
+                nombre: $('#nombreFamiliar').val() || '-',
+                parentesco: $('#parentesco').val() || '-',
+                fechaNacimiento: $('#fechaNacFamiliar').val() || '-',
+                estadoCivil: $('#estadoCivilFamiliar').val() || '-',
+                nivelEstudios: $('#nivelEstudios').val() || '-',
+                ocupacion: $('#ocupacion').val() || '-',
+                depende: $('input[name="depende"]:checked').val() === 'S' ? 'S' : 'N'
+            };
+            datosFamiliares.push(nuevoFamiliar);
             const row = '<tr>' +
                 '<td class="text-center">' + contadorFamiliar + '</td>' +
-                '<td>' + ($('#nombreFamiliar').val() || '-') + '</td>' +
-                '<td>' + ($('#parentesco').val() || '-') + '</td>' +
-                '<td>' + ($('#fechaNacFamiliar').val() || '-') + '</td>' +
-                '<td>' + ($('#estadoCivilFamiliar').val() || '-') + '</td>' +
-                '<td>' + ($('#nivelEstudios').val() || '-') + '</td>' +
-                '<td>' + ($('#ocupacion').val() || '-') + '</td>' +
+                '<td>' + (nuevoFamiliar.nombre) + '</td>' +
+                '<td>' + (nuevoFamiliar.parentesco) + '</td>' +
+                '<td>' + (nuevoFamiliar.fechaNacimiento) + '</td>' +
+                '<td>' + (nuevoFamiliar.estadoCivil) + '</td>' +
+                '<td>' + (nuevoFamiliar.nivelEstudios) + '</td>' +
+                '<td>' + (nuevoFamiliar.ocupacion) + '</td>' +
                 '<td class="text-center">' + depende + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button></td>' +
+                '<td class="text-center">' +
+                    '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + nuevoFamiliar.id + '" title="Ver detalle">' +
+                        '<i class="fas fa-eye"></i>' +
+                    '</button>' +
+                    '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
+                '</td>' +
                 '</tr>';
             $('#familiaresBody').append(row);
             bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
@@ -655,6 +725,10 @@
         });
 
         $(document).on('click', '.btn-eliminar-familiar', function() {
+            const id = parseInt($(this).closest('tr').find('.btn-ver-familiar').data('id'));
+            datosFamiliares = datosFamiliares.filter(function(f) {
+                return f.id !== id;
+            });
             $(this).closest('tr').remove();
             alertify.warning('Familiar eliminado');
         });
@@ -662,6 +736,18 @@
         $(document).on('click', '.btn-eliminar-formacion', function() {
             $(this).closest('tr').remove();
             alertify.warning('Formacion eliminada');
+        });
+
+        $(document).on('click', '.btn-ver-familiar', function() {
+            const id = parseInt($(this).data('id'));
+            const familiar = datosFamiliares.find(function(f) {
+                return f.id === id;
+            });
+            if (familiar) {
+                abrirDetalleFamiliar(familiar);
+            } else {
+                alertify.warning('No se encontró el familiar con id ' + id);
+            }
         });
     });
 
@@ -674,9 +760,10 @@
                 return response.json();
             })
             .then(function(data) {
+                datosFamiliares = data.familiares || [];
                 renderizarDatosPersonales(data.datosPersonales || {});
                 renderizarDomicilio(data.domicilios || []);
-                renderizarFamiliares(data.familiares || []);
+                renderizarFamiliares(datosFamiliares);
                 renderizarFormacion(data.formacion || []);
             })
             .catch(function(error) {
@@ -780,7 +867,12 @@
                 '<td>' + f.nivelEstudios + '</td>' +
                 '<td>' + f.ocupacion + '</td>' +
                 '<td class="text-center">' + depende + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button></td>' +
+                '<td class="text-center">' +
+                    '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + f.id + '" title="Ver detalle">' +
+                        '<i class="fas fa-eye"></i>' +
+                    '</button>' +
+                    '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
+                '</td>' +
                 '</tr>';
             tbody.append(row);
         });
@@ -824,6 +916,20 @@
         contadorFormacion = formacion.reduce(function(max, f) {
             return f.id > max ? f.id : max;
         }, 0);
+    }
+
+    function abrirDetalleFamiliar(familiar) {
+        $('#detFamiliaId').text(familiar.id);
+        $('#detFamiliaNombre').text(familiar.nombre);
+        $('#detFamiliaParentesco').text(familiar.parentesco);
+        $('#detFamiliaFechaNac').text(familiar.fechaNacimiento);
+        $('#detFamiliaEstCivil').text(familiar.estadoCivil);
+        $('#detFamiliaNivelEst').text(familiar.nivelEstudios);
+        $('#detFamiliaOcupacion').text(familiar.ocupacion);
+        $('#detFamiliaDepende').text(familiar.depende === 'S' ? 'Sí' : 'No');
+
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalleFamiliar'));
+        modal.show();
     }
 
     function cargarDepartamentos(selectId, pais) {
