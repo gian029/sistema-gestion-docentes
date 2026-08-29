@@ -127,7 +127,7 @@
 
     async function cargarHorarios() {
         try {
-            const response = await fetch('/json/horarios.json');
+            const response = await fetch('{{ route('horario.api') }}');
             if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             horariosData = await response.json();
             renderizarHorario();

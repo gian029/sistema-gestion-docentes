@@ -23,6 +23,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/horario/docente', [HorarioController::class, 'index'])->name('horario.docente');
     Route::get('/asistencia/docente', [AsistenciaController::class, 'index'])->name('asistencia.docente');
     Route::get('/informacion/docente', [InformacionController::class, 'index'])->name('informacion.docente');
+
+    // FASE 4 - API de lectura (READ) para Horario Docente
+    Route::get('/api/horarios', [HorarioController::class, 'horarios'])->name('horario.api');
 });
 
 require __DIR__.'/auth.php';
