@@ -1,47 +1,117 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="es">
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <title>Iniciar sesión</title>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+    @vite(['resources/css/login.css'])
+</head>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+<body>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+    <div class="login-page">
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        <div class="login-card">
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+            <div class="login-title">
+                <h1>Sistema de Entrenamiento</h1>
+                <p>Inicia sesión para continuar</p>
+            </div>
+
+            @if (session('status'))
+                <p>
+                    {{ session('status') }}
+                </p>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <form method="POST" action="{{ route('login') }}">
+
+                @csrf
+
+                <div class="form-group">
+                    <label for="email">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        id="email"
+                        class="form-input"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        autofocus
+                        autocomplete="username"
+                    >
+
+                    @error('email')
+                        <div class="error">
+                            {{ $message }}
+                        </div>
+                    @enderror
+                </div>
+
+
+                <div class="form-group">
+                    <label for="password">
+                        Contraseña
+                    </label>
+
+                    <input
+                        id="password"
+                        class="form-input"
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                    @error('password')
+                        <div class="error">
+                            {{ $message }}
+                        </div>
+                    @enderror
+                </div>
+
+
+                <div class="remember">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="remember"
+                        >
+
+                        Recordarme
+                    </label>
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-button"
+                >
+                    Iniciar sesión
+                </button>
+
+
+                @if (Route::has('password.request'))
+                    <a
+                        class="forgot-password"
+                        href="{{ route('password.request') }}"
+                    >
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                @endif
+
+            </form>
+
         </div>
-    </form>
-</x-guest-layout>
+
+    </div>
+
+</body>
+
+</html>

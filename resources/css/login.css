@@ -1,0 +1,121 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.login-page {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.login-page::before {
+    content: '';
+    position: absolute;
+    top: -5%;
+    left: -5%;
+    width: 110%;
+    height: 110%;
+
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+        url('/images/uni-login.jfif');
+
+    background-size: cover;
+    background-position: center;
+
+    filter: blur(10px);
+    z-index: 0;
+}
+
+.login-card {
+    position: relative;
+    z-index: 1;
+    width: 350px;
+    padding: 30px;
+
+    background: #fff;
+    border-radius: 10px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.login-title {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-title h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.login-title p {
+    color: #666;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px;
+
+    border: 1px solid #ccc;
+    border-radius: 5px;
+
+    box-sizing: border-box;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #333;
+}
+
+.remember {
+    margin-bottom: 18px;
+}
+
+.login-button {
+    width: 100%;
+    padding: 11px;
+
+    border: none;
+    border-radius: 5px;
+
+    background: #222;
+    color: white;
+
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #444;
+}
+
+.error {
+    margin-top: 5px;
+    color: #d00;
+    font-size: 13px;
+}
+
+.forgot-password {
+    display: block;
+    margin-top: 15px;
+
+    text-align: center;
+
+    color: #555;
+    font-size: 13px;
+}
