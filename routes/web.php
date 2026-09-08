@@ -26,6 +26,9 @@ Route::middleware('auth')->group(function () {
 
     // FASE 4 - API de lectura (READ) para Horario Docente
     Route::get('/api/horarios', [HorarioController::class, 'horarios'])->name('horario.api');
+
+    // FASE 5 - Validaciones: Agregar Familiar (sin persistencia aún)
+    Route::post('/api/informacion/familiares', [InformacionController::class, 'storeFamiliar'])->name('informacion.familiar.store');
 });
 
 require __DIR__.'/auth.php';

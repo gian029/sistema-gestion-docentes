@@ -662,39 +662,82 @@
         });
 
         $('#guardarFamiliar').on('click', function() {
-            contadorFamiliar++;
-            const depende = $('input[name="depende"]:checked').val() === 'S' ? 'Si' : 'No';
-            const nuevoFamiliar = {
-                id: contadorFamiliar,
-                nombre: $('#nombreFamiliar').val() || '-',
-                parentesco: $('#parentesco').val() || '-',
-                fechaNacimiento: $('#fechaNacFamiliar').val() || '-',
-                estadoCivil: $('#estadoCivilFamiliar').val() || '-',
-                nivelEstudios: $('#nivelEstudios').val() || '-',
-                ocupacion: $('#ocupacion').val() || '-',
-                depende: $('input[name="depende"]:checked').val() === 'S' ? 'S' : 'N'
+            const payload = {
+                nombre: $('#nombreFamiliar').val(),
+                parentesco: $('#parentesco').val(),
+                fechaNacimiento: $('#fechaNacFamiliar').val(),
+                estadoCivil: $('#estadoCivilFamiliar').val(),
+                nivelEstudios: $('#nivelEstudios').val(),
+                ocupacion: $('#ocupacion').val(),
+                depende: $('input[name="depende"]:checked').val() || ''
             };
-            datosFamiliares.push(nuevoFamiliar);
-            const row = '<tr>' +
-                '<td class="text-center">' + contadorFamiliar + '</td>' +
-                '<td>' + (nuevoFamiliar.nombre) + '</td>' +
-                '<td>' + (nuevoFamiliar.parentesco) + '</td>' +
-                '<td>' + (nuevoFamiliar.fechaNacimiento) + '</td>' +
-                '<td>' + (nuevoFamiliar.estadoCivil) + '</td>' +
-                '<td>' + (nuevoFamiliar.nivelEstudios) + '</td>' +
-                '<td>' + (nuevoFamiliar.ocupacion) + '</td>' +
-                '<td class="text-center">' + depende + '</td>' +
-                '<td class="text-center">' +
-                    '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + nuevoFamiliar.id + '" title="Ver detalle">' +
-                        '<i class="fas fa-eye"></i>' +
-                    '</button>' +
-                    '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
-                '</td>' +
-                '</tr>';
-            $('#familiaresBody').append(row);
-            bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
-            $('#modalFamiliar input, #modalFamiliar select').val('');
-            alertify.success('Familiar agregado correctamente');
+
+            fetch('{{ route('informacion.familiar.store') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async function(response) {
+                const data = await response.json();
+
+                if (response.status === 422) {
+                    const errores = data.errors || {};
+                    const mensajes = Object.values(errores).flat();
+                    mensajes.forEach(function(msg) {
+                        alertify.error(msg);
+                    });
+                    if (mensajes.length === 0) {
+                        alertify.error('No se pudo validar el familiar.');
+                    }
+                    return;
+                }
+
+                if (!response.ok) {
+                    alertify.error('Error al guardar el familiar: ' + (data.message || 'Error desconocido'));
+                    return;
+                }
+
+                contadorFamiliar++;
+                const depende = payload.depende === 'S' ? 'Si' : 'No';
+                const nuevoFamiliar = {
+                    id: contadorFamiliar,
+                    nombre: payload.nombre,
+                    parentesco: payload.parentesco,
+                    fechaNacimiento: payload.fechaNacimiento,
+                    estadoCivil: payload.estadoCivil,
+                    nivelEstudios: payload.nivelEstudios,
+                    ocupacion: payload.ocupacion,
+                    depende: payload.depende
+                };
+                datosFamiliares.push(nuevoFamiliar);
+                const row = '<tr>' +
+                    '<td class="text-center">' + contadorFamiliar + '</td>' +
+                    '<td>' + (nuevoFamiliar.nombre) + '</td>' +
+                    '<td>' + (nuevoFamiliar.parentesco) + '</td>' +
+                    '<td>' + (nuevoFamiliar.fechaNacimiento) + '</td>' +
+                    '<td>' + (nuevoFamiliar.estadoCivil) + '</td>' +
+                    '<td>' + (nuevoFamiliar.nivelEstudios) + '</td>' +
+                    '<td>' + (nuevoFamiliar.ocupacion) + '</td>' +
+                    '<td class="text-center">' + depende + '</td>' +
+                    '<td class="text-center">' +
+                        '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + nuevoFamiliar.id + '" title="Ver detalle">' +
+                            '<i class="fas fa-eye"></i>' +
+                        '</button>' +
+                        '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
+                    '</td>' +
+                    '</tr>';
+                $('#familiaresBody').append(row);
+                bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
+                $('#modalFamiliar input, #modalFamiliar select').val('');
+                alertify.success('Familiar agregado correctamente');
+            })
+            .catch(function(error) {
+                alertify.error('Error de red: ' + error.message);
+            });
         });
 
         $('#guardarFormacion').on('click', function() {
