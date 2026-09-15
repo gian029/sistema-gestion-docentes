@@ -24,7 +24,7 @@ class StoreFamiliarRequest extends FormRequest
     {
         return [
             'nombre' => ['required', 'string', 'max:255'],
-            'parentesco' => ['required', 'in:PADRE,MADRE,CONYUGE,HIJO,HERMANo,OTRO'],
+            'parentesco' => ['required', 'in:PADRE,MADRE,CONYUGE,HIJO,HERMANO,OTRO'],
             'fechaNacimiento' => ['required', 'date', 'before_or_equal:today'],
             'estadoCivil' => ['required', 'in:S,C,D,V'],
             'nivelEstudios' => ['required', 'in:PRIMARIA,SECUNDARIA,TECNICO,UNIVERSITARIO,POSGRADO'],

@@ -1,5 +1,6 @@
 {
     "datosPersonales": {
+        "nombre": "GARCIA RODRIGUEZ, CARLOS",
         "sexo": "M",
         "fechaNacimiento": "1985-03-15",
         "dni": "45123456",
@@ -8,6 +9,14 @@
         "ruc": "10451234567",
         "libMilitar": "12345",
         "brevete": "A-12345",
+        "categoria": "ASOCIADO",
+        "tieneVehiculo": "S",
+        "vehiculo": {
+            "modelo": "Toyota Corolla",
+            "placa": "ABC-123",
+            "anio": "2020",
+            "color": "Blanco"
+        },
         "estadoCivil": "C",
         "fechaMatrimonio": "2010-06-20",
         "grupoSanguineo": "O+",

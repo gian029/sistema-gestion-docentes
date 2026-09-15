@@ -2,45 +2,57 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i>Información Docente</h4>
-        <div>
-            <button class="btn btn-primary btn-sm me-2">
-                <i class="fas fa-sync-alt me-1"></i>Actualizar
-            </button>
-            <button class="btn btn-secondary btn-sm me-2">
-                <i class="fas fa-history me-1"></i>Historial
-            </button>
-            <button class="btn btn-danger btn-sm">
-                <i class="fas fa-file-pdf me-1"></i>Generar PDF
-            </button>
+    <!-- Encabezado: Foto + Nombre/DNI + Botones -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center border position-relative overflow-hidden"
+                         style="width: 120px; height: 120px; cursor: pointer;"
+                         id="fotoDocenteBox" title="Haz clic para agregar foto">
+                        <i class="fas fa-user fa-4x text-muted" id="fotoDocentePlaceholder"></i>
+                        <img id="fotoDocenteImg" src="#" alt="Foto del docente"
+                             style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                        <span class="badge bg-dark position-absolute bottom-0 end-0 m-1">
+                            <i class="fas fa-camera"></i>
+                        </span>
+                    </div>
+                    <input type="file" id="fotoDocenteInput" accept="image/*" class="d-none">
+                </div>
+                <div class="col">
+                    <h4 class="mb-1" id="docenteNombre">-</h4>
+                    <p class="text-muted mb-2">DNI: <strong id="docenteDni">-</strong></p>
+                    <button class="btn btn-primary btn-sm me-2">
+                        <i class="fas fa-sync-alt me-1"></i>Actualizar
+                    </button>
+                    <button class="btn btn-danger btn-sm">
+                        <i class="fas fa-file-pdf me-1"></i>Generar PDF
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Pestañas -->
     <ul class="nav nav-tabs" id="infoTabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="primer-tab" data-bs-toggle="tab" 
-                    data-bs-target="#primer" type="button" role="tab">1er</button>
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#primer" type="button" role="tab">1er</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="segundo-tab" data-bs-toggle="tab" 
-                    data-bs-target="#segundo" type="button" role="tab">2do</button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#segundo" type="button" role="tab">2do</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="tercer-tab" data-bs-toggle="tab" 
-                    data-bs-target="#tercer" type="button" role="tab">3er</button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tercer" type="button" role="tab">3er</button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="cuarto-tab" data-bs-toggle="tab" 
-                    data-bs-target="#cuarto" type="button" role="tab">4to</button>
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cuarto" type="button" role="tab">4to</button>
         </li>
     </ul>
 
     <div class="tab-content border border-top-0 rounded-bottom p-3" id="infoTabsContent">
-        <!-- Pestaña 1er -->
+
+        <!-- Pestaña 1er: DATOS PERSONALES -->
         <div class="tab-pane fade show active" id="primer" role="tabpanel">
-            <!-- Datos Personales -->
             <div class="card mb-4">
                 <div class="card-header bg-primary text-white">
                     <h6 class="mb-0"><i class="fas fa-user me-2"></i>DATOS PERSONALES</h6>
@@ -56,11 +68,11 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Fecha Nacimiento</label>
+                            <label class="form-label">Fecha Nacimiento <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="fechaNacimiento">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">DNI</label>
+                            <label class="form-label">DNI <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="dni" maxlength="8">
                         </div>
                         <div class="col-md-3">
@@ -68,7 +80,7 @@
                             <input type="text" class="form-control" id="telefonoFijo">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Celular</label>
+                            <label class="form-label">Celular <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="celular" maxlength="9">
                         </div>
                         <div class="col-md-3">
@@ -82,6 +94,45 @@
                         <div class="col-md-3">
                             <label class="form-label">Brevete</label>
                             <input type="text" class="form-control" id="brevete">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Categoría</label>
+                            <select class="form-select" id="categoria">
+                                <option value="">Seleccionar</option>
+                                <option value="PRINCIPAL">Principal</option>
+                                <option value="ASOCIADO">Asociado</option>
+                                <option value="AUXILIAR">Auxiliar</option>
+                                <option value="SIN_CATEGORIA">Sin Categoría</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">¿Cuenta con vehículo?</label>
+                            <div class="d-flex gap-3 mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="tieneVehiculo" id="vehiculoSi" value="S">
+                                    <label class="form-check-label" for="vehiculoSi">Sí</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="tieneVehiculo" id="vehiculoNo" value="N" checked>
+                                    <label class="form-check-label" for="vehiculoNo">No</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 div-vehiculo" style="display: none;">
+                            <label class="form-label">Modelo</label>
+                            <input type="text" class="form-control" id="vehiculoModelo">
+                        </div>
+                        <div class="col-md-3 div-vehiculo" style="display: none;">
+                            <label class="form-label">Placa</label>
+                            <input type="text" class="form-control" id="vehiculoPlaca">
+                        </div>
+                        <div class="col-md-2 div-vehiculo" style="display: none;">
+                            <label class="form-label">Año</label>
+                            <input type="number" class="form-control" id="vehiculoAnio" min="1900" max="2099">
+                        </div>
+                        <div class="col-md-2 div-vehiculo" style="display: none;">
+                            <label class="form-label">Color</label>
+                            <input type="text" class="form-control" id="vehiculoColor">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Estado Civil</label>
@@ -113,14 +164,16 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Email</label>
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" id="email">
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Lugar de Nacimiento -->
+        <!-- Pestaña 2do: LUGAR DE NACIMIENTO + DOMICILIO -->
+        <div class="tab-pane fade" id="segundo" role="tabpanel">
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
                     <h6 class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>LUGAR DE NACIMIENTO</h6>
@@ -164,8 +217,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Domicilio -->
             <div class="card mb-4">
                 <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="fas fa-home me-2"></i>DOMICILIO</h6>
@@ -173,9 +224,9 @@
                         <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
                     </button>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover" id="tablaDomicilio">
+                        <table class="table table-striped table-hover mb-0" id="tablaDomicilio">
                             <thead class="table-light">
                                 <tr>
                                     <th style="width: 50px;">Orden</th>
@@ -188,7 +239,7 @@
                                     <th>Nombre Vía</th>
                                     <th>Tipo</th>
                                     <th>Nº Inmueble</th>
-                                    <th style="width: 100px;">Opciones</th>
+                                    <th style="width: 80px;">Opciones</th>
                                 </tr>
                             </thead>
                             <tbody id="domicilioBody">
@@ -197,8 +248,45 @@
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Familiares -->
+        <!-- Pestaña 3er: FORMACIÓN PROFESIONAL -->
+        <div class="tab-pane fade" id="tercer" role="tabpanel">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>FORMACIÓN PROFESIONAL</h6>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalFormacion">
+                        <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0" id="tablaFormacion">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50px;">Orden</th>
+                                    <th>Formación Profesional</th>
+                                    <th>País</th>
+                                    <th>Universidad</th>
+                                    <th>Especialidad</th>
+                                    <th>F. Inicio</th>
+                                    <th>F. Final</th>
+                                    <th>Grado Obtenido</th>
+                                    <th>Documento</th>
+                                    <th>Observación</th>
+                                    <th style="width: 80px;">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="formacionBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña 4to: FAMILIARES -->
+        <div class="tab-pane fade" id="cuarto" role="tabpanel">
             <div class="card mb-4">
                 <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="fas fa-users me-2"></i>FAMILIARES</h6>
@@ -206,9 +294,9 @@
                         <i class="fas fa-plus me-1"></i>AGREGAR FAMILIAR
                     </button>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover" id="tablaFamiliares">
+                        <table class="table table-striped table-hover mb-0" id="tablaFamiliares">
                             <thead class="table-light">
                                 <tr>
                                     <th style="width: 50px;">#</th>
@@ -229,55 +317,74 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
-        <!-- Pestaña 2do -->
-        <div class="tab-pane fade" id="segundo" role="tabpanel">
-            <div class="card">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>FORMACIÓN PROFESIONAL</h6>
-                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalFormacion">
-                        <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover" id="tablaFormacion">
-                            <thead class="table-light">
-                                <tr>
-                                    <th style="width: 50px;">Orden</th>
-                                    <th>Formación Profesional</th>
-                                    <th>País</th>
-                                    <th>Universidad</th>
-                                    <th>Especialidad</th>
-                                    <th>F. Inicio</th>
-                                    <th>F. Final</th>
-                                    <th>Grado Obtenido</th>
-                                    <th>Documento</th>
-                                    <th>Observación</th>
-                                    <th style="width: 100px;">Opciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="formacionBody">
-                            </tbody>
-                        </table>
+<!-- Modal Formación Profesional -->
+<div class="modal fade" id="modalFormacion" tabindex="-1" aria-labelledby="modalFormacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalFormacionLabel">Agregar Formación Profesional</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Formación Profesional</label>
+                        <select class="form-select" id="tipoFormacion">
+                            <option value="">Seleccionar</option>
+                            <option value="TECNICO">Técnico</option>
+                            <option value="TECNOLOGO">Tecnólogo</option>
+                            <option value="PROFESIONAL">Profesional</option>
+                            <option value="MAESTRIA">Maestría</option>
+                            <option value="DOCTORADO">Doctorado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">País</label>
+                        <select class="form-select" id="paisFormacion">
+                            <option value="">Seleccionar</option>
+                            <option value="PERU">Perú</option>
+                            <option value="COLOMBIA">Colombia</option>
+                            <option value="CHILE">Chile</option>
+                            <option value="ARGENTINA">Argentina</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Universidad</label>
+                        <input type="text" class="form-control" id="universidad">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Especialidad</label>
+                        <input type="text" class="form-control" id="especialidad">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Inicio</label>
+                        <input type="date" class="form-control" id="fechaInicioFormacion">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha Final</label>
+                        <input type="date" class="form-control" id="fechaFinalFormacion">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Grado Obtenido</label>
+                        <input type="text" class="form-control" id="gradoObtenido">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Documento Sustentatorio</label>
+                        <input type="file" class="form-control" id="documentoFormacion" accept=".pdf">
+                        <small class="text-muted">Solo archivos PDF (1 archivo)</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Observación</label>
+                        <textarea class="form-control" id="observacionFormacion" rows="2"></textarea>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Pestaña 3er -->
-        <div class="tab-pane fade" id="tercer" role="tabpanel">
-            <div class="text-center py-5 text-muted">
-                <i class="fas fa-cog fa-3x mb-3"></i>
-                <p>Contenido de la pestaña 3er - Próximamente</p>
-            </div>
-        </div>
-
-        <!-- Pestaña 4to -->
-        <div class="tab-pane fade" id="cuarto" role="tabpanel">
-            <div class="text-center py-5 text-muted">
-                <i class="fas fa-cog fa-3x mb-3"></i>
-                <p>Contenido de la pestaña 4to - Próximamente</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-primary" id="guardarFormacion">GUARDAR</button>
             </div>
         </div>
     </div>
@@ -378,7 +485,7 @@
                             <option value="MADRE">Madre</option>
                             <option value="CONYUGE">Cónyuge</option>
                             <option value="HIJO">Hijo(a)</option>
-                            <option value="HERMANo">Hermano(a)</option>
+                            <option value="HERMANO">Hermano(a)</option>
                             <option value="OTRO">Otro</option>
                         </select>
                     </div>
@@ -494,76 +601,6 @@
         </div>
     </div>
 </div>
-
-<!-- Modal Formación Profesional -->
-<div class="modal fade" id="modalFormacion" tabindex="-1" aria-labelledby="modalFormacionLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="modalFormacionLabel">Agregar Formación Profesional</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Formación Profesional</label>
-                        <select class="form-select" id="tipoFormacion">
-                            <option value="">Seleccionar</option>
-                            <option value="TECNICO">Técnico</option>
-                            <option value="TECNOLOGO">Tecnólogo</option>
-                            <option value="PROFESIONAL">Profesional</option>
-                            <option value="MAESTRIA">Maestría</option>
-                            <option value="DOCTORADO">Doctorado</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">País</label>
-                        <select class="form-select" id="paisFormacion">
-                            <option value="">Seleccionar</option>
-                            <option value="PERU">Perú</option>
-                            <option value="COLOMBIA">Colombia</option>
-                            <option value="CHILE">Chile</option>
-                            <option value="ARGENTINA">Argentina</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Universidad</label>
-                        <input type="text" class="form-control" id="universidad">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Especialidad</label>
-                        <input type="text" class="form-control" id="especialidad">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Fecha Inicio</label>
-                        <input type="date" class="form-control" id="fechaInicioFormacion">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Fecha Final</label>
-                        <input type="date" class="form-control" id="fechaFinalFormacion">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Grado Obtenido</label>
-                        <input type="text" class="form-control" id="gradoObtenido">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Documento Sustentatorio</label>
-                        <input type="file" class="form-control" id="documentoFormacion" accept=".pdf">
-                        <small class="text-muted">Solo archivos PDF (1 archivo)</small>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Observación</label>
-                        <textarea class="form-control" id="observacionFormacion" rows="2"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                <button type="button" class="btn btn-primary" id="guardarFormacion">GUARDAR</button>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
@@ -599,6 +636,36 @@
 
     $(document).ready(function() {
         cargarInformacion();
+
+        $('#fotoDocenteBox').on('click', function() {
+            $('#fotoDocenteInput').trigger('click');
+        });
+
+        $('#fotoDocenteInput').on('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#fotoDocenteImg').attr('src', e.target.result).show();
+                $('#fotoDocentePlaceholder').hide();
+                try {
+                    localStorage.setItem('fotoDocente', e.target.result);
+                } catch (err) {
+                    console.warn('No se pudo guardar la foto en localStorage:', err);
+                }
+                alertify.success('Foto del docente actualizada');
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+
+        $('input[name="tieneVehiculo"]').on('change', function() {
+            if ($(this).val() === 'S') {
+                $('.div-vehiculo').show();
+            } else {
+                $('.div-vehiculo').hide();
+            }
+        });
 
         $('#paisNacimiento').on('change', function() {
             const pais = $(this).val();
@@ -659,6 +726,28 @@
             bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
             $('#modalDomicilio input, #modalDomicilio select').val('');
             alertify.success('Domicilio agregado correctamente');
+        });
+
+        $('#guardarFormacion').on('click', function() {
+            contadorFormacion++;
+            const doc = $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '-';
+            const row = '<tr>' +
+                '<td class="text-center">' + contadorFormacion + '</td>' +
+                '<td>' + ($('#tipoFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#paisFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#universidad').val() || '-') + '</td>' +
+                '<td>' + ($('#especialidad').val() || '-') + '</td>' +
+                '<td>' + ($('#fechaInicioFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#fechaFinalFormacion').val() || '-') + '</td>' +
+                '<td>' + ($('#gradoObtenido').val() || '-') + '</td>' +
+                '<td>' + doc + '</td>' +
+                '<td>' + ($('#observacionFormacion').val() || '-') + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            $('#formacionBody').append(row);
+            bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
+            $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
+            alertify.success('Formacion agregada correctamente');
         });
 
         $('#guardarFamiliar').on('click', function() {
@@ -740,31 +829,14 @@
             });
         });
 
-        $('#guardarFormacion').on('click', function() {
-            contadorFormacion++;
-            const doc = $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '-';
-            const row = '<tr>' +
-                '<td class="text-center">' + contadorFormacion + '</td>' +
-                '<td>' + ($('#tipoFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#paisFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#universidad').val() || '-') + '</td>' +
-                '<td>' + ($('#especialidad').val() || '-') + '</td>' +
-                '<td>' + ($('#fechaInicioFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#fechaFinalFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#gradoObtenido').val() || '-') + '</td>' +
-                '<td>' + doc + '</td>' +
-                '<td>' + ($('#observacionFormacion').val() || '-') + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
-                '</tr>';
-            $('#formacionBody').append(row);
-            bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
-            $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
-            alertify.success('Formacion agregada correctamente');
-        });
-
         $(document).on('click', '.btn-eliminar-domicilio', function() {
             $(this).closest('tr').remove();
             alertify.warning('Domicilio eliminado');
+        });
+
+        $(document).on('click', '.btn-eliminar-formacion', function() {
+            $(this).closest('tr').remove();
+            alertify.warning('Formacion eliminada');
         });
 
         $(document).on('click', '.btn-eliminar-familiar', function() {
@@ -774,11 +846,6 @@
             });
             $(this).closest('tr').remove();
             alertify.warning('Familiar eliminado');
-        });
-
-        $(document).on('click', '.btn-eliminar-formacion', function() {
-            $(this).closest('tr').remove();
-            alertify.warning('Formacion eliminada');
         });
 
         $(document).on('click', '.btn-ver-familiar', function() {
@@ -795,6 +862,11 @@
     });
 
     function cargarInformacion() {
+        const fotoGuardada = localStorage.getItem('fotoDocente');
+        if (fotoGuardada) {
+            $('#fotoDocenteImg').attr('src', fotoGuardada).show();
+            $('#fotoDocentePlaceholder').hide();
+        }
         fetch('/json/informacion.json')
             .then(function(response) {
                 if (!response.ok) {
@@ -804,15 +876,22 @@
             })
             .then(function(data) {
                 datosFamiliares = data.familiares || [];
+                renderizarEncabezado(data.datosPersonales || {});
                 renderizarDatosPersonales(data.datosPersonales || {});
                 renderizarDomicilio(data.domicilios || []);
-                renderizarFamiliares(datosFamiliares);
                 renderizarFormacion(data.formacion || []);
+                renderizarFamiliares(datosFamiliares);
             })
             .catch(function(error) {
                 console.error('Error al cargar informacion.json:', error);
                 alertify.error('Error al cargar datos: ' + error.message);
             });
+    }
+
+    function renderizarEncabezado(dp) {
+        if (!dp) return;
+        $('#docenteNombre').text(dp.nombre || '-');
+        $('#docenteDni').text(dp.dni || '-');
     }
 
     function renderizarDatosPersonales(dp) {
@@ -826,10 +905,21 @@
         $('#ruc').val(dp.ruc || '');
         $('#libMilitar').val(dp.libMilitar || '');
         $('#brevete').val(dp.brevete || '');
+        $('#categoria').val(dp.categoria || '');
         $('#estadoCivil').val(dp.estadoCivil || '');
         $('#fechaMatrimonio').val(dp.fechaMatrimonio || '');
         $('#grupoSanguineo').val(dp.grupoSanguineo || '');
         $('#email').val(dp.email || '');
+
+        if (dp.tieneVehiculo === 'S') {
+            $('input[name="tieneVehiculo"][value="S"]').prop('checked', true).trigger('change');
+            if (dp.vehiculo) {
+                $('#vehiculoModelo').val(dp.vehiculo.modelo || '');
+                $('#vehiculoPlaca').val(dp.vehiculo.placa || '');
+                $('#vehiculoAnio').val(dp.vehiculo.anio || '');
+                $('#vehiculoColor').val(dp.vehiculo.color || '');
+            }
+        }
 
         if (dp.lugarNacimiento) {
             var ln = dp.lugarNacimiento;
@@ -885,6 +975,42 @@
         }, 0);
     }
 
+    function renderizarFormacion(formacion) {
+        var tbody = $('#formacionBody');
+        tbody.empty();
+
+        if (!formacion || formacion.length === 0) {
+            tbody.html(
+                '<tr><td colspan="11" class="text-center text-muted py-3">' +
+                '<i class="fas fa-graduation-cap fa-2x mb-2 d-block"></i>' +
+                'No hay formacion profesional registrada.' +
+                '</td></tr>'
+            );
+            return;
+        }
+
+        formacion.forEach(function(f) {
+            var row = '<tr>' +
+                '<td class="text-center">' + f.id + '</td>' +
+                '<td>' + f.tipo + '</td>' +
+                '<td>' + f.pais + '</td>' +
+                '<td>' + f.universidad + '</td>' +
+                '<td>' + f.especialidad + '</td>' +
+                '<td>' + f.fechaInicio + '</td>' +
+                '<td>' + f.fechaFinal + '</td>' +
+                '<td>' + f.grado + '</td>' +
+                '<td>' + f.documento + '</td>' +
+                '<td>' + f.observacion + '</td>' +
+                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+
+        contadorFormacion = formacion.reduce(function(max, f) {
+            return f.id > max ? f.id : max;
+        }, 0);
+    }
+
     function renderizarFamiliares(familiares) {
         var tbody = $('#familiaresBody');
         tbody.empty();
@@ -921,42 +1047,6 @@
         });
 
         contadorFamiliar = familiares.reduce(function(max, f) {
-            return f.id > max ? f.id : max;
-        }, 0);
-    }
-
-    function renderizarFormacion(formacion) {
-        var tbody = $('#formacionBody');
-        tbody.empty();
-
-        if (!formacion || formacion.length === 0) {
-            tbody.html(
-                '<tr><td colspan="11" class="text-center text-muted py-3">' +
-                '<i class="fas fa-graduation-cap fa-2x mb-2 d-block"></i>' +
-                'No hay formacion profesional registrada.' +
-                '</td></tr>'
-            );
-            return;
-        }
-
-        formacion.forEach(function(f) {
-            var row = '<tr>' +
-                '<td class="text-center">' + f.id + '</td>' +
-                '<td>' + f.tipo + '</td>' +
-                '<td>' + f.pais + '</td>' +
-                '<td>' + f.universidad + '</td>' +
-                '<td>' + f.especialidad + '</td>' +
-                '<td>' + f.fechaInicio + '</td>' +
-                '<td>' + f.fechaFinal + '</td>' +
-                '<td>' + f.grado + '</td>' +
-                '<td>' + f.documento + '</td>' +
-                '<td>' + f.observacion + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
-                '</tr>';
-            tbody.append(row);
-        });
-
-        contadorFormacion = formacion.reduce(function(max, f) {
             return f.id > max ? f.id : max;
         }, 0);
     }

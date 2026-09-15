@@ -6,26 +6,26 @@
         <h4 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Asistencia Docente</h4>
     </div>
 
-    <!-- Filtros de Estado -->
-    <div class="d-flex flex-wrap gap-2 mb-4">
-        <button class="btn btn-primary btn-sm filtro-estado active" data-estado="PROGRAMADAS">
-            <i class="fas fa-calendar me-1"></i>PROGRAMADAS
-        </button>
-        <button class="btn btn-success btn-sm filtro-estado" data-estado="PUNTUALES">
-            <i class="fas fa-check-circle me-1"></i>PUNTUALES
-        </button>
-        <button class="btn btn-warning btn-sm filtro-estado" data-estado="TARDANZAS">
-            <i class="fas fa-clock me-1"></i>TARDANZAS
-        </button>
-        <button class="btn btn-danger btn-sm filtro-estado" data-estado="INASISTENCIAS">
-            <i class="fas fa-times-circle me-1"></i>INASISTENCIAS
-        </button>
-        <button class="btn btn-secondary btn-sm filtro-estado" data-estado="NO_APLICA">
-            <i class="fas fa-ban me-1"></i>NO APLICA
-        </button>
-        <button class="btn btn-info btn-sm filtro-estado" data-estado="EN_CAMBIO">
-            <i class="fas fa-sync me-1"></i>EN PROCESO DE CAMBIO
-        </button>
+    <!-- Contadores de Estado -->
+    <div class="d-flex flex-wrap gap-2 mb-4" id="contadoresEstado">
+        <span class="badge bg-primary fs-6" id="countProgramadas">
+            <i class="fas fa-calendar me-1"></i>PROGRAMADAS: <span>-</span>
+        </span>
+        <span class="badge bg-success fs-6" id="countPuntuales">
+            <i class="fas fa-check-circle me-1"></i>PUNTUALES: <span>-</span>
+        </span>
+        <span class="badge bg-warning text-dark fs-6" id="countTardanzas">
+            <i class="fas fa-clock me-1"></i>TARDANZAS: <span>-</span>
+        </span>
+        <span class="badge bg-danger fs-6" id="countInasistencias">
+            <i class="fas fa-times-circle me-1"></i>INASISTENCIAS: <span>-</span>
+        </span>
+        <span class="badge bg-secondary fs-6" id="countNoAplica">
+            <i class="fas fa-ban me-1"></i>NO APLICA: <span>-</span>
+        </span>
+        <span class="badge bg-info fs-6" id="countEnCambio">
+            <i class="fas fa-sync me-1"></i>EN CAMBIO: <span>-</span>
+        </span>
     </div>
 
     <div class="row">
@@ -256,29 +256,47 @@
         });
 
     $(document).ready(function() {
-        $('.filtro-estado').on('click', function() {
-            $('.filtro-estado').removeClass('active');
-            $(this).addClass('active');
-            const estado = $(this).data('estado');
-            filtrarCursos(estado);
-        });
+        // Sin eventos de filtro, solo badges informativos
     });
+
+    function contarEstados(cursos) {
+        const counts = { PROGRAMADA: 0, PUNTUAL: 0, TARDANZA: 0, INASISTENCIA: 0 };
+        cursos.forEach(c => {
+            if (counts.hasOwnProperty(c.estado)) {
+                counts[c.estado]++;
+            }
+        });
+        $('#countProgramadas span').text(counts.PROGRAMADA);
+        $('#countPuntuales span').text(counts.PUNTUAL);
+        $('#countTardanzas span').text(counts.TARDANZA);
+        $('#countInasistencias span').text(counts.INASISTENCIA);
+        $('#countNoAplica span').text(0);
+        $('#countEnCambio span').text(0);
+    }
+
+    function obtenerDiaActual() {
+        const dias = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
+        return dias[new Date().getDay()];
+    }
 
     function renderizarCursosHoy() {
         const tbody = $('#cursosHoyBody');
         tbody.empty();
+        const diaActual = obtenerDiaActual();
+        const cursosDelDia = cursosHoyData.filter(c => c.dia === diaActual);
+        contarEstados(cursosDelDia);
 
-        if (cursosHoyData.length === 0) {
+        if (cursosDelDia.length === 0) {
             tbody.html(
                 '<tr><td colspan="6" class="text-center text-muted py-4">' +
                 '<i class="fas fa-calendar-times fa-2x mb-2"></i><br>' +
-                'No hay cursos programados para hoy.' +
+                'No hay cursos programados para ' + diaActual + '.' +
                 '</td></tr>'
             );
             return;
         }
 
-        cursosHoyData.forEach(curso => {
+        cursosDelDia.forEach(curso => {
             let badgeClass = '';
             switch(curso.estado) {
                 case 'PUNTUAL': badgeClass = 'bg-success'; break;
@@ -318,15 +336,7 @@
         });
     }
 
-    function filtrarCursos(estado) {
-        if (estado === 'PROGRAMADAS') {
-            $('#cursosHoyBody tr').show();
-        } else {
-            $('#cursosHoyBody tr').hide();
-            $('#cursosHoyBody tr[data-estado="' + estado + '"]').show();
-        }
-    }
-
+    
     function inicializarCalendario(eventos) {
         const calendarEl = document.getElementById('calendarioAsistencia');
         const calendar = new FullCalendar.Calendar(calendarEl, {

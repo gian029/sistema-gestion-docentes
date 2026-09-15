@@ -117,6 +117,7 @@
     const DIAS_LABELS = { 'LU': 'Lunes', 'MA': 'Martes', 'MI': 'Miércoles', 'JU': 'Jueves', 'VI': 'Viernes', 'SA': 'Sábado', 'DO': 'Domingo' };
 
     let horariosData = [];
+    let semestreSeleccionado = '';
 
     $(document).ready(function() {
         $('.select2').select2({ width: '100%' });
@@ -127,17 +128,32 @@
 
     async function cargarHorarios() {
         try {
-            const response = await fetch('{{ route('horario.api') }}');
+            const response = await fetch('/json/horarios.json');
             if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             horariosData = await response.json();
-            renderizarHorario();
-            calcularCargaHoraria();
+            cargarSemestres();
         } catch (error) {
             console.error('Error al cargar horarios:', error);
             alertify.error('Error al cargar horarios: ' + error.message);
             horariosData = [];
             renderizarHorario();
+            calcularCargaHoraria();
         }
+    }
+
+    function cargarSemestres() {
+        const semestres = [...new Set(horariosData.map(h => String(h.semestre)))].sort().reverse();
+        const select = $('#semestre');
+        select.empty().append('<option value="">Seleccionar semestre</option>');
+        semestres.forEach(sem => {
+            select.append(`<option value="${sem}">${sem}</option>`);
+        });
+        select.val(semestres[0] || '');
+        $('#semestre').on('change', function() {
+            semestreSeleccionado = $(this).val() || '';
+            renderizarHorario();
+            calcularCargaHoraria();
+        }).trigger('change');
     }
 
     function generarTablaHorario() {
@@ -155,10 +171,17 @@
         }
     }
 
+    function horariosFiltrados() {
+        if (!semestreSeleccionado) return horariosData;
+        return horariosData.filter(h => String(h.semestre) === semestreSeleccionado);
+    }
+
     function renderizarHorario() {
         $('.celda-horario').empty().removeClass('table-info table-warning');
 
-        if (horariosData.length === 0) {
+        const data = horariosFiltrados();
+
+        if (data.length === 0) {
             $('#horarioBody').html(
                 '<tr><td colspan="8" class="text-center text-muted py-4">' +
                 '<i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>' +
@@ -168,7 +191,7 @@
             return;
         }
 
-        horariosData.forEach(function(horario) {
+        data.forEach(function(horario) {
             const partes = horario.hora.split('-');
             const horaInicio = parseInt(partes[0]);
             const horaFin = parseInt(partes[1]);
@@ -209,7 +232,7 @@
 
     function calcularCargaHoraria() {
         let totalHoras = 0;
-        horariosData.forEach(function(h) {
+        horariosFiltrados().forEach(function(h) {
             const partes = h.hora.split('-');
             totalHoras += parseInt(partes[1]) - parseInt(partes[0]);
         });

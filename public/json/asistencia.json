@@ -1,29 +1,510 @@
 {
-    "cursosHoy": [
-        { "id": 1, "curso": "MBIF01 - Biología Celular", "hrClase": "07:00 - 09:00", "hrMarcacion": "07:02", "estado": "PUNTUAL", "sesion": 1, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Estructura celular y organelos" },
-        { "id": 2, "curso": "MMAT01 - Cálculo I", "hrClase": "09:00 - 11:00", "hrMarcacion": "09:15", "estado": "TARDANZA", "sesion": 2, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Límites y continuidad" },
-        { "id": 3, "curso": "MQUI01 - Química General", "hrClase": "11:00 - 13:00", "hrMarcacion": "-", "estado": "PROGRAMADA", "sesion": 3, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Enlaces químicos" },
-        { "id": 4, "curso": "MINF01 - Intro. Programación", "hrClase": "14:00 - 16:00", "hrMarcacion": "-", "estado": "PROGRAMADA", "sesion": 4, "docente": "GARCIA RODRIGUEZ, CARLOS", "dia": "Lunes", "tema": "Variables y tipos de datos" }
-    ],
-    "alumnos": [
-        { "cod": "2021001", "nombres": "PEREZ CARDENAS, CARLOS", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
-        { "cod": "2021002", "nombres": "GARCIA LOPEZ, MARIA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
-        { "cod": "2021003", "nombres": "RUIZ RAMIREZ, PEDRO", "sec": "C", "responsable": "GARCIA", "actFisica": false, "actVirtual": true },
-        { "cod": "2021004", "nombres": "TORRES DIAZ, ANA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": false },
-        { "cod": "2021005", "nombres": "MENDOZA GARCIA, LUIS", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
-        { "cod": "2021006", "nombres": "FLORES RODRIGUEZ, SOFIA", "sec": "C", "responsable": "GARCIA", "actFisica": false, "actVirtual": false },
-        { "cod": "2021007", "nombres": "CASTRO HUAMAN, JORGE", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true },
-        { "cod": "2021008", "nombres": "DIAZ SANCHEZ, LAURA", "sec": "C", "responsable": "GARCIA", "actFisica": true, "actVirtual": true }
-    ],
-    "eventos": [
-        { "title": "MBIF01 - Biología Celular", "start": "2026-08-24T07:00:00", "end": "2026-08-24T09:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MMAT01 - Cálculo I", "start": "2026-08-24T09:00:00", "end": "2026-08-24T11:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MQUI01 - Química General", "start": "2026-08-25T11:00:00", "end": "2026-08-25T13:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MINF01 - Intro. Programación", "start": "2026-08-25T14:00:00", "end": "2026-08-25T16:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "Feriado - Fiestas Patrias", "start": "2026-08-30", "className": "fc-event-feriado", "tipo": "feriado" },
-        { "title": "MBIF01 - Biología Celular", "start": "2026-08-31T07:00:00", "end": "2026-08-31T09:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MMAT01 - Cálculo I", "start": "2026-08-31T09:00:00", "end": "2026-08-31T11:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MQUI01 - Química General", "start": "2026-09-01T11:00:00", "end": "2026-09-01T13:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" },
-        { "title": "MINF01 - Intro. Programación", "start": "2026-09-01T14:00:00", "end": "2026-09-01T16:00:00", "className": "fc-event-asistencia", "tipo": "asistencia" }
-    ]
+  "cursosHoy": [
+    {
+      "id": 1,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 1,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Lunes",
+      "tema": "Estructura celular y organelos"
+    },
+    {
+      "id": 2,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "09:15",
+      "estado": "TARDANZA",
+      "sesion": 2,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Lunes",
+      "tema": "Derivadas"
+    },
+    {
+      "id": 3,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 3,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Lunes",
+      "tema": "Gases ideales"
+    },
+    {
+      "id": 4,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 4,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Lunes",
+      "tema": "Arreglos"
+    },
+    {
+      "id": 5,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 5,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Martes",
+      "tema": "Genética molecular"
+    },
+    {
+      "id": 6,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 6,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Martes",
+      "tema": "Integral definida"
+    },
+    {
+      "id": 7,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "09:15",
+      "estado": "TARDANZA",
+      "sesion": 7,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Martes",
+      "tema": "Enlaces químicos"
+    },
+    {
+      "id": 8,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 8,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Martes",
+      "tema": "Estructuras de control"
+    },
+    {
+      "id": 9,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "-",
+      "estado": "INASISTENCIA",
+      "sesion": 9,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Miercoles",
+      "tema": "Ciclo celular"
+    },
+    {
+      "id": 10,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 10,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Miercoles",
+      "tema": "Aplicaciones de la derivada"
+    },
+    {
+      "id": 11,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 11,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Miercoles",
+      "tema": "Ácidos y bases"
+    },
+    {
+      "id": 12,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 12,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Miercoles",
+      "tema": "Proyecto integrador"
+    },
+    {
+      "id": 13,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "09:15",
+      "estado": "TARDANZA",
+      "sesion": 13,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Jueves",
+      "tema": "Estructura celular y organelos"
+    },
+    {
+      "id": 14,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 14,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Jueves",
+      "tema": "Derivadas"
+    },
+    {
+      "id": 15,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "-",
+      "estado": "INASISTENCIA",
+      "sesion": 15,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Jueves",
+      "tema": "Gases ideales"
+    },
+    {
+      "id": 16,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 16,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Jueves",
+      "tema": "Arreglos"
+    },
+    {
+      "id": 17,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 17,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Viernes",
+      "tema": "Genética molecular"
+    },
+    {
+      "id": 18,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 18,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Viernes",
+      "tema": "Integral definida"
+    },
+    {
+      "id": 19,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "09:15",
+      "estado": "TARDANZA",
+      "sesion": 19,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Viernes",
+      "tema": "Enlaces químicos"
+    },
+    {
+      "id": 20,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 20,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Viernes",
+      "tema": "Estructuras de control"
+    },
+    {
+      "id": 21,
+      "curso": "MBIF01 - Biología Celular",
+      "hrClase": "07:00 - 09:00",
+      "hrMarcacion": "-",
+      "estado": "INASISTENCIA",
+      "sesion": 21,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Sabado",
+      "tema": "Ciclo celular"
+    },
+    {
+      "id": 22,
+      "curso": "MMAT01 - Cálculo I",
+      "hrClase": "09:00 - 11:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 22,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Sabado",
+      "tema": "Aplicaciones de la derivada"
+    },
+    {
+      "id": 23,
+      "curso": "MQUI01 - Química General",
+      "hrClase": "11:00 - 13:00",
+      "hrMarcacion": "-",
+      "estado": "PROGRAMADA",
+      "sesion": 23,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Sabado",
+      "tema": "Ácidos y bases"
+    },
+    {
+      "id": 24,
+      "curso": "MINF01 - Intro. Programación",
+      "hrClase": "14:00 - 16:00",
+      "hrMarcacion": "07:02",
+      "estado": "PUNTUAL",
+      "sesion": 24,
+      "docente": "GARCIA RODRIGUEZ, CARLOS",
+      "dia": "Sabado",
+      "tema": "Proyecto integrador"
+    }
+  ],
+  "alumnos": [
+    {
+      "cod": "2021001",
+      "nombres": "PEREZ CARDENAS, CARLOS",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": true
+    },
+    {
+      "cod": "2021002",
+      "nombres": "GARCIA LOPEZ, MARIA",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": true
+    },
+    {
+      "cod": "2021003",
+      "nombres": "RUIZ RAMIREZ, PEDRO",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": false,
+      "actVirtual": true
+    },
+    {
+      "cod": "2021004",
+      "nombres": "TORRES DIAZ, ANA",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": false
+    },
+    {
+      "cod": "2021005",
+      "nombres": "MENDOZA GARCIA, LUIS",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": true
+    },
+    {
+      "cod": "2021006",
+      "nombres": "FLORES RODRIGUEZ, SOFIA",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": false,
+      "actVirtual": false
+    },
+    {
+      "cod": "2021007",
+      "nombres": "CASTRO HUAMAN, JORGE",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": true
+    },
+    {
+      "cod": "2021008",
+      "nombres": "DIAZ SANCHEZ, LAURA",
+      "sec": "C",
+      "responsable": "GARCIA",
+      "actFisica": true,
+      "actVirtual": true
+    }
+  ],
+  "eventos": [
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-14T07:00:00",
+      "end": "2026-09-14T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-14T09:00:00",
+      "end": "2026-09-14T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-14T11:00:00",
+      "end": "2026-09-14T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-14T14:00:00",
+      "end": "2026-09-14T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-15T07:00:00",
+      "end": "2026-09-15T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-15T09:00:00",
+      "end": "2026-09-15T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-15T11:00:00",
+      "end": "2026-09-15T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-15T14:00:00",
+      "end": "2026-09-15T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-16T07:00:00",
+      "end": "2026-09-16T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-16T09:00:00",
+      "end": "2026-09-16T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-16T11:00:00",
+      "end": "2026-09-16T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-16T14:00:00",
+      "end": "2026-09-16T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-17T07:00:00",
+      "end": "2026-09-17T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-17T09:00:00",
+      "end": "2026-09-17T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-17T11:00:00",
+      "end": "2026-09-17T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-17T14:00:00",
+      "end": "2026-09-17T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-18T07:00:00",
+      "end": "2026-09-18T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-18T09:00:00",
+      "end": "2026-09-18T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-18T11:00:00",
+      "end": "2026-09-18T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-18T14:00:00",
+      "end": "2026-09-18T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MBIF01 - Biología Celular",
+      "start": "2026-09-19T07:00:00",
+      "end": "2026-09-19T09:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MMAT01 - Cálculo I",
+      "start": "2026-09-19T09:00:00",
+      "end": "2026-09-19T11:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MQUI01 - Química General",
+      "start": "2026-09-19T11:00:00",
+      "end": "2026-09-19T13:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "MINF01 - Intro. Programación",
+      "start": "2026-09-19T14:00:00",
+      "end": "2026-09-19T16:00:00",
+      "className": "fc-event-asistencia",
+      "tipo": "asistencia"
+    },
+    {
+      "title": "Feriado - Día de la Fuerza Aérea",
+      "start": "2026-09-23",
+      "className": "fc-event-feriado",
+      "tipo": "feriado"
+    }
+  ]
 }

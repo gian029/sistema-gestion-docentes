@@ -22,7 +22,7 @@ body {
 
     background-image:
         linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
-        url('/images/uni-login.jfif');
+        url('../images/uni-login.jfif');
 
     background-size: cover;
     background-position: center;
@@ -37,10 +37,10 @@ body {
     width: 350px;
     padding: 30px;
 
-    background: #fff;
+    background: #05b2b8;
     border-radius: 10px;
 
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 30px rgba(116, 18, 18, 0.35);
 }
 
 .login-title {
