@@ -25,9 +25,12 @@
                     <button class="btn btn-primary btn-sm me-2">
                         <i class="fas fa-sync-alt me-1"></i>Actualizar
                     </button>
-                    <button class="btn btn-danger btn-sm">
+                    <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
                         <i class="fas fa-file-pdf me-1"></i>Generar PDF
-                    </button>
+                    </a>
+                    <a href="{{ route('export.informacion.excel') }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel me-1"></i>Excel
+                    </a>
                 </div>
             </div>
         </div>
@@ -830,22 +833,52 @@
         });
 
         $(document).on('click', '.btn-eliminar-domicilio', function() {
-            $(this).closest('tr').remove();
-            alertify.warning('Domicilio eliminado');
+            const fila = $(this).closest('tr');
+            confirmarAccion(
+                'Eliminar domicilio',
+                '¿Deseas eliminar este domicilio? Esta acción no se puede deshacer.',
+                function() {
+                    fila.remove();
+                    alertify.success('Domicilio eliminado correctamente');
+                },
+                function() {
+                    alertify.error('Acción cancelada');
+                }
+            );
         });
 
         $(document).on('click', '.btn-eliminar-formacion', function() {
-            $(this).closest('tr').remove();
-            alertify.warning('Formacion eliminada');
+            const fila = $(this).closest('tr');
+            confirmarAccion(
+                'Eliminar formación',
+                '¿Deseas eliminar esta formación profesional? Esta acción no se puede deshacer.',
+                function() {
+                    fila.remove();
+                    alertify.success('Formación eliminada correctamente');
+                },
+                function() {
+                    alertify.error('Acción cancelada');
+                }
+            );
         });
 
         $(document).on('click', '.btn-eliminar-familiar', function() {
-            const id = parseInt($(this).closest('tr').find('.btn-ver-familiar').data('id'));
-            datosFamiliares = datosFamiliares.filter(function(f) {
-                return f.id !== id;
-            });
-            $(this).closest('tr').remove();
-            alertify.warning('Familiar eliminado');
+            const fila = $(this).closest('tr');
+            const id = parseInt(fila.find('.btn-ver-familiar').data('id'));
+            confirmarAccion(
+                'Eliminar familiar',
+                '¿Deseas eliminar este familiar? Esta acción no se puede deshacer.',
+                function() {
+                    datosFamiliares = datosFamiliares.filter(function(f) {
+                        return f.id !== id;
+                    });
+                    fila.remove();
+                    alertify.success('Familiar eliminado correctamente');
+                },
+                function() {
+                    alertify.error('Acción cancelada');
+                }
+            );
         });
 
         $(document).on('click', '.btn-ver-familiar', function() {

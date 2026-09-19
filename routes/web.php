@@ -4,6 +4,8 @@ use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InformacionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,14 +13,21 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    if (auth()->user()->esAdmin()) {
+        return redirect()->route('admin.docentes');
+    }
+
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+// Módulos de DOCENTE (horario, asistencia, información, exportaciones) - solo docentes
+Route::middleware(['auth', 'docente'])->group(function () {
     // FASE 2 - Vistas principales
     Route::get('/horario/docente', [HorarioController::class, 'index'])->name('horario.docente');
     Route::get('/asistencia/docente', [AsistenciaController::class, 'index'])->name('asistencia.docente');
@@ -29,6 +38,22 @@ Route::middleware('auth')->group(function () {
 
     // FASE 5 - Validaciones: Agregar Familiar (sin persistencia aún)
     Route::post('/api/informacion/familiares', [InformacionController::class, 'storeFamiliar'])->name('informacion.familiar.store');
+
+    // FASE 6 - Exportaciones reales (PDF con DOMPDF / EXCEL con Maatwebsite)
+    Route::get('/export/horario/pdf', [ExportController::class, 'horarioPdf'])->name('export.horario.pdf');
+    Route::get('/export/horario/excel', [ExportController::class, 'horarioExcel'])->name('export.horario.excel');
+    Route::get('/export/asistencia/pdf', [ExportController::class, 'asistenciaPdf'])->name('export.asistencia.pdf');
+    Route::get('/export/asistencia/excel', [ExportController::class, 'asistenciaExcel'])->name('export.asistencia.excel');
+    Route::get('/export/informacion/pdf', [ExportController::class, 'informacionPdf'])->name('export.informacion.pdf');
+    Route::get('/export/informacion/excel', [ExportController::class, 'informacionExcel'])->name('export.informacion.excel');
+});
+
+// FASE 7 - Panel de administración: gestión de cuentas de docentes (solo ADMIN)
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.docentes');
+    Route::post('/admin/docentes', [AdminController::class, 'store'])->name('admin.docentes.store');
+    Route::patch('/admin/docentes/{docente}/toggle', [AdminController::class, 'toggle'])->name('admin.docentes.toggle');
+    Route::post('/admin/docentes/{docente}/reset', [AdminController::class, 'reset'])->name('admin.docentes.reset');
 });
 
 require __DIR__.'/auth.php';

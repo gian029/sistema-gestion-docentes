@@ -4,9 +4,9 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Horario Docente</h4>
-        <button class="btn btn-danger btn-sm">
+        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm">
             <i class="fas fa-file-pdf me-1"></i>Descargar PDF
-        </button>
+        </a>
     </div>
 
     <div class="row mb-4">
@@ -61,12 +61,12 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted">Cantidad de alumnos: <strong id="cantidadAlumnos">0</strong></span>
                     <div>
-                        <button class="btn btn-danger btn-sm me-2">
+                        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm me-2">
                             <i class="fas fa-file-pdf me-1"></i>PDF
-                        </button>
-                        <button class="btn btn-success btn-sm">
+                        </a>
+                        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm">
                             <i class="fas fa-file-excel me-1"></i>EXCEL
-                        </button>
+                        </a>
                     </div>
                 </div>
                 <div class="table-responsive">

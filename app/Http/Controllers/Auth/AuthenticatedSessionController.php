@@ -28,6 +28,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (Auth::user()->esAdmin()) {
+            return redirect()->intended(route('admin.docentes', absolute: false));
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

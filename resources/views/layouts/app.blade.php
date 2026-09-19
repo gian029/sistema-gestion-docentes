@@ -185,24 +185,39 @@
         </div>
 
         <ul class="nav flex-column mt-3">
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('horario.docente') ? 'active' : '' }}" href="{{ route('horario.docente') }}">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span>Horario Docente</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('asistencia.docente') ? 'active' : '' }}" href="{{ route('asistencia.docente') }}">
-                    <i class="fas fa-check-double"></i>
-                    <span>Asistencia Docente</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {{ request()->routeIs('informacion.docente') ? 'active' : '' }}" href="{{ route('informacion.docente') }}">
-                    <i class="fas fa-info-circle"></i>
-                    <span>Información Docente</span>
-                </a>
-            </li>
+            @if (auth()->user()->esAdmin())
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.docentes') ? 'active' : '' }}" href="{{ route('admin.docentes') }}">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Usuarios / Docentes</span>
+                    </a>
+                </li>
+            @else
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Panel</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('horario.docente') ? 'active' : '' }}" href="{{ route('horario.docente') }}">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Horario Docente</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('asistencia.docente') ? 'active' : '' }}" href="{{ route('asistencia.docente') }}">
+                        <i class="fas fa-check-double"></i>
+                        <span>Asistencia Docente</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('informacion.docente') ? 'active' : '' }}" href="{{ route('informacion.docente') }}">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Información Docente</span>
+                    </a>
+                </li>
+            @endif
         </ul>
 
         <div class="sidebar-footer">
@@ -249,9 +264,6 @@
     <!-- Select2 4.0.13 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
 
-    <!-- SweetAlert2 11 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <!-- AlertifyJS 1.14.0 -->
     <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/alertify.min.js"></script>
 
@@ -273,6 +285,24 @@
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
+
+        // Confirmación segura: usa Alertify si está disponible; si falla, confirm() nativo.
+        window.confirmarAccion = function(titulo, mensaje, si, no) {
+            var textoPlano = String(mensaje).replace(/<[^>]+>/g, '');
+            if (typeof alertify !== 'undefined') {
+                try {
+                    alertify.confirm(titulo, mensaje, si, no);
+                    return;
+                } catch (err) {
+                    console.error('Alertify falló, usando confirm()', err);
+                }
+            }
+            if (window.confirm(textoPlano + ' ¿Deseas continuar?')) {
+                si();
+            } else if (typeof no === 'function') {
+                no();
+            }
+        };
     </script>
 
     @stack('scripts')

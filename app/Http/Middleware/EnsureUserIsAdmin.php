@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Permite el paso solo a usuarios con rol ADMIN.
+ */
+class EnsureUserIsAdmin
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        abort_unless($request->user()?->esAdmin(), 403, 'No tienes permisos de administrador.');
+
+        return $next($request);
+    }
+}

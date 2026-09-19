@@ -32,4 +32,30 @@ class StoreFamiliarRequest extends FormRequest
             'depende' => ['required', 'in:S,N'],
         ];
     }
+
+    /**
+     * Mensajes de validación en español.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.max' => 'El nombre no debe superar los 255 caracteres.',
+            'parentesco.required' => 'Seleccione el parentesco.',
+            'parentesco.in' => 'El parentesco seleccionado no es válido.',
+            'fechaNacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fechaNacimiento.date' => 'Ingrese una fecha de nacimiento válida.',
+            'fechaNacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+            'estadoCivil.required' => 'Seleccione el estado civil.',
+            'estadoCivil.in' => 'El estado civil seleccionado no es válido.',
+            'nivelEstudios.required' => 'Seleccione el nivel de estudios.',
+            'nivelEstudios.in' => 'El nivel de estudios seleccionado no es válido.',
+            'ocupacion.required' => 'Seleccione la ocupación.',
+            'ocupacion.in' => 'La ocupación seleccionada no es válida.',
+            'depende.required' => 'Indique si el familiar depende del docente.',
+            'depende.in' => 'La respuesta para "depende" no es válida.',
+        ];
+    }
 }

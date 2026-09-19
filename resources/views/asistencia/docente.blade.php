@@ -4,6 +4,14 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Asistencia Docente</h4>
+        <div>
+            <a href="{{ route('export.asistencia.pdf') }}" class="btn btn-danger btn-sm me-1">
+                <i class="fas fa-file-pdf me-1"></i>PDF
+            </a>
+            <a href="{{ route('export.asistencia.excel') }}" class="btn btn-success btn-sm">
+                <i class="fas fa-file-excel me-1"></i>EXCEL
+            </a>
+        </div>
     </div>
 
     <!-- Contadores de Estado -->
