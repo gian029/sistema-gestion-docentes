@@ -96,14 +96,13 @@
 
 @push('styles')
 <style>
-    .celda-horario .cursor-pointer {
-        transition: background-color 0.15s, transform 0.15s;
+    .celda-horario.celda-curso {
+        cursor: pointer;
+        transition: background-color 0.15s;
         border-radius: 4px;
-        padding: 4px;
     }
-    .celda-horario .cursor-pointer:hover {
-        background-color: rgba(78, 115, 223, 0.15);
-        transform: scale(1.03);
+    .celda-horario.celda-curso:hover {
+        background-color: rgba(78, 115, 223, 0.15) !important;
         box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
 </style>
@@ -128,7 +127,7 @@
 
     async function cargarHorarios() {
         try {
-            const response = await fetch('/json/horarios.json');
+            const response = await fetch('{{ route('horario.api') }}');
             if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             horariosData = await response.json();
             cargarSemestres();
@@ -177,7 +176,11 @@
     }
 
     function renderizarHorario() {
-        $('.celda-horario').empty().removeClass('table-info table-warning');
+        $('.celda-horario')
+            .empty()
+            .removeClass('table-info table-warning celda-curso')
+            .removeAttr('style')
+            .removeData('codcurso seccurso semestre');
 
         const data = horariosFiltrados();
 
@@ -208,11 +211,15 @@
                     const badgeClass = esPractica ? 'bg-warning text-dark' : 'bg-primary';
                     const tipoLabel = esPractica ? 'Práctica' : 'Teoría';
 
+                    celda
+                        .addClass('celda-curso')
+                        .css('cursor', 'pointer')
+                        .data('codcurso', horario.codCurso)
+                        .data('seccurso', horario.secCurso)
+                        .data('semestre', horario.semestre);
+
                     celda.html(
-                        '<div class="text-center small cursor-pointer" ' +
-                             'data-codcurso="' + horario.codCurso + '" ' +
-                             'data-seccurso="' + horario.secCurso + '" ' +
-                             'data-semestre="' + horario.semestre + '">' +
+                        '<div class="text-center small">' +
                             '<strong>' + horario.codCurso + '-' + horario.secCurso + '</strong><br>' +
                             '<small class="text-muted">' + horario.codAula + '</small><br>' +
                             '<span class="badge ' + badgeClass + '" style="font-size:0.6rem">' + tipoLabel + '</span>' +
@@ -222,7 +229,7 @@
             }
         });
 
-        $('.celda-horario .cursor-pointer').on('click', function() {
+        $('.celda-horario.celda-curso').off('click').on('click', function() {
             const codCurso = $(this).data('codcurso');
             const secCurso = $(this).data('seccurso');
             const semestre = $(this).data('semestre');
@@ -241,15 +248,15 @@
 
     async function abrirModalAlumnos(codCurso, secCurso, semestre) {
         try {
-            const response = await fetch('/json/alumnos.json');
+            const params = new URLSearchParams({ semestre, codCurso, secCurso });
+            const response = await fetch('{{ route('horario.alumnos.api') }}?' + params.toString(), {
+                headers: { 'Accept': 'application/json' }
+            });
             if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            const data = await response.json();
+            const grupo = await response.json();
 
-            const clave = codCurso + '-' + secCurso;
-            const grupo = data[clave];
-
-            if (!grupo) {
-                alertify.warning('No se encontraron alumnos para ' + clave);
+            if (!grupo || !grupo.alumnos || grupo.alumnos.length === 0) {
+                alertify.warning('No se encontraron alumnos para ' + codCurso + '-' + secCurso);
                 return;
             }
 

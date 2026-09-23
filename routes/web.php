@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AsistenciaController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InformacionController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ExportController;
-use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -35,9 +35,21 @@ Route::middleware(['auth', 'docente'])->group(function () {
 
     // FASE 4 - API de lectura (READ) para Horario Docente
     Route::get('/api/horarios', [HorarioController::class, 'horarios'])->name('horario.api');
+    Route::get('/api/horarios/alumnos', [HorarioController::class, 'alumnos'])->name('horario.alumnos.api');
 
-    // FASE 5 - Validaciones: Agregar Familiar (sin persistencia aún)
+    // FASE 4 - API de lectura Asistencia
+    Route::get('/api/asistencia', [AsistenciaController::class, 'datos'])->name('asistencia.api');
+
+    // FASE 4 - API de lectura Información Docente
+    Route::get('/api/informacion', [InformacionController::class, 'datos'])->name('informacion.api');
+
+    // FASE 4/5 - CRUD persistente de Información Docente
     Route::post('/api/informacion/familiares', [InformacionController::class, 'storeFamiliar'])->name('informacion.familiar.store');
+    Route::delete('/api/informacion/familiares/{familiar}', [InformacionController::class, 'destroyFamiliar'])->name('informacion.familiar.destroy');
+    Route::post('/api/informacion/domicilios', [InformacionController::class, 'storeDomicilio'])->name('informacion.domicilio.store');
+    Route::delete('/api/informacion/domicilios/{domicilio}', [InformacionController::class, 'destroyDomicilio'])->name('informacion.domicilio.destroy');
+    Route::post('/api/informacion/formaciones', [InformacionController::class, 'storeFormacion'])->name('informacion.formacion.store');
+    Route::delete('/api/informacion/formaciones/{formacion}', [InformacionController::class, 'destroyFormacion'])->name('informacion.formacion.destroy');
 
     // FASE 6 - Exportaciones reales (PDF con DOMPDF / EXCEL con Maatwebsite)
     Route::get('/export/horario/pdf', [ExportController::class, 'horarioPdf'])->name('export.horario.pdf');

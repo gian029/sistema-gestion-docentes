@@ -234,7 +234,7 @@
     let cursosHoyData = [];
     let alumnosData = [];
 
-    fetch('/json/asistencia.json')
+    fetch('{{ route('asistencia.api') }}')
         .then(response => {
             if (!response.ok) {
                 throw new Error('Error HTTP ' + response.status + ': ' + response.statusText);

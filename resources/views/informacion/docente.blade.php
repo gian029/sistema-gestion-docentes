@@ -711,46 +711,89 @@
         });
 
         $('#guardarDomicilio').on('click', function() {
-            contadorDomicilio++;
-            const row = '<tr>' +
-                '<td class="text-center">' + contadorDomicilio + '</td>' +
-                '<td>' + ($('#paisDomicilio').val() || '-') + '</td>' +
-                '<td>' + ($('#direccionExtranjeraDomicilio').val() || '-') + '</td>' +
-                '<td>' + ($('#departamentoDomicilio').val() || '-') + '</td>' +
-                '<td>' + ($('#provinciaDomicilio').val() || '-') + '</td>' +
-                '<td>' + ($('#distritoDomicilio').val() || '-') + '</td>' +
-                '<td>' + ($('#tipoVia').val() || '-') + '</td>' +
-                '<td>' + ($('#nombreVia').val() || '-') + '</td>' +
-                '<td>' + ($('#tipoInmueble').val() || '-') + '</td>' +
-                '<td>' + ($('#numeroInmueble').val() || '-') + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-domicilio"><i class="fas fa-trash"></i></button></td>' +
-                '</tr>';
-            $('#domicilioBody').append(row);
-            bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
-            $('#modalDomicilio input, #modalDomicilio select').val('');
-            alertify.success('Domicilio agregado correctamente');
+            const payload = {
+                pais: $('#paisDomicilio').val(),
+                dirExtranjera: $('#direccionExtranjeraDomicilio').val(),
+                departamento: $('#departamentoDomicilio').val(),
+                provincia: $('#provinciaDomicilio').val(),
+                distrito: $('#distritoDomicilio').val(),
+                tipoVia: $('#tipoVia').val(),
+                nombreVia: $('#nombreVia').val(),
+                tipo: $('#tipoInmueble').val(),
+                numeroInmueble: $('#numeroInmueble').val()
+            };
+
+            fetch('{{ route('informacion.domicilio.store') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async function(response) {
+                const data = await response.json();
+                if (response.status === 422) {
+                    const mensajes = Object.values(data.errors || {}).flat();
+                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    return;
+                }
+                if (!response.ok) {
+                    alertify.error('Error al guardar el domicilio: ' + (data.message || 'Error desconocido'));
+                    return;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
+                $('#modalDomicilio input, #modalDomicilio select').val('');
+                alertify.success('Domicilio agregado correctamente');
+                cargarInformacion();
+            })
+            .catch(function(error) {
+                alertify.error('Error de red: ' + error.message);
+            });
         });
 
         $('#guardarFormacion').on('click', function() {
-            contadorFormacion++;
-            const doc = $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '-';
-            const row = '<tr>' +
-                '<td class="text-center">' + contadorFormacion + '</td>' +
-                '<td>' + ($('#tipoFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#paisFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#universidad').val() || '-') + '</td>' +
-                '<td>' + ($('#especialidad').val() || '-') + '</td>' +
-                '<td>' + ($('#fechaInicioFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#fechaFinalFormacion').val() || '-') + '</td>' +
-                '<td>' + ($('#gradoObtenido').val() || '-') + '</td>' +
-                '<td>' + doc + '</td>' +
-                '<td>' + ($('#observacionFormacion').val() || '-') + '</td>' +
-                '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
-                '</tr>';
-            $('#formacionBody').append(row);
-            bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
-            $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
-            alertify.success('Formacion agregada correctamente');
+            const payload = {
+                tipo: $('#tipoFormacion').val(),
+                pais: $('#paisFormacion').val(),
+                universidad: $('#universidad').val(),
+                especialidad: $('#especialidad').val(),
+                fechaInicio: $('#fechaInicioFormacion').val(),
+                fechaFinal: $('#fechaFinalFormacion').val(),
+                grado: $('#gradoObtenido').val(),
+                documento: $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '',
+                observacion: $('#observacionFormacion').val()
+            };
+
+            fetch('{{ route('informacion.formacion.store') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async function(response) {
+                const data = await response.json();
+                if (response.status === 422) {
+                    const mensajes = Object.values(data.errors || {}).flat();
+                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    return;
+                }
+                if (!response.ok) {
+                    alertify.error('Error al guardar la formación: ' + (data.message || 'Error desconocido'));
+                    return;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
+                $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
+                alertify.success('Formación agregada correctamente');
+                cargarInformacion();
+            })
+            .catch(function(error) {
+                alertify.error('Error de red: ' + error.message);
+            });
         });
 
         $('#guardarFamiliar').on('click', function() {
@@ -793,39 +836,10 @@
                     return;
                 }
 
-                contadorFamiliar++;
-                const depende = payload.depende === 'S' ? 'Si' : 'No';
-                const nuevoFamiliar = {
-                    id: contadorFamiliar,
-                    nombre: payload.nombre,
-                    parentesco: payload.parentesco,
-                    fechaNacimiento: payload.fechaNacimiento,
-                    estadoCivil: payload.estadoCivil,
-                    nivelEstudios: payload.nivelEstudios,
-                    ocupacion: payload.ocupacion,
-                    depende: payload.depende
-                };
-                datosFamiliares.push(nuevoFamiliar);
-                const row = '<tr>' +
-                    '<td class="text-center">' + contadorFamiliar + '</td>' +
-                    '<td>' + (nuevoFamiliar.nombre) + '</td>' +
-                    '<td>' + (nuevoFamiliar.parentesco) + '</td>' +
-                    '<td>' + (nuevoFamiliar.fechaNacimiento) + '</td>' +
-                    '<td>' + (nuevoFamiliar.estadoCivil) + '</td>' +
-                    '<td>' + (nuevoFamiliar.nivelEstudios) + '</td>' +
-                    '<td>' + (nuevoFamiliar.ocupacion) + '</td>' +
-                    '<td class="text-center">' + depende + '</td>' +
-                    '<td class="text-center">' +
-                        '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + nuevoFamiliar.id + '" title="Ver detalle">' +
-                            '<i class="fas fa-eye"></i>' +
-                        '</button>' +
-                        '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
-                    '</td>' +
-                    '</tr>';
-                $('#familiaresBody').append(row);
                 bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
                 $('#modalFamiliar input, #modalFamiliar select').val('');
                 alertify.success('Familiar agregado correctamente');
+                cargarInformacion();
             })
             .catch(function(error) {
                 alertify.error('Error de red: ' + error.message);
@@ -834,12 +848,12 @@
 
         $(document).on('click', '.btn-eliminar-domicilio', function() {
             const fila = $(this).closest('tr');
+            const id = fila.data('id');
             confirmarAccion(
                 'Eliminar domicilio',
                 '¿Deseas eliminar este domicilio? Esta acción no se puede deshacer.',
                 function() {
-                    fila.remove();
-                    alertify.success('Domicilio eliminado correctamente');
+                    eliminarRegistro('{{ route('informacion.domicilio.destroy', '_ID_') }}', id, fila, 'Domicilio eliminado correctamente');
                 },
                 function() {
                     alertify.error('Acción cancelada');
@@ -849,12 +863,12 @@
 
         $(document).on('click', '.btn-eliminar-formacion', function() {
             const fila = $(this).closest('tr');
+            const id = fila.data('id');
             confirmarAccion(
                 'Eliminar formación',
                 '¿Deseas eliminar esta formación profesional? Esta acción no se puede deshacer.',
                 function() {
-                    fila.remove();
-                    alertify.success('Formación eliminada correctamente');
+                    eliminarRegistro('{{ route('informacion.formacion.destroy', '_ID_') }}', id, fila, 'Formación eliminada correctamente');
                 },
                 function() {
                     alertify.error('Acción cancelada');
@@ -864,22 +878,45 @@
 
         $(document).on('click', '.btn-eliminar-familiar', function() {
             const fila = $(this).closest('tr');
-            const id = parseInt(fila.find('.btn-ver-familiar').data('id'));
+            const id = fila.data('id');
             confirmarAccion(
                 'Eliminar familiar',
                 '¿Deseas eliminar este familiar? Esta acción no se puede deshacer.',
                 function() {
-                    datosFamiliares = datosFamiliares.filter(function(f) {
-                        return f.id !== id;
-                    });
-                    fila.remove();
-                    alertify.success('Familiar eliminado correctamente');
+                    eliminarRegistro('{{ route('informacion.familiar.destroy', '_ID_') }}', id, fila, 'Familiar eliminado correctamente');
                 },
                 function() {
                     alertify.error('Acción cancelada');
                 }
             );
         });
+
+        function eliminarRegistro(urlBase, id, fila, mensajeExito) {
+            if (!id) {
+                fila.remove();
+                alertify.success(mensajeExito);
+                return;
+            }
+            fetch(urlBase.replace('_ID_', id), {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            })
+            .then(async function(response) {
+                const data = await response.json();
+                if (!response.ok) {
+                    alertify.error('Error al eliminar: ' + (data.message || 'Error desconocido'));
+                    return;
+                }
+                fila.remove();
+                alertify.success(mensajeExito);
+            })
+            .catch(function(error) {
+                alertify.error('Error de red: ' + error.message);
+            });
+        }
 
         $(document).on('click', '.btn-ver-familiar', function() {
             const id = parseInt($(this).data('id'));
@@ -900,7 +937,7 @@
             $('#fotoDocenteImg').attr('src', fotoGuardada).show();
             $('#fotoDocentePlaceholder').hide();
         }
-        fetch('/json/informacion.json')
+        fetch('{{ route('informacion.api') }}')
             .then(function(response) {
                 if (!response.ok) {
                     throw new Error('Error HTTP ' + response.status + ': ' + response.statusText);
@@ -987,7 +1024,7 @@
         }
 
         domicilios.forEach(function(d) {
-            var row = '<tr>' +
+            var row = '<tr data-id="' + d.id + '">' +
                 '<td class="text-center">' + d.orden + '</td>' +
                 '<td>' + d.pais + '</td>' +
                 '<td>' + d.dirExtranjera + '</td>' +
@@ -1023,7 +1060,7 @@
         }
 
         formacion.forEach(function(f) {
-            var row = '<tr>' +
+            var row = '<tr data-id="' + f.id + '">' +
                 '<td class="text-center">' + f.id + '</td>' +
                 '<td>' + f.tipo + '</td>' +
                 '<td>' + f.pais + '</td>' +
@@ -1060,7 +1097,7 @@
 
         familiares.forEach(function(f) {
             var depende = f.depende === 'S' ? 'Si' : 'No';
-            var row = '<tr>' +
+            var row = '<tr data-id="' + f.id + '">' +
                 '<td class="text-center">' + f.id + '</td>' +
                 '<td>' + f.nombre + '</td>' +
                 '<td>' + f.parentesco + '</td>' +
