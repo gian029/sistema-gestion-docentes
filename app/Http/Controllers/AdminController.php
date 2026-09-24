@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\Acceso;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Panel de administración de docentes (cuentas de usuario).
+ * Panel de administración de docentes (cuentas de acceso).
  */
 class AdminController extends Controller
 {
@@ -17,11 +17,12 @@ class AdminController extends Controller
         $search = trim((string) $request->query('search'));
         $estado = $request->query('estado', 'todos');
 
-        $docentes = User::where('rol', 'DOCENTE')
+        $docentes = Acceso::where('rol', 'D')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('codAcceso', 'like', "%{$search}%");
                 });
             })
             ->when($estado === 'activos', fn ($query) => $query->where('activo', true))
@@ -30,11 +31,11 @@ class AdminController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $totales = User::where('rol', 'DOCENTE')
+        $totales = Acceso::where('rol', 'D')
             ->get()
             ->groupBy(fn ($d) => $d->activo ? 'activos' : 'desactivados');
 
-        $admins = User::where('rol', 'ADMIN')->orderBy('name')->get();
+        $admins = Acceso::where('rol', 'A')->orderBy('name')->get();
 
         return view('admin.docentes', compact('docentes', 'admins', 'totales', 'search', 'estado'));
     }
@@ -42,24 +43,28 @@ class AdminController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'codAcceso' => ['required', 'string', 'max:9', 'unique:acceso,codAcceso'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:acceso,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        User::create([
+        Acceso::create([
+            'codAcceso' => strtoupper($validated['codAcceso']),
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
-            'rol' => 'DOCENTE',
+            'clave' => $validated['password'],
+            'rol' => 'D',
+            'perfil' => 'D',
+            'activo' => true,
         ]);
 
         return redirect()->route('admin.docentes')->with('status', 'Cuenta de docente creada correctamente.');
     }
 
-    public function toggle(User $docente): RedirectResponse
+    public function toggle(Acceso $docente): RedirectResponse
     {
-        abort_unless($docente->rol === 'DOCENTE', 403, 'Solo se pueden activar o desactivar cuentas de docentes.');
+        abort_unless($docente->rol === 'D', 403, 'Solo se pueden activar o desactivar cuentas de docentes.');
 
         $docente->update(['activo' => $docente->activo ? false : true]);
 
@@ -68,15 +73,15 @@ class AdminController extends Controller
         return redirect()->route('admin.docentes')->with('status', "Cuenta {$estado} correctamente.");
     }
 
-    public function reset(Request $request, User $docente): RedirectResponse
+    public function reset(Request $request, Acceso $docente): RedirectResponse
     {
-        abort_unless($docente->rol === 'DOCENTE', 403, 'Solo se restablece la contraseña de docentes.');
+        abort_unless($docente->rol === 'D', 403, 'Solo se restablece la contraseña de docentes.');
 
         $validated = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $docente->update(['password' => $validated['password']]);
+        $docente->update(['clave' => $validated['password']]);
 
         return redirect()->route('admin.docentes')->with('status', "Contraseña de {$docente->name} restablecida correctamente.");
     }

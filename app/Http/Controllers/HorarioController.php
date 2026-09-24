@@ -25,7 +25,7 @@ class HorarioController extends Controller
             return response()->json([]);
         }
 
-        $query = Horario::where('docente', $docente->nomDoc);
+        $query = Horario::where('docente', trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres));
 
         if ($request && $request->filled('semestre')) {
             $query->where('semestre', $request->integer('semestre'));
@@ -51,15 +51,16 @@ class HorarioController extends Controller
             ->where('secCurso', $validated['secCurso'])
             ->pluck('codAlumno_fk');
 
-        $alumnos = Alumno::whereIn('codAlumno_fk', $matriculas)
+        $alumnos = Alumno::with('datos')
+            ->whereIn('codAlumno_fk', $matriculas)
             ->orderBy('apePaterno')
             ->orderBy('apeMaterno')
             ->get()
             ->map(fn (Alumno $a) => [
                 'cod' => $a->codAlumno_fk,
                 'apellidos' => trim($a->apePaterno.' '.$a->apeMaterno),
-                'nombres' => $a->nomAlumno,
-                'condicion' => $a->condicion,
+                'nombres' => $a->nombres,
+                'condicion' => $a->datos?->condicion,
                 'especialidad' => $a->especialidad,
                 'email' => $a->email,
             ]);
@@ -86,8 +87,7 @@ class HorarioController extends Controller
             return null;
         }
 
-        return Docente::where('email', $user->email)
-            ->orWhere('codDocente_fk', $user->name)
+        return Docente::with('datos')->where('codDocente_fk', $user->codAcceso)
             ->first();
     }
 }

@@ -3,11 +3,13 @@
 namespace Database\Seeders;
 
 use App\Enums\EstadoAsistencia;
-use App\Models\AccesoOeraae;
+use App\Models\Acceso;
 use App\Models\Alumno;
+use App\Models\AlumnoDato;
 use App\Models\Aula;
 use App\Models\CalendarioAcademico;
 use App\Models\Docente;
+use App\Models\DocenteDato;
 use App\Models\Domicilio;
 use App\Models\Familiar;
 use App\Models\Formacion;
@@ -15,6 +17,7 @@ use App\Models\Horario;
 use App\Models\Matricula;
 use App\Models\PlanEstudios;
 use App\Models\Semestre;
+use App\Models\Usuario;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -31,6 +34,72 @@ class OeraaeDataSeeder extends Seeder
         $horariosRaw = json_decode(file_get_contents(public_path('json/horarios.json')), true);
         $alumnosRaw = json_decode(file_get_contents(public_path('json/alumnos.json')), true);
         $infoRaw = json_decode(file_get_contents(public_path('json/informacion.json')), true);
+
+        // --- Cuenta administradora (rol 'A') ---
+        Acceso::updateOrCreate(
+            ['codAcceso' => 'A00000001'],
+            [
+                'clave' => Hash::make('password123'),
+                'rol' => 'A',
+                'perfil' => 'A',
+                'name' => 'Administrador',
+                'email' => 'gian999@gian.com',
+                'activo' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // --- Usuarios (administrativos) - tabla usuarios ---
+        $adminConfig = [
+            [
+                'acceso' => 'A00000002',
+                'apePaterno' => 'QUISPE',
+                'apeMaterno' => 'HUAMAN',
+                'nombres' => 'ROSA MARIA',
+                'cargo' => 'Jefe de Registros Académicos',
+                'area' => 'Registros',
+                'perIngreso' => 2020,
+                'email' => 'rosa@test.com',
+            ],
+            [
+                'acceso' => 'A00000003',
+                'apePaterno' => 'FLORES',
+                'apeMaterno' => 'SANCHEZ',
+                'nombres' => 'Luis Alberto',
+                'cargo' => 'Asistente de Sistemas',
+                'area' => 'Informática',
+                'perIngreso' => 2021,
+                'email' => 'luis@test.com',
+            ],
+        ];
+        foreach ($adminConfig as $admin) {
+            Acceso::updateOrCreate(
+                ['codAcceso' => $admin['acceso']],
+                [
+                    'clave' => Hash::make('password123'),
+                    'rol' => 'A',
+                    'perfil' => 'A',
+                    'name' => trim($admin['apePaterno'].' '.$admin['apeMaterno'].', '.$admin['nombres']),
+                    'email' => $admin['email'],
+                    'activo' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            Usuario::updateOrCreate(
+                ['codUsuario_fk' => $admin['acceso']],
+                [
+                    'apePaterno' => $admin['apePaterno'],
+                    'apeMaterno' => $admin['apeMaterno'],
+                    'nombres' => $admin['nombres'],
+                    'cargo' => $admin['cargo'],
+                    'area' => $admin['area'],
+                    'perIngreso' => $admin['perIngreso'],
+                    'email' => $admin['email'],
+                    'estado' => '1',
+                ]
+            );
+        }
 
         // --- Semestres derivados de horarios.json ---
         $semestres = collect($horariosRaw)->pluck('semestre')->unique()->sort()->values();
@@ -211,26 +280,45 @@ class OeraaeDataSeeder extends Seeder
 
         $docentes = [];
         foreach ($docentesConfig as $config) {
-            $acceso = AccesoOeraae::updateOrCreate(
+            $acceso = Acceso::updateOrCreate(
                 ['codAcceso' => $config['acceso']],
                 [
-                    'clave' => Hash::make('password'),
-                    'rol' => 'DOCENTE',
-                    'perfil' => 'DOC',
-                    'estado' => true,
+                    'clave' => Hash::make('password123'),
+                    'rol' => 'D',
+                    'perfil' => 'D',
+                    'name' => $config['dp']['nombre'],
+                    'email' => $config['email'],
+                    'activo' => true,
+                    'email_verified_at' => now(),
                 ]
             );
 
             $dp = $config['dp'];
+            [$apellidos, $nombres] = array_pad(explode(',', $dp['nombre'], 2), 2, '');
+            [$apePaterno, $apeMaterno] = array_pad(explode(' ', trim($apellidos), 2), 2, '');
+
             $docente = Docente::updateOrCreate(
                 ['codDocente_fk' => $acceso->codAcceso],
                 [
                     'codUni' => '1',
-                    'depAcademico' => 'Ingeniería',
+                    'apePaterno' => $apePaterno,
+                    'apeMaterno' => $apeMaterno,
+                    'nombres' => trim($nombres),
+                    'depAcademico' => 'FI',
                     'dedicacion' => 'TC',
                     'condicion' => 'NOMBRADO',
-                    'nomDoc' => $dp['nombre'],
+                    'telefono' => $dp['telefonoFijo'],
+                    'celular' => $dp['celular'],
                     'email' => $config['email'],
+                    'fecNacimiento' => $dp['fechaNacimiento'] ?? null,
+                    'sexo' => $dp['sexo'] ?? null,
+                    'estado' => '1',
+                ]
+            );
+
+            DocenteDato::updateOrCreate(
+                ['codDocente_fk' => $docente->codDocente_fk],
+                [
                     'dni' => $dp['dni'],
                     'sexo' => $dp['sexo'],
                     'fechaNacimiento' => $dp['fechaNacimiento'],
@@ -246,7 +334,6 @@ class OeraaeDataSeeder extends Seeder
                     'fechaMatrimonio' => $dp['fechaMatrimonio'],
                     'grupoSanguineo' => $dp['grupoSanguineo'],
                     'lugarNacimiento' => $dp['lugarNacimiento'],
-                    'estado' => true,
                 ]
             );
 
@@ -305,7 +392,7 @@ class OeraaeDataSeeder extends Seeder
             // El codDocente numérico es herencia (no se usa para filtrar); el
             // filtrado por docente se hace por nombre (columna `docente`).
             $dueño = $docentesPorCodigo->get($asignacionCursos[$h['codCurso']] ?? 'D00000001');
-            $h['docente'] = $dueño->nomDoc;
+            $h['docente'] = trim($dueño->apePaterno.' '.$dueño->apeMaterno.', '.$dueño->nombres);
             Horario::create($h);
         }
 
@@ -325,13 +412,15 @@ class OeraaeDataSeeder extends Seeder
         }
 
         foreach ($codigos as $cod => $al) {
-            AccesoOeraae::updateOrCreate(
+            Acceso::updateOrCreate(
                 ['codAcceso' => $cod],
                 [
                     'clave' => Hash::make('password'),
-                    'rol' => 'ALUMNO',
-                    'perfil' => 'ALU',
-                    'estado' => true,
+                    'rol' => 'U',
+                    'perfil' => 'U',
+                    'name' => $al['apellidos'].', '.$al['nombres'],
+                    'email' => null,
+                    'activo' => true,
                 ]
             );
 
@@ -339,15 +428,21 @@ class OeraaeDataSeeder extends Seeder
             Alumno::updateOrCreate(
                 ['codAlumno_fk' => $cod],
                 [
+                    'especialidad' => $al['especialidad'],
                     'apePaterno' => $apePaterno,
                     'apeMaterno' => $apeMaterno,
-                    'nomAlumno' => $al['nombres'],
-                    'condicion' => $al['condicion'],
-                    'email' => $al['email'],
-                    'especialidad' => $al['especialidad'],
-                    'perIngreso' => substr($cod, 0, 4),
+                    'nombres' => $al['nombres'],
+                    'perIngreso' => (int) substr($cod, 0, 4),
                     'dni' => '7'.substr($cod, -7),
-                    'estado' => true,
+                    'email' => $al['email'],
+                    'usuSistema' => 'SISTEMA',
+                ]
+            );
+
+            AlumnoDato::updateOrCreate(
+                ['codAlumno_fk' => $cod],
+                [
+                    'condicion' => $al['condicion'],
                     'actFisica' => true,
                     'actVirtual' => true,
                 ]
@@ -405,7 +500,7 @@ class OeraaeDataSeeder extends Seeder
 
         foreach ($docentes as $docente) {
             $horarios = Horario::where('semestre', $semestreActual)
-                ->where('docente', $docente->nomDoc)
+                ->where('docente', trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres))
                 ->orderBy('dia')
                 ->orderBy('hora')
                 ->get();

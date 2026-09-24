@@ -21,7 +21,7 @@ class Matricula extends Model
 
     public function alumno(): BelongsTo
     {
-        return $this->belongsTo(AccesoOeraae::class, 'codAlumno_fk', 'codAcceso');
+        return $this->belongsTo(Acceso::class, 'codAlumno_fk', 'codAcceso');
     }
 
     public function planEstudios(): BelongsTo

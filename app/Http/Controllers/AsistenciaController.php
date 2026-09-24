@@ -65,7 +65,7 @@ class AsistenciaController extends Controller
                 'hrMarcacion' => $a->horEntrada?->format('H:i') ?? '-',
                 'estado' => $this->estadoTexto($a->estado),
                 'sesion' => $sesion[$clave],
-                'docente' => $a->docente?->nomDoc ?? '-',
+                'docente' => $a->docente ? trim($a->docente->apePaterno.' '.$a->docente->apeMaterno.', '.$a->docente->nombres) : '-',
                 'dia' => $diasMap[$horario->dia] ?? $horario->dia,
                 'tema' => $a->tema ?? '-',
             ];
@@ -107,15 +107,18 @@ class AsistenciaController extends Controller
 
         return Alumno::whereIn('codAlumno_fk', $codigos)
             ->orderBy('apePaterno')
-            ->with(['matriculas' => fn ($q) => $q->where('semestre', $semestre)])
+            ->with([
+                'matriculas' => fn ($q) => $q->where('semestre', $semestre),
+                'datos',
+            ])
             ->get()
             ->map(fn (Alumno $a) => [
                 'cod' => $a->codAlumno_fk,
-                'nombres' => trim($a->apePaterno.' '.$a->apeMaterno).', '.$a->nomAlumno,
+                'nombres' => trim($a->apePaterno.' '.$a->apeMaterno).', '.$a->nombres,
                 'sec' => $a->matriculas->first()?->secCurso ?? '-',
                 'responsable' => 'GARCIA',
-                'actFisica' => $a->actFisica,
-                'actVirtual' => $a->actVirtual,
+                'actFisica' => $a->datos?->actFisica,
+                'actVirtual' => $a->datos?->actVirtual,
             ])
             ->values()
             ->all();
@@ -136,8 +139,7 @@ class AsistenciaController extends Controller
             return null;
         }
 
-        return Docente::where('email', $user->email)
-            ->orWhere('codDocente_fk', $user->name)
+        return Docente::where('codDocente_fk', $user->codAcceso)
             ->first();
     }
 

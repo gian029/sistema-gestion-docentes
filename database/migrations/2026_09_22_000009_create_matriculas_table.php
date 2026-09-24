@@ -22,7 +22,7 @@ return new class extends Migration
 
             $table->foreign('codAlumno_fk')
                 ->references('codAcceso')
-                ->on('acceso_oeraae')
+                ->on('acceso')
                 ->onDelete('cascade');
 
             $table->foreign('codCurso')

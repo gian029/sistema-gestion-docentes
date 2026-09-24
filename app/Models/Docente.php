@@ -5,46 +5,40 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Docente extends Model
 {
     protected $fillable = [
         'codDocente_fk',
         'codUni',
+        'apePaterno',
+        'apeMaterno',
+        'nombres',
         'depAcademico',
-        'dedicacion',
-        'condicion',
-        'nomDoc',
-        'email',
-        'dni',
-        'sexo',
-        'fechaNacimiento',
-        'telefonoFijo',
+        'telefono',
         'celular',
-        'ruc',
-        'libMilitar',
-        'brevete',
-        'categoria',
-        'tieneVehiculo',
-        'vehiculo',
-        'estadoCivil',
-        'fechaMatrimonio',
-        'grupoSanguineo',
-        'lugarNacimiento',
+        'email',
+        'dedicacion',
+        'fecNacimiento',
+        'sexo',
+        'direccion',
+        'observacion',
+        'descripcion',
+        'condicion',
         'estado',
+        'fecModificacion',
     ];
 
     protected $casts = [
         'estado' => 'boolean',
-        'vehiculo' => 'array',
-        'lugarNacimiento' => 'array',
-        'fechaNacimiento' => 'date',
-        'fechaMatrimonio' => 'date',
+        'fecNacimiento' => 'date',
+        'fecModificacion' => 'datetime',
     ];
 
-    public function accesoOeraae(): BelongsTo
+    public function acceso(): BelongsTo
     {
-        return $this->belongsTo(AccesoOeraae::class, 'codDocente_fk', 'codAcceso');
+        return $this->belongsTo(Acceso::class, 'codDocente_fk', 'codAcceso');
     }
 
     public function asistencias(): HasMany
@@ -65,5 +59,10 @@ class Docente extends Model
     public function formaciones(): HasMany
     {
         return $this->hasMany(Formacion::class, 'codDocente_fk', 'codDocente_fk');
+    }
+
+    public function datos(): HasOne
+    {
+        return $this->hasOne(DocenteDato::class, 'codDocente_fk', 'codDocente_fk');
     }
 }

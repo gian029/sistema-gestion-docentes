@@ -11,18 +11,29 @@ class Usuario extends Model
         'codUsuario_fk',
         'apePaterno',
         'apeMaterno',
-        'nomUsuario',
+        'nombres',
+        'cargo',
+        'area',
+        'perIngreso',
+        'fecNacimiento',
+        'sexo',
+        'telefono',
+        'celular',
         'email',
-        'dni',
+        'direccion',
+        'descripcion',
         'estado',
+        'fecModificacion',
     ];
 
     protected $casts = [
         'estado' => 'boolean',
+        'fecNacimiento' => 'date',
+        'fecModificacion' => 'datetime',
     ];
 
-    public function accesoOeraae(): BelongsTo
+    public function acceso(): BelongsTo
     {
-        return $this->belongsTo(AccesoOeraae::class, 'codUsuario_fk', 'codAcceso');
+        return $this->belongsTo(Acceso::class, 'codUsuario_fk', 'codAcceso');
     }
 }

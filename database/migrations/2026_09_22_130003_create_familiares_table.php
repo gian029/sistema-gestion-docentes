@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('familiares', function (Blueprint $table) {
             $table->id();
-            $table->string('codDocente_fk', 9);
+            $table->string('codDocente_fk', 10);
             $table->string('nombre');
             $table->string('parentesco', 20);
             $table->date('fechaNacimiento')->nullable();

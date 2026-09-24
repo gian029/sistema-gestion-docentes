@@ -32,22 +32,23 @@
                 @csrf
 
                 <div class="form-group">
-                    <label for="email">
-                        Correo electrónico
+                    <label for="codAcceso">
+                        Código de acceso
                     </label>
 
                     <input
-                        id="email"
+                        id="codAcceso"
                         class="form-input"
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
+                        type="text"
+                        name="codAcceso"
+                        value="{{ old('codAcceso') }}"
                         required
                         autofocus
                         autocomplete="username"
+                        maxlength="9"
                     >
 
-                    @error('email')
+                    @error('codAcceso')
                         <div class="error">
                             {{ $message }}
                         </div>

@@ -38,7 +38,7 @@ return new class extends Migration
 
             $table->foreign('codDocente_fk')
                 ->references('codAcceso')
-                ->on('acceso_oeraae')
+                ->on('acceso')
                 ->onDelete('cascade');
 
             $table->foreign('semana_id')

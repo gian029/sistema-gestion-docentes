@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('formaciones', function (Blueprint $table) {
             $table->id();
-            $table->string('codDocente_fk', 9);
+            $table->string('codDocente_fk', 10);
             $table->string('tipo', 20);
             $table->string('pais', 30)->nullable();
             $table->string('universidad')->nullable();

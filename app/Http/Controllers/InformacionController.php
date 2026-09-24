@@ -146,32 +146,31 @@ class InformacionController extends Controller
             return null;
         }
 
-        return Docente::with(['domicilios', 'familiares', 'formaciones'])
-            ->where('email', $user->email)
-            ->orWhere('codDocente_fk', $user->name)
+        return Docente::with(['domicilios', 'familiares', 'formaciones', 'datos'])
+            ->where('codDocente_fk', $user->codAcceso)
             ->first();
     }
 
     private function datosPersonales(Docente $d): array
     {
         return [
-            'nombre' => $d->nomDoc,
-            'sexo' => $d->sexo,
-            'fechaNacimiento' => $d->fechaNacimiento?->format('Y-m-d'),
-            'dni' => $d->dni,
-            'telefonoFijo' => $d->telefonoFijo,
-            'celular' => $d->celular,
-            'ruc' => $d->ruc,
-            'libMilitar' => $d->libMilitar,
-            'brevete' => $d->brevete,
-            'categoria' => $d->categoria,
-            'tieneVehiculo' => $d->tieneVehiculo,
-            'vehiculo' => $d->vehiculo,
-            'estadoCivil' => $d->estadoCivil,
-            'fechaMatrimonio' => $d->fechaMatrimonio?->format('Y-m-d'),
-            'grupoSanguineo' => $d->grupoSanguineo,
+            'nombre' => trim($d->apePaterno.' '.$d->apeMaterno.', '.$d->nombres),
+            'sexo' => $d->datos?->sexo ?? $d->sexo,
+            'fechaNacimiento' => ($d->datos?->fechaNacimiento ?? $d->fecNacimiento)?->format('Y-m-d'),
+            'dni' => $d->datos?->dni,
+            'telefonoFijo' => $d->datos?->telefonoFijo ?? $d->telefono,
+            'celular' => $d->datos?->celular ?? $d->celular,
+            'ruc' => $d->datos?->ruc,
+            'libMilitar' => $d->datos?->libMilitar,
+            'brevete' => $d->datos?->brevete,
+            'categoria' => $d->datos?->categoria,
+            'tieneVehiculo' => $d->datos?->tieneVehiculo,
+            'vehiculo' => $d->datos?->vehiculo,
+            'estadoCivil' => $d->datos?->estadoCivil,
+            'fechaMatrimonio' => $d->datos?->fechaMatrimonio?->format('Y-m-d'),
+            'grupoSanguineo' => $d->datos?->grupoSanguineo,
             'email' => $d->email,
-            'lugarNacimiento' => $d->lugarNacimiento,
+            'lugarNacimiento' => $d->datos?->lugarNacimiento,
         ];
     }
 }

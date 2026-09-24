@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Acceso;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -32,14 +33,22 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:acceso,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
+        do {
+            $codAcceso = 'U'.strtoupper(Str::random(8));
+        } while (Acceso::where('codAcceso', $codAcceso)->exists());
+
+        $user = Acceso::create([
+            'codAcceso' => $codAcceso,
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'clave' => Hash::make($request->password),
+            'rol' => 'U',
+            'perfil' => 'U',
+            'activo' => true,
         ]);
 
         event(new Registered($user));
