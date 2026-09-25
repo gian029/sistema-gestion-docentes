@@ -57,9 +57,83 @@ class InformacionController extends Controller
 
     public function destroyFamiliar(Familiar $familiar): JsonResponse
     {
+        $this->autorizarRegistro($familiar);
+
         $familiar->delete();
 
         return response()->json(['message' => 'Familiar eliminado correctamente.']);
+    }
+
+    public function updateDatos(Request $request): JsonResponse
+    {
+        $docente = $this->docenteAutenticado();
+
+        if (! $docente) {
+            return response()->json(['message' => 'No se encontró el docente autenticado.'], 404);
+        }
+
+        $validated = $request->validate([
+            'sexo' => ['nullable', 'in:M,F'],
+            'fechaNacimiento' => ['nullable', 'date', 'before_or_equal:today'],
+            'dni' => ['nullable', 'digits:8'],
+            'telefonoFijo' => ['nullable', 'string', 'max:20'],
+            'celular' => ['nullable', 'string', 'max:9'],
+            'ruc' => ['nullable', 'digits:11'],
+            'libMilitar' => ['nullable', 'string', 'max:20'],
+            'brevete' => ['nullable', 'string', 'max:20'],
+            'categoria' => ['nullable', 'in:PRINCIPAL,ASOCIADO,AUXILIAR,SIN_CATEGORIA'],
+            'tieneVehiculo' => ['nullable', 'in:S,N'],
+            'vehiculo.modelo' => ['nullable', 'string', 'max:50'],
+            'vehiculo.placa' => ['nullable', 'string', 'max:10'],
+            'vehiculo.anio' => ['nullable', 'integer', 'between:1900,2099'],
+            'vehiculo.color' => ['nullable', 'string', 'max:30'],
+            'estadoCivil' => ['nullable', 'in:S,C,D,V,U'],
+            'fechaMatrimonio' => ['nullable', 'date'],
+            'grupoSanguineo' => ['nullable', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
+            'email' => ['nullable', 'email', 'max:225'],
+            'lugarNacimiento.pais' => ['nullable', 'string', 'max:30'],
+            'lugarNacimiento.departamento' => ['nullable', 'string', 'max:50'],
+            'lugarNacimiento.provincia' => ['nullable', 'string', 'max:50'],
+            'lugarNacimiento.distrito' => ['nullable', 'string', 'max:50'],
+            'lugarNacimiento.direccionExtranjera' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $lugarNacimiento = array_filter(
+            $request->input('lugarNacimiento', []),
+            fn ($valor) => ! is_null($valor) && $valor !== ''
+        );
+
+        $vehiculo = array_filter(
+            $request->input('vehiculo', []),
+            fn ($valor) => ! is_null($valor) && $valor !== ''
+        );
+
+        $docente->datos()->updateOrCreate(
+            ['codDocente_fk' => $docente->codDocente_fk],
+            [
+                'sexo' => $validated['sexo'] ?? null,
+                'fechaNacimiento' => $validated['fechaNacimiento'] ?? null,
+                'dni' => $validated['dni'] ?? null,
+                'telefonoFijo' => $validated['telefonoFijo'] ?? null,
+                'celular' => $validated['celular'] ?? null,
+                'ruc' => $validated['ruc'] ?? null,
+                'libMilitar' => $validated['libMilitar'] ?? null,
+                'brevete' => $validated['brevete'] ?? null,
+                'categoria' => $validated['categoria'] ?? null,
+                'tieneVehiculo' => $validated['tieneVehiculo'] ?? 'N',
+                'vehiculo' => $vehiculo ?: null,
+                'estadoCivil' => $validated['estadoCivil'] ?? null,
+                'fechaMatrimonio' => $validated['fechaMatrimonio'] ?? null,
+                'grupoSanguineo' => $validated['grupoSanguineo'] ?? null,
+                'lugarNacimiento' => $lugarNacimiento ?: null,
+            ]
+        );
+
+        if (! empty($validated['email'])) {
+            $docente->update(['email' => $validated['email']]);
+        }
+
+        return response()->json(['message' => 'Datos personales actualizados correctamente.']);
     }
 
     public function storeDomicilio(Request $request): JsonResponse
@@ -98,6 +172,8 @@ class InformacionController extends Controller
 
     public function destroyDomicilio(Domicilio $domicilio): JsonResponse
     {
+        $this->autorizarRegistro($domicilio);
+
         $domicilio->delete();
 
         return response()->json(['message' => 'Domicilio eliminado correctamente.']);
@@ -112,7 +188,7 @@ class InformacionController extends Controller
         }
 
         $validated = $request->validate([
-            'tipo' => ['required', 'string', 'in:PROFESIONAL,POSTGRADO,BACHILLER,TECNICA,CURSO,DIPLOMADO,DOCTORADO,MAESTRIA,OTRO'],
+            'tipo' => ['required', 'string', 'in:PROFESIONAL,TECNICO,TECNOLOGO,POSTGRADO,BACHILLER,TECNICA,CURSO,DIPLOMADO,DOCTORADO,MAESTRIA,OTRO'],
             'pais' => ['nullable', 'string', 'max:30'],
             'universidad' => ['nullable', 'string', 'max:255'],
             'especialidad' => ['nullable', 'string', 'max:255'],
@@ -133,6 +209,8 @@ class InformacionController extends Controller
 
     public function destroyFormacion(Formacion $formacion): JsonResponse
     {
+        $this->autorizarRegistro($formacion);
+
         $formacion->delete();
 
         return response()->json(['message' => 'Formación eliminada correctamente.']);
@@ -149,6 +227,16 @@ class InformacionController extends Controller
         return Docente::with(['domicilios', 'familiares', 'formaciones', 'datos'])
             ->where('codDocente_fk', $user->codAcceso)
             ->first();
+    }
+
+    /**
+     * Evita que un docente elimine registros que no le pertenecen.
+     */
+    private function autorizarRegistro(Domicilio|Familiar|Formacion $registro): void
+    {
+        $docente = $this->docenteAutenticado();
+
+        abort_unless($docente && $registro->codDocente_fk === $docente->codDocente_fk, 403);
     }
 
     private function datosPersonales(Docente $d): array

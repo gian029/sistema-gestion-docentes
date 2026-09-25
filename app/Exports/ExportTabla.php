@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -13,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * Exportación genérica de tablas a Excel (.xlsx).
  * Usada por ExportController para Horario, Asistencia e Información Docente.
  */
-class ExportTabla implements FromArray, WithHeadings, WithColumnWidths, WithStyles, WithTitle
+class ExportTabla implements FromArray, WithColumnWidths, WithHeadings, WithStyles, WithTitle
 {
     private string $nombreHoja;
 
@@ -25,7 +26,7 @@ class ExportTabla implements FromArray, WithHeadings, WithColumnWidths, WithStyl
 
     public function __construct(string $nombreHoja, array $cabeceras, array $filas)
     {
-        $this->nombreHoja = \Illuminate\Support\Str::limit($nombreHoja, 30, '');
+        $this->nombreHoja = Str::limit($nombreHoja, 30, '');
         $this->cabeceras = $cabeceras;
         $this->filas = $filas;
     }
@@ -68,8 +69,7 @@ class ExportTabla implements FromArray, WithHeadings, WithColumnWidths, WithStyl
     }
 
     /**
-     * @param int $n Nº de columnas
-     *
+     * @param  int  $n  Nº de columnas
      * @return array<int, string> Letras A, B, C… AA…
      */
     private function letrasColumnas(int $n): array

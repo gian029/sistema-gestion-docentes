@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Entrenamiento') }}</title>
+    <title>@yield('title', config('app.name', 'Entrenamiento'))</title>
 
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -40,6 +40,10 @@
             z-index: 1000;
             transition: transform 0.3s ease;
             overflow-y: auto;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            transform: translateX(-250px);
         }
 
         .sidebar .logo {
@@ -94,6 +98,10 @@
             margin-left: 250px;
             min-height: 100vh;
             transition: margin-left 0.3s ease;
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: 0;
         }
 
         /* Top Navbar */
@@ -159,8 +167,13 @@
                 transform: translateX(-100%);
             }
 
-            .sidebar.show {
+            body.sidebar-collapsed .sidebar {
+                transform: translateX(-100%);
+            }
+
+            body:not(.sidebar-collapsed) .sidebar {
                 transform: translateX(0);
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
             }
 
             .sidebar-overlay.show {
@@ -168,6 +181,10 @@
             }
 
             .main-content {
+                margin-left: 0;
+            }
+
+            body.sidebar-collapsed .main-content {
                 margin-left: 0;
             }
         }
@@ -199,22 +216,30 @@
                         <span>Panel</span>
                     </a>
                 </li>
+                @if (auth()->user()->esDocente())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('horario.docente') ? 'active' : '' }}" href="{{ route('horario.docente') }}">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Horario Docente</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('asistencia.docente') ? 'active' : '' }}" href="{{ route('asistencia.docente') }}">
+                            <i class="fas fa-check-double"></i>
+                            <span>Asistencia Docente</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('informacion.docente') ? 'active' : '' }}" href="{{ route('informacion.docente') }}">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Información Docente</span>
+                        </a>
+                    </li>
+                @endif
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('horario.docente') ? 'active' : '' }}" href="{{ route('horario.docente') }}">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Horario Docente</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('asistencia.docente') ? 'active' : '' }}" href="{{ route('asistencia.docente') }}">
-                        <i class="fas fa-check-double"></i>
-                        <span>Asistencia Docente</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('informacion.docente') ? 'active' : '' }}" href="{{ route('informacion.docente') }}">
-                        <i class="fas fa-info-circle"></i>
-                        <span>Información Docente</span>
+                    <a class="nav-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Mi Cuenta</span>
                     </a>
                 </li>
             @endif
@@ -235,7 +260,7 @@
     <div class="main-content">
         <!-- Top Navbar -->
         <header class="top-navbar">
-            <button class="sidebar-toggle d-lg-none" id="sidebarToggle">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Panel lateral">
                 <i class="fas fa-bars"></i>
             </button>
 
@@ -268,15 +293,73 @@
     <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/alertify.min.js"></script>
 
     <script>
-        // Sidebar Toggle
-        document.getElementById('sidebarToggle').addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('show');
-            document.getElementById('sidebarOverlay').classList.toggle('show');
+        // Sidebar Toggle: colapsa/expande en todas las resoluciones.
+        // En pantallas pequeñas además se usa el overlay para cerrar.
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const isSmallScreen = () => window.innerWidth <= 991.98;
+
+        function restaurarSidebarSegunPantalla() {
+            if (isSmallScreen()) {
+                document.body.classList.add('sidebar-collapsed');
+                sidebarOverlay.classList.remove('show');
+            } else {
+                document.body.classList.remove('sidebar-collapsed');
+                sidebarOverlay.classList.remove('show');
+            }
+        }
+
+        function abrirSidebar() {
+            if (isSmallScreen()) {
+                document.body.classList.remove('sidebar-collapsed');
+                sidebarOverlay.classList.add('show');
+            } else {
+                document.body.classList.remove('sidebar-collapsed');
+                sidebarOverlay.classList.remove('show');
+            }
+        }
+
+        function cerrarSidebar() {
+            document.body.classList.add('sidebar-collapsed');
+            sidebarOverlay.classList.remove('show');
+        }
+
+        // En pantallas grandes el sidebar arranca visible; en pequeñas, cerrado.
+        restaurarSidebarSegunPantalla();
+
+        sidebarToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (document.body.classList.contains('sidebar-collapsed')) {
+                abrirSidebar();
+            } else {
+                cerrarSidebar();
+            }
         });
 
-        document.getElementById('sidebarOverlay').addEventListener('click', function() {
-            document.getElementById('sidebar').classList.remove('show');
-            this.classList.remove('show');
+        sidebarOverlay.addEventListener('click', function() {
+            cerrarSidebar();
+        });
+
+        // Cerrar el sidebar desde un enlace del menú en pantallas pequeñas.
+        document.querySelectorAll('.sidebar .nav-link').forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (isSmallScreen()) {
+                    cerrarSidebar();
+                }
+            });
+        });
+
+        // Mantener coherencia al cambiar el tamaño de la ventana.
+        window.addEventListener('resize', restaurarSidebarSegunPantalla);
+
+        // Fix 419 al pulsar "atrás": si el navegador restaura la página
+        // desde bfcache, se recarga para regenerar el token CSRF de la sesión.
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+            restaurarSidebarSegunPantalla();
         });
 
         // CSRF Token for AJAX

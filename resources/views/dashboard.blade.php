@@ -13,6 +13,7 @@
 
 <!-- Tarjetas de estadísticas -->
 <div class="row g-4 mb-4">
+    @if (auth()->user()->esDocente())
     <div class="col-md-6 col-xl-3">
         <a href="{{ route('horario.docente') }}" class="text-decoration-none">
             <div class="card shadow-sm h-100">
@@ -88,6 +89,7 @@
             </div>
         </a>
     </div>
+    @endif
 </div>
 
 <!-- Acceso rápido -->
@@ -97,6 +99,7 @@
     </div>
     <div class="card-body p-0">
         <div class="list-group list-group-flush">
+            @if (auth()->user()->esDocente())
             <a href="{{ route('horario.docente') }}" class="list-group-item list-group-item-action d-flex align-items-center">
                 <i class="fas fa-calendar-alt fa-lg text-primary me-3" style="width: 24px;"></i>
                 <div class="flex-grow-1">
@@ -121,6 +124,7 @@
                 </div>
                 <i class="fas fa-chevron-right text-muted"></i>
             </a>
+            @endif
             <a href="{{ route('profile.edit') }}" class="list-group-item list-group-item-action d-flex align-items-center">
                 <i class="fas fa-user-cog fa-lg text-warning me-3" style="width: 24px;"></i>
                 <div class="flex-grow-1">

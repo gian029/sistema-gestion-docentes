@@ -113,6 +113,16 @@
 
     </div>
 
+    <script>
+        // Fix 419 al pulsar "atrás": si la página se restaura desde la caché,
+        // se recarga para regenerar el token CSRF de la sesión.
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
 </body>
 
 </html>

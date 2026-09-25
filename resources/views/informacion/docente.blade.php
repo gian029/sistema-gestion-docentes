@@ -22,7 +22,7 @@
                 <div class="col">
                     <h4 class="mb-1" id="docenteNombre">-</h4>
                     <p class="text-muted mb-2">DNI: <strong id="docenteDni">-</strong></p>
-                    <button class="btn btn-primary btn-sm me-2">
+                    <button type="button" class="btn btn-primary btn-sm me-2" id="btnActualizar">
                         <i class="fas fa-sync-alt me-1"></i>Actualizar
                     </button>
                     <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
@@ -337,11 +337,17 @@
                         <label class="form-label">Formación Profesional</label>
                         <select class="form-select" id="tipoFormacion">
                             <option value="">Seleccionar</option>
+                            <option value="PROFESIONAL">Profesional</option>
                             <option value="TECNICO">Técnico</option>
                             <option value="TECNOLOGO">Tecnólogo</option>
-                            <option value="PROFESIONAL">Profesional</option>
+                            <option value="BACHILLER">Bachiller</option>
+                            <option value="POSTGRADO">Postgrado</option>
+                            <option value="TECNICA">Técnico Superior</option>
+                            <option value="CURSO">Curso</option>
+                            <option value="DIPLOMADO">Diplomado</option>
                             <option value="MAESTRIA">Maestría</option>
                             <option value="DOCTORADO">Doctorado</option>
+                            <option value="OTRO">Otro</option>
                         </select>
                     </div>
                     <div class="col-md-4">
@@ -450,7 +456,13 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Tipo</label>
-                        <input type="text" class="form-control" id="tipoInmueble">
+                        <select class="form-select" id="tipoInmueble">
+                            <option value="">-</option>
+                            <option value="C">Casa</option>
+                            <option value="D">Departamento</option>
+                            <option value="P">Piso</option>
+                            <option value="O">Otro</option>
+                        </select>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Nº Inmueble</label>
@@ -708,6 +720,65 @@
 
         $('#provinciaDomicilio').on('change', function() {
             cargarDistritos('distritoDomicilio', $(this).val());
+        });
+
+        $('#btnActualizar').on('click', function() {
+            const payload = {
+                sexo: $('#sexo').val(),
+                fechaNacimiento: $('#fechaNacimiento').val(),
+                dni: $('#dni').val(),
+                telefonoFijo: $('#telefonoFijo').val(),
+                celular: $('#celular').val(),
+                ruc: $('#ruc').val(),
+                libMilitar: $('#libMilitar').val(),
+                brevete: $('#brevete').val(),
+                categoria: $('#categoria').val(),
+                tieneVehiculo: $('input[name="tieneVehiculo"]:checked').val() || 'N',
+                vehiculo: {
+                    modelo: $('#vehiculoModelo').val(),
+                    placa: $('#vehiculoPlaca').val(),
+                    anio: $('#vehiculoAnio').val(),
+                    color: $('#vehiculoColor').val()
+                },
+                estadoCivil: $('#estadoCivil').val(),
+                fechaMatrimonio: $('#fechaMatrimonio').val(),
+                grupoSanguineo: $('#grupoSanguineo').val(),
+                email: $('#email').val(),
+                lugarNacimiento: {
+                    pais: $('#paisNacimiento').val(),
+                    departamento: $('#departamentoNacimiento').val(),
+                    provincia: $('#provinciaNacimiento').val(),
+                    distrito: $('#distritoNacimiento').val(),
+                    direccionExtranjera: $('#direccionExtranjeraNacimiento').val()
+                }
+            };
+
+            fetch('{{ route('informacion.datos.update') }}', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async function(response) {
+                const data = await response.json();
+                if (response.status === 422) {
+                    const mensajes = Object.values(data.errors || {}).flat();
+                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    return;
+                }
+                if (!response.ok) {
+                    alertify.error('Error al actualizar datos: ' + (data.message || 'Error desconocido'));
+                    return;
+                }
+                alertify.success(data.message || 'Datos actualizados correctamente');
+                cargarInformacion();
+            })
+            .catch(function(error) {
+                alertify.error('Error de red: ' + error.message);
+            });
         });
 
         $('#guardarDomicilio').on('click', function() {
@@ -1045,6 +1116,13 @@
         }, 0);
     }
 
+    const TIPOS_FORMACION = {
+        'PROFESIONAL': 'Profesional', 'TECNICO': 'Técnico', 'TECNOLOGO': 'Tecnólogo',
+        'BACHILLER': 'Bachiller', 'POSTGRADO': 'Postgrado', 'TECNICA': 'Técnico Superior',
+        'CURSO': 'Curso', 'DIPLOMADO': 'Diplomado', 'MAESTRIA': 'Maestría',
+        'DOCTORADO': 'Doctorado', 'OTRO': 'Otro'
+    };
+
     function renderizarFormacion(formacion) {
         var tbody = $('#formacionBody');
         tbody.empty();
@@ -1062,7 +1140,7 @@
         formacion.forEach(function(f) {
             var row = '<tr data-id="' + f.id + '">' +
                 '<td class="text-center">' + f.id + '</td>' +
-                '<td>' + f.tipo + '</td>' +
+                '<td>' + (TIPOS_FORMACION[f.tipo] || f.tipo) + '</td>' +
                 '<td>' + f.pais + '</td>' +
                 '<td>' + f.universidad + '</td>' +
                 '<td>' + f.especialidad + '</td>' +

@@ -4,7 +4,7 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Horario Docente</h4>
-        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm">
+        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm" id="btnExportHorarioPdf">
             <i class="fas fa-file-pdf me-1"></i>Descargar PDF
         </a>
     </div>
@@ -61,10 +61,10 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="text-muted">Cantidad de alumnos: <strong id="cantidadAlumnos">0</strong></span>
                     <div>
-                        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm me-2">
+                        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm me-2 btn-export-horario">
                             <i class="fas fa-file-pdf me-1"></i>PDF
                         </a>
-                        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm">
+                        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm btn-export-horario">
                             <i class="fas fa-file-excel me-1"></i>EXCEL
                         </a>
                     </div>
@@ -152,7 +152,18 @@
             semestreSeleccionado = $(this).val() || '';
             renderizarHorario();
             calcularCargaHoraria();
+            actualizarEnlacesExportacion();
         }).trigger('change');
+    }
+
+    function actualizarEnlacesExportacion() {
+        const sem = semestreSeleccionado;
+        const anexo = sem ? '?semestre=' + encodeURIComponent(sem) : '';
+        $('#btnExportHorarioPdf').attr('href', '{{ route('export.horario.pdf') }}' + anexo);
+        $('.btn-export-horario').each(function() {
+            const base = $(this).attr('href').split('?')[0];
+            $(this).attr('href', base + anexo);
+        });
     }
 
     function generarTablaHorario() {

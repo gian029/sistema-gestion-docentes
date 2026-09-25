@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\AccesoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -52,9 +53,9 @@ class Acceso extends Authenticatable
         return $this->clave;
     }
 
-    public function usuario(): HasMany
+    public function usuario(): HasOne
     {
-        return $this->hasMany(Usuario::class, 'codUsuario_fk', 'codAcceso');
+        return $this->hasOne(Usuario::class, 'codUsuario_fk', 'codAcceso');
     }
 
     public function docente(): HasMany
@@ -73,5 +74,13 @@ class Acceso extends Authenticatable
     public function esAdmin(): bool
     {
         return $this->rol === 'A';
+    }
+
+    /**
+     * Indica si el usuario es un docente (rol 'D').
+     */
+    public function esDocente(): bool
+    {
+        return $this->rol === 'D';
     }
 }

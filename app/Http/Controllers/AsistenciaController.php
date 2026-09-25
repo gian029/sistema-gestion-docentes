@@ -71,7 +71,7 @@ class AsistenciaController extends Controller
             ];
         })->values();
 
-        $alumnos = $this->alumnosSemestre((int) $semestre->codPeriodo);
+        $alumnos = $this->alumnosSemestre((int) $semestre->codPeriodo, $docente);
 
         $eventos = $asistencias->map(fn (AsistenciaDocente $a) => [
             'title' => $a->horario->codCurso.' - '.$a->horario->nomCurso,
@@ -101,9 +101,11 @@ class AsistenciaController extends Controller
     /**
      * Lista de alumnos matriculados en el semestre (para el detalle de asistencia).
      */
-    private function alumnosSemestre(int $semestre): array
+    private function alumnosSemestre(int $semestre, ?Docente $docente): array
     {
         $codigos = Matricula::where('semestre', $semestre)->pluck('codAlumno_fk')->unique();
+
+        $responsable = $docente ? strtoupper($docente->apePaterno) : 'SIN REGISTRO';
 
         return Alumno::whereIn('codAlumno_fk', $codigos)
             ->orderBy('apePaterno')
@@ -116,7 +118,7 @@ class AsistenciaController extends Controller
                 'cod' => $a->codAlumno_fk,
                 'nombres' => trim($a->apePaterno.' '.$a->apeMaterno).', '.$a->nombres,
                 'sec' => $a->matriculas->first()?->secCurso ?? '-',
-                'responsable' => 'GARCIA',
+                'responsable' => $responsable,
                 'actFisica' => $a->datos?->actFisica,
                 'actVirtual' => $a->datos?->actVirtual,
             ])

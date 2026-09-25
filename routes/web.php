@@ -43,6 +43,9 @@ Route::middleware(['auth', 'docente'])->group(function () {
     // FASE 4 - API de lectura Información Docente
     Route::get('/api/informacion', [InformacionController::class, 'datos'])->name('informacion.api');
 
+    // FASE 5 - Actualización de datos personales del docente
+    Route::put('/api/informacion/datos', [InformacionController::class, 'updateDatos'])->name('informacion.datos.update');
+
     // FASE 4/5 - CRUD persistente de Información Docente
     Route::post('/api/informacion/familiares', [InformacionController::class, 'storeFamiliar'])->name('informacion.familiar.store');
     Route::delete('/api/informacion/familiares/{familiar}', [InformacionController::class, 'destroyFamiliar'])->name('informacion.familiar.destroy');

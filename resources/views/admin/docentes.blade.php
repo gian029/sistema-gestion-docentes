@@ -149,7 +149,7 @@
             </table>
             @if ($docentes->hasPages())
                 <div class="d-flex justify-content-center mt-3">
-                    {{ $docentes->links() }}
+                    {{ $docentes->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </div>

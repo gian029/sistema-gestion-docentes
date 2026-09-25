@@ -2,28 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EstadoAsistencia;
 use App\Exports\ExportTabla;
+use App\Models\AsistenciaDocente;
+use App\Models\Docente;
+use App\Models\Horario;
+use App\Models\Semestre;
 use Barryvdh\DomPDF\Facade\Pdf as Dompdf;
 use Illuminate\Http\Response;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Descargas reales (PDF con DOMPDF y Excel con Maatwebsite).
+ * Las exportaciones se generan desde la base de datos y quedan filtradas
+ * por el docente autenticado, igual que las vistas del módulo.
  */
 class ExportController extends Controller
 {
-    /** Tablas perezosas desde public/json (misma fuente que las vistas). */
-    private function json(string $file): array
+    private function docenteAutenticado(): ?Docente
     {
-        $path = public_path("json/{$file}");
+        $user = auth()->user();
 
-        if (! file_exists($path)) {
-            abort(404, "Archivo de datos {$file} no existe.");
+        if (! $user) {
+            return null;
         }
 
-        return json_decode(file_get_contents($path), true) ?: [];
+        return Docente::where('codDocente_fk', $user->codAcceso)->first();
     }
 
     private function cabecerasHorario(): array
@@ -33,11 +39,25 @@ class ExportController extends Controller
 
     private function filasHorario(): array
     {
-        return collect($this->json('horarios.json'))->map(fn ($r) => [
-            $r['codCurso'] ?? '', $r['nomCurso'] ?? '', $r['secCurso'] ?? '', $r['codAula'] ?? '',
-            $r['codDocente'] ?? '', $r['docente'] ?? '', $r['teopra'] ?? '', $r['hora'] ?? '',
-            $r['dia'] ?? '', $r['semestre'] ?? '',
-        ])->all();
+        $docente = $this->docenteAutenticado();
+
+        if (! $docente) {
+            return [];
+        }
+
+        $query = Horario::where('docente', trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres));
+
+        if (request()->filled('semestre')) {
+            $query->where('semestre', request()->integer('semestre'));
+        }
+
+        return $query->orderBy('semestre')->orderBy('dia')->orderBy('hora')
+            ->get()
+            ->map(fn (Horario $h) => [
+                $h->codCurso, $h->nomCurso, $h->secCurso, $h->codAula, $h->codDocente,
+                $h->docente, $h->teopra, $h->hora, $h->dia, $h->semestre,
+            ])
+            ->all();
     }
 
     private function cabecerasAsistencia(): array
@@ -47,12 +67,57 @@ class ExportController extends Controller
 
     private function filasAsistencia(): array
     {
-        $data = $this->json('asistencia.json');
+        $docente = $this->docenteAutenticado();
 
-        return collect($data['cursosHoy'] ?? $data)->map(fn ($r) => [
-            $r['id'] ?? '', $r['curso'] ?? '', $r['hrClase'] ?? '', $r['hrMarcacion'] ?? '',
-            $r['estado'] ?? '', $r['sesion'] ?? '', $r['docente'] ?? '', $r['dia'] ?? '', $r['tema'] ?? '',
-        ])->all();
+        if (! $docente) {
+            return [];
+        }
+
+        $semestre = Semestre::where('periodoActual', true)->first();
+
+        if (! $semestre) {
+            return [];
+        }
+
+        $asistencias = AsistenciaDocente::with('horario', 'docente')
+            ->where('codDocente_fk', $docente->codDocente_fk)
+            ->whereHas('horario', fn ($q) => $q->where('semestre', (int) $semestre->codPeriodo))
+            ->orderBy('fechaMarcado')
+            ->orderBy('horEntrada')
+            ->get();
+
+        $ultimaFecha = $asistencias->max('fechaMarcado');
+
+        if ($ultimaFecha && $asistencias->isNotEmpty()) {
+            $inicioSemana = $ultimaFecha->copy()->startOfWeek(Carbon::MONDAY);
+            $finSemana = $ultimaFecha->copy()->endOfWeek(Carbon::SUNDAY);
+            $asistencias = $asistencias->reject(fn (AsistenciaDocente $a) => $a->fechaMarcado->lt($inicioSemana) || $a->fechaMarcado->gt($finSemana));
+        }
+
+        $diasMap = ['LU' => 'Lunes', 'MA' => 'Martes', 'MI' => 'Miercoles', 'JU' => 'Jueves', 'VI' => 'Viernes', 'SA' => 'Sabado', 'DO' => 'Domingo'];
+
+        $sesion = [];
+
+        return $asistencias
+            ->map(function (AsistenciaDocente $a) use (&$sesion, $diasMap) {
+                $horario = $a->horario;
+                $clave = $horario->codCurso.'-'.$horario->secCurso.'-'.$a->fechaMarcado->isoFormat('YYYY-MM-DD');
+                $sesion[$clave] = ($sesion[$clave] ?? 0) + 1;
+
+                return [
+                    $a->id,
+                    $horario->codCurso.' - '.$horario->nomCurso,
+                    $this->formatearHora($horario->hora),
+                    $a->horEntrada?->format('H:i') ?? '-',
+                    $this->estadoTexto($a->estado),
+                    $sesion[$clave],
+                    $a->docente ? trim($a->docente->apePaterno.' '.$a->docente->apeMaterno.', '.$a->docente->nombres) : '-',
+                    $diasMap[$horario->dia] ?? $horario->dia,
+                    $a->tema ?? '-',
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     private function cabecerasInformacion(): array
@@ -62,13 +127,19 @@ class ExportController extends Controller
 
     private function filasInformacion(): array
     {
-        $data = $this->json('informacion.json');
-        $formacion = $data['formacion'] ?? [];
+        $docente = $this->docenteAutenticado();
 
-        return collect($formacion)->map(fn ($r) => [
-            $r['id'] ?? '', $r['tipo'] ?? '', $r['pais'] ?? '', $r['universidad'] ?? '', $r['especialidad'] ?? '',
-            $r['fechaInicio'] ?? '', $r['fechaFinal'] ?? '', $r['grado'] ?? '', $r['documento'] ?? '', $r['observacion'] ?? '',
-        ])->all();
+        if (! $docente) {
+            return [];
+        }
+
+        return $docente->formaciones()->orderBy('id')
+            ->get()
+            ->map(fn ($f) => [
+                $f->id, $f->tipo, $f->pais, $f->universidad, $f->especialidad,
+                $f->fechaInicio, $f->fechaFinal, $f->grado, $f->documento, $f->observacion,
+            ])
+            ->all();
     }
 
     /** PDF — Horario Docente */
@@ -76,7 +147,7 @@ class ExportController extends Controller
     {
         $pdf = Dompdf::loadView('exportaciones.pdf.tabla', [
             'titulo' => 'Horario Docente',
-            'subtitulo' => 'Semestre Académico ' . now()->year,
+            'subtitulo' => 'Semestre Académico '.now()->year,
             'cabeceras' => $this->cabecerasHorario(),
             'filas' => $this->filasHorario(),
         ]);
@@ -89,7 +160,7 @@ class ExportController extends Controller
     {
         $pdf = Dompdf::loadView('exportaciones.pdf.tabla', [
             'titulo' => 'Asistencia Docente',
-            'subtitulo' => 'Marcaciones del día',
+            'subtitulo' => 'Marcaciones de la semana',
             'cabeceras' => $this->cabecerasAsistencia(),
             'filas' => $this->filasAsistencia(),
         ]);
@@ -135,5 +206,25 @@ class ExportController extends Controller
             new ExportTabla('Información Docente (Formación)', $this->cabecerasInformacion(), $this->filasInformacion()),
             'Informacion_Docente_Formacion.xlsx'
         );
+    }
+
+    private function formatearHora(string $hora): string
+    {
+        $partes = explode('-', $hora);
+
+        return sprintf('%02d:00 - %02d:00', (int) $partes[0], (int) ($partes[1] ?? 0));
+    }
+
+    private function estadoTexto(EstadoAsistencia $estado): string
+    {
+        return match ($estado) {
+            EstadoAsistencia::PUNTUAL => 'PUNTUAL',
+            EstadoAsistencia::TARDANZA => 'TARDANZA',
+            EstadoAsistencia::FALTA => 'INASISTENCIA',
+            EstadoAsistencia::GENERADO => 'PROGRAMADA',
+            EstadoAsistencia::ELIMINADO => 'NO APLICA',
+            EstadoAsistencia::VERIFICACION => 'EN CAMBIO',
+            EstadoAsistencia::DESESTIMADO => 'NO APLICA',
+        };
     }
 }
