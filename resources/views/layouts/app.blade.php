@@ -33,13 +33,15 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 250px;
+            width: min(250px, 85vw);
             height: 100vh;
             background-color: #1a1a2e;
             color: #fff;
             z-index: 1000;
             transition: transform 0.3s ease;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
         body.sidebar-collapsed .sidebar {
@@ -49,6 +51,7 @@
         .sidebar .logo {
             padding: 1.5rem;
             text-align: center;
+            flex-shrink: 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
@@ -61,6 +64,26 @@
         .sidebar .logo small {
             color: rgba(255, 255, 255, 0.6);
             font-size: 0.75rem;
+        }
+
+        .fa-spin-slow {
+            display: inline-block;
+            animation: fa-spin-slow 6s linear infinite;
+        }
+
+        @keyframes fa-spin-slow {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sidebar .nav {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding-bottom: 1rem;
         }
 
         .sidebar .nav-link {
@@ -86,9 +109,7 @@
         }
 
         .sidebar-footer {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
+            flex-shrink: 0;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             padding: 1rem;
         }
@@ -121,6 +142,16 @@
             display: flex;
             align-items: center;
             gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .top-navbar .user-name {
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
         }
 
         .top-navbar .user-avatar {
@@ -138,6 +169,16 @@
         /* Content Area */
         .content-wrapper {
             padding: 1.5rem;
+        }
+
+        @media (max-width: 575.98px) {
+            .content-wrapper {
+                padding: 1rem;
+            }
+
+            .top-navbar .user-name {
+                display: none;
+            }
         }
 
         /* Mobile Toggle */
@@ -197,8 +238,8 @@
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="logo">
-            <h4><i class="fas fa-graduation-cap me-2"></i>Entrenamiento</h4>
-            <small>Sistema Académico</small>
+            <h4><i class="fas fa-gear fa-spin-slow me-2"></i>Sistema OERAAE</h4>
+            <small><i class="fas fa-chalkboard-teacher me-1"></i>Módulo Docentes</small>
         </div>
 
         <ul class="nav flex-column mt-3">
@@ -266,7 +307,7 @@
 
             <div class="ms-auto">
                 <div class="user-info">
-                    <span class="text-muted">{{ Auth::user()->name }}</span>
+                    <span class="text-muted user-name">{{ Auth::user()->name }}</span>
                     <div class="user-avatar">
                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                     </div>

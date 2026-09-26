@@ -2,14 +2,14 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0"><i class="fas fa-users-cog me-2"></i>Panel de Administración</h4>
-        <div>
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoDocente">
-                <i class="fas fa-user-plus me-1"></i>Nuevo Docente
-            </button>
-        </div>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-users-cog me-2"></i>Panel de Administración</h4>
+    <div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoDocente">
+            <i class="fas fa-user-plus me-1"></i>Nuevo Docente
+        </button>
     </div>
+</div>
 
     @if (session('status'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">

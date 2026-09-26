@@ -2,12 +2,12 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Horario Docente</h4>
-        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm" id="btnExportHorarioPdf">
-            <i class="fas fa-file-pdf me-1"></i>Descargar PDF
-        </a>
-    </div>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Horario Docente</h4>
+    <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm" id="btnExportHorarioPdf">
+        <i class="fas fa-file-pdf me-1"></i>Descargar PDF
+    </a>
+</div>
 
     <div class="row mb-4">
         <div class="col-md-4">
@@ -58,17 +58,17 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Cantidad de alumnos: <strong id="cantidadAlumnos">0</strong></span>
-                    <div>
-                        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm me-2 btn-export-horario">
-                            <i class="fas fa-file-pdf me-1"></i>PDF
-                        </a>
-                        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm btn-export-horario">
-                            <i class="fas fa-file-excel me-1"></i>EXCEL
-                        </a>
-                    </div>
-                </div>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <span class="text-muted">Cantidad de alumnos: <strong id="cantidadAlumnos">0</strong></span>
+    <div class="d-flex gap-2">
+        <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm btn-export-horario">
+            <i class="fas fa-file-pdf me-1"></i>PDF
+        </a>
+        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm btn-export-horario">
+            <i class="fas fa-file-excel me-1"></i>EXCEL
+        </a>
+    </div>
+</div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover" id="tablaAlumnos">
                         <thead class="table-light">

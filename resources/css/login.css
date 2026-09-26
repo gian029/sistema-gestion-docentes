@@ -34,11 +34,13 @@ body {
 .login-card {
     position: relative;
     z-index: 1;
-    width: 350px;
+    width: min(350px, calc(100% - 2rem));
     padding: 30px;
 
     background: #05b2b8;
     border-radius: 10px;
+
+    box-sizing: border-box;
 
     box-shadow: 0 8px 30px rgba(116, 18, 18, 0.35);
 }

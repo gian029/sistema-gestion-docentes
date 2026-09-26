@@ -367,47 +367,14 @@ class OeraaeDataSeeder extends Seeder
             $docentes[] = $docente;
         }
 
-        // --- Horarios asignados por docente (cursos repartidos entre los 5) ---
-        Horario::query()->delete();
-        // Cada curso lo dicta un único docente. Se reparten para que todos tengan
-        // carga similar y al menos un horario en el semestre actual.
-        $asignacionCursos = [
-            'MBIF01' => 'D00000001',
-            'MMAT01' => 'D00000002',
-            'MFIS01' => 'D00000003',
-            'MINF01' => 'D00000004',
-            'MQUI01' => 'D00000005',
-            'MQUI02' => 'D00000001',
-            'MFIS02' => 'D00000003',
-            'MINF02' => 'D00000005',
-            'MEST01' => 'D00000001',
-            'MMAT02' => 'D00000003',
-            'MBIO02' => 'D00000002',
-            'MECO01' => 'D00000003',
-            'MESA02' => 'D00000004',
-        ];
-        $docentesPorCodigo = collect($docentes)->keyBy('codDocente_fk');
-        foreach ($horariosRaw as $h) {
-            unset($h['id']);
-            // El codDocente numérico es herencia (no se usa para filtrar); el
-            // filtrado por docente se hace por nombre (columna `docente`).
-            $dueño = $docentesPorCodigo->get($asignacionCursos[$h['codCurso']] ?? 'D00000001');
-            $h['docente'] = trim($dueño->apePaterno.' '.$dueño->apeMaterno.', '.$dueño->nombres);
-            Horario::create($h);
-        }
+        // Nota: los horarios se generan de forma programática al final (con las
+        // matrículas), para que cada docente tenga una semana completa y realista.
 
-        // --- Alumnos y matrículas (de alumnos.json) + accesos ALUMNO ---
+        // --- Alumnos (de alumnos.json) + accesos ALUMNO ---
         $codigos = [];
-        $matriculas = [];
         foreach ($alumnosRaw as $grupo) {
             foreach ($grupo['alumnos'] as $al) {
                 $codigos[$al['cod']] = $al;
-                $matriculas[] = [
-                    'codAlumno_fk' => $al['cod'],
-                    'codCurso' => $grupo['codCurso'],
-                    'secCurso' => $grupo['secCurso'],
-                    'semestre' => $grupo['semestre'],
-                ];
             }
         }
 
@@ -449,16 +416,118 @@ class OeraaeDataSeeder extends Seeder
             );
         }
 
-        Matricula::query()->delete();
-        foreach ($matriculas as $mat) {
-            $sem = (string) $mat['semestre'];
-            Matricula::create($mat + ['fecIngreso' => Semestre::where('codPeriodo', $sem)->value('fecInicio')]);
-        }
+        // --- Horarios realistas + matrículas (se generan por docente y semestre) ---
+        [$horarios, $matriculas] = $this->sembrarHorariosYMatriculas($semestres, $docentes, $cursos, $codigos);
 
         // --- Asistencias demo del semestre actual (por semana lectiva, un set por docente) ---
         $this->sembrarAsistencias($semestreActual, $docentes);
 
-        $this->command->info('Seeder OERAAE completo: '.count($horariosRaw).' horarios, '.count($codigos).' alumnos, '.count($matriculas).' matrículas, '.count($docentes).' docentes.');
+        $this->command->info('Seeder OERAAE completo: '.number_format(count($horarios)).' horarios, '.count($codigos).' alumnos, '.number_format(count($matriculas)).' matrículas, '.count($docentes).' docentes.');
+    }
+
+    /**
+     * Genera horarios semanales realistas (teoría + práctica, 3 cursos por docente
+     * y por semestre) y las matrículas asociadas, de modo que el horario de cada
+     * docente se vea completo y el modal de alumnos muestre estudiantes por (curso,
+     * sección, semestre).
+     *
+     * @param  Collection<int, int>  $semestres
+     * @param  array<int, Docente>  $docentes
+     * @param  array<string, string>  $cursos
+     * @param  array<string, array<string, mixed>>  $codigos
+     * @return array{0: array<int, Horario>, 1: array<int, Matricula>}
+     */
+    private function sembrarHorariosYMatriculas(Collection $semestres, array $docentes, array $cursos, array $codigos): array
+    {
+        Horario::query()->delete();
+        Matricula::query()->delete();
+
+        // Días y franjas realistas: clases de 2h, de lunes a sábado, mañana/tarde.
+        $dias = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA'];
+        $franjas = ['08-10', '10-12', '14-16', '16-18', '18-20'];
+
+        // Reparto de cursos: cada docente dicta 3 cursos; la sección rota por
+        // semestre para que todos tengan carga parecida en cada período.
+        $reparto = [
+            'D00000001' => ['MBIF01', 'MQUI02', 'MEST01'],
+            'D00000002' => ['MMAT01', 'MMAT02', 'MBIO02'],
+            'D00000003' => ['MFIS01', 'MFIS02', 'MECO01'],
+            'D00000004' => ['MINF01', 'MINF02', 'MESA02'],
+            'D00000005' => ['MQUI01', 'MBIO02', 'MFIS02'],
+        ];
+
+        $aulas = Aula::pluck('codAula')->values()->all();
+        $docentesPorCodigo = collect($docentes)->keyBy('codDocente_fk');
+        $listaSemestres = $semestres->sort()->values();
+
+        $horarios = [];
+        $matriculas = [];
+        $indiceAlumno = 0;
+
+        foreach ($docentes as $docente) {
+            $codDocente = $docente->codDocente_fk;
+            $dueños = $reparto[$codDocente] ?? array_keys($cursos);
+            $nombreDocente = trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres);
+
+            foreach ($listaSemestres as $iSemestre => $semestre) {
+                // Sección A/B/C rotando según el semestre.
+                $secCurso = chr(ord('A') + ($iSemestre % 3));
+
+                foreach ($dueños as $iCurso => $codCurso) {
+                    $diaTeoria = $dias[($iCurso + $iSemestre) % count($dias)];
+                    $franjaTeoria = $franjas[($iCurso + $iSemestre) % count($franjas)];
+                    $diaPractica = $dias[($iCurso + $iSemestre + 2) % count($dias)];
+                    $franjaPractica = $franjas[($iCurso + $iSemestre + 2 + 1) % count($franjas)];
+
+                    $hOri = Horario::create([
+                        'codCurso' => $codCurso,
+                        'nomCurso' => $cursos[$codCurso] ?? $codCurso,
+                        'secCurso' => $secCurso,
+                        'codAula' => $aulas[($iSemestre + $iCurso) % count($aulas)],
+                        'codDocente' => (int) substr($codDocente, 1),
+                        'docente' => $nombreDocente,
+                        'teopra' => 'T',
+                        'hora' => $franjaTeoria,
+                        'dia' => $diaTeoria,
+                        'semestre' => (int) $semestre,
+                    ]);
+                    $horarios[] = $hOri;
+
+                    $hPrac = Horario::create([
+                        'codCurso' => $codCurso,
+                        'nomCurso' => $cursos[$codCurso] ?? $codCurso,
+                        'secCurso' => $secCurso,
+                        'codAula' => $aulas[($iSemestre + $iCurso + 1) % count($aulas)],
+                        'codDocente' => (int) substr($codDocente, 1),
+                        'docente' => $nombreDocente,
+                        'teopra' => 'P',
+                        'hora' => $franjaPractica,
+                        'dia' => $diaPractica,
+                        'semestre' => (int) $semestre,
+                    ]);
+                    $horarios[] = $hPrac;
+
+                    // Matrículas de la sección: reparte alumnos con rotación.
+                    $alumnosSeccion = array_slice($codigos, $indiceAlumno % count($codigos), 6, true);
+                    $alumnosSeccion += array_slice($codigos, 0, max(0, 6 - count($alumnosSeccion)), true);
+                    $alumnoCodigos = array_keys($alumnosSeccion);
+                    $fecIngreso = Semestre::where('codPeriodo', (string) $semestre)->value('fecInicio');
+
+                    foreach ($alumnoCodigos as $alumnoCod) {
+                        $matriculas[] = Matricula::create([
+                            'codAlumno_fk' => $alumnoCod,
+                            'codCurso' => $codCurso,
+                            'secCurso' => $secCurso,
+                            'semestre' => (string) $semestre,
+                            'fecIngreso' => $fecIngreso,
+                        ]);
+                    }
+                    $indiceAlumno += 2;
+                }
+            }
+        }
+
+        return [$horarios, $matriculas];
     }
 
     /**
@@ -488,15 +557,29 @@ class OeraaeDataSeeder extends Seeder
 
         $hoy = Carbon::now()->startOfDay();
         $inicioSemanaActual = $hoy->copy()->startOfWeek(Carbon::MONDAY);
-        $semanaReal = CalendarioAcademico::where('codPeriodo', (string) $semestreActual)
-            ->orderByDesc('numero_semana')
-            ->first();
+
+        // Semanas lectivas del semestre (excluye el feriado demo con numero_semana 999)
+        $semanasLectivas = CalendarioAcademico::where('codPeriodo', (string) $semestreActual)
+            ->where('tipo', '!=', 'F')
+            ->orderBy('numero_semana')
+            ->get();
 
         // Semanas [actual] y [actual-1, actual-2, actual-3]: actividad reciente
         $semanasRelativas = [0, -1, -2, -3];
-        $numSemanas = count($semanasRelativas);
 
         $totalInsertados = 0;
+
+        // Busca la semana lectiva que contiene la fecha marcada; si no coincide,
+        // devuelve la última semana y su número (para tema y semana_id coherentes).
+        $semanaPara = function (Carbon $fecha) use ($semanasLectivas) {
+            foreach ($semanasLectivas as $semana) {
+                if (! $fecha->lt($semana->finicio) && ! $fecha->gt($semana->ffinal)) {
+                    return $semana;
+                }
+            }
+
+            return $semanasLectivas->last();
+        };
 
         foreach ($docentes as $docente) {
             $horarios = Horario::where('semestre', $semestreActual)
@@ -507,11 +590,9 @@ class OeraaeDataSeeder extends Seeder
 
             $index = 0;
             $insertedIds = [];
-            $indexNum = 0;
 
             foreach ($semanasRelativas as $offsetSemanas) {
                 $lunes = $inicioSemanaActual->copy()->addWeeks($offsetSemanas);
-                $numSemana = $numSemanas - $indexNum;
 
                 foreach ($horarios as $horario) {
                     $offsetDia = $diasMap[$horario->dia] ?? null;
@@ -529,6 +610,8 @@ class OeraaeDataSeeder extends Seeder
                     $estado = $rotacion[$index % count($rotacion)];
                     $esTardanza = $estado === EstadoAsistencia::TARDANZA;
 
+                    $semana = $semanaPara($fecha);
+
                     $id = DB::table('asistencia_docente')->insertGetId([
                         'idHorario_fk' => $horario->id,
                         'codDocente_fk' => $docente->codDocente_fk,
@@ -541,11 +624,11 @@ class OeraaeDataSeeder extends Seeder
                         'minTardanza_original' => $esTardanza ? 5 : 0,
                         'fechaMarcado' => $fecha,
                         'fechRegistro' => $fecha->copy()->setTime(8, 0),
-                        'tema' => "Tema de la sesión semana {$numSemana}",
+                        'tema' => "Tema de la sesión semana {$semana->numero_semana}",
                         'estado' => $estado->value,
                         'estado_original' => null,
                         'codRecuperacion' => null,
-                        'semana_id' => $semanaReal?->id,
+                        'semana_id' => $semana?->id,
                         'estado_acta' => 0,
                         'es_virtual' => $horario->codAula === 'VIRTUAL',
                         'turno' => $horaActual < 12 ? 'M' : 'T',
@@ -556,8 +639,6 @@ class OeraaeDataSeeder extends Seeder
                     $insertedIds[] = $id;
                     $index++;
                 }
-
-                $indexNum++;
             }
 
             // Marcar el primer registro como recuperable (para la lógica DESESTIMADO → GENERADO)

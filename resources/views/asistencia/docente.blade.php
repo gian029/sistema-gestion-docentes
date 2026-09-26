@@ -2,17 +2,17 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Asistencia Docente</h4>
-        <div>
-            <a href="{{ route('export.asistencia.pdf') }}" class="btn btn-danger btn-sm me-1">
-                <i class="fas fa-file-pdf me-1"></i>PDF
-            </a>
-            <a href="{{ route('export.asistencia.excel') }}" class="btn btn-success btn-sm">
-                <i class="fas fa-file-excel me-1"></i>EXCEL
-            </a>
-        </div>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Asistencia Docente</h4>
+    <div>
+        <a href="{{ route('export.asistencia.pdf') }}" class="btn btn-danger btn-sm me-1">
+            <i class="fas fa-file-pdf me-1"></i>PDF
+        </a>
+        <a href="{{ route('export.asistencia.excel') }}" class="btn btn-success btn-sm">
+            <i class="fas fa-file-excel me-1"></i>EXCEL
+        </a>
     </div>
+</div>
 
     <!-- Contadores de Estado -->
     <div class="d-flex flex-wrap gap-2 mb-4" id="contadoresEstado">
@@ -222,6 +222,23 @@
     .fc-toolbar-title {
         font-size: 1.2rem;
     }
+
+    @media (max-width: 575.98px) {
+        .fc-toolbar.fc-header-toolbar {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .fc-toolbar .fc-toolbar-chunk {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .fc-toolbar-title {
+            font-size: 1rem;
+        }
+    }
 </style>
 @endpush
 
@@ -268,7 +285,14 @@
     });
 
     function contarEstados(cursos) {
-        const counts = { PROGRAMADA: 0, PUNTUAL: 0, TARDANZA: 0, INASISTENCIA: 0 };
+        const counts = {
+            PROGRAMADA: 0,
+            PUNTUAL: 0,
+            TARDANZA: 0,
+            INASISTENCIA: 0,
+            'NO APLICA': 0,
+            'EN CAMBIO': 0,
+        };
         cursos.forEach(c => {
             if (counts.hasOwnProperty(c.estado)) {
                 counts[c.estado]++;
@@ -278,8 +302,8 @@
         $('#countPuntuales span').text(counts.PUNTUAL);
         $('#countTardanzas span').text(counts.TARDANZA);
         $('#countInasistencias span').text(counts.INASISTENCIA);
-        $('#countNoAplica span').text(0);
-        $('#countEnCambio span').text(0);
+        $('#countNoAplica span').text(counts['NO APLICA']);
+        $('#countEnCambio span').text(counts['EN CAMBIO']);
     }
 
     function obtenerDiaActual() {
@@ -329,6 +353,7 @@
                                 'data-docente="' + curso.docente + '" ' +
                                 'data-dia="' + curso.dia + '" ' +
                                 'data-hora="' + curso.hrClase + '" ' +
+                                'data-hrmarcacion="' + curso.hrMarcacion + '" ' +
                                 'data-curso="' + curso.curso + '" ' +
                                 'data-tema="' + curso.tema + '">' +
                             '<i class="fas fa-eye"></i>' +
@@ -367,6 +392,7 @@
                             docente: curso.docente,
                             dia: info.event.start.toLocaleDateString('es-PE', { weekday: 'long' }),
                             hora: curso.hrClase,
+                            hrmarcacion: curso.hrMarcacion,
                             curso: curso.curso,
                             tema: curso.tema
                         });
@@ -390,8 +416,10 @@
         $('#detalleDia').text(data.dia);
         $('#detalleHora').text(data.hora);
         $('#detalleCurso').text(data.curso);
-        $('#detalleHEntrada').text('07:00');
-        $('#detalleHSalida').text('09:00');
+        const partesHora = (data.hora || '').split('-');
+        const horSalida = partesHora.length > 1 ? partesHora[1].trim() : '-';
+        $('#detalleHEntrada').text(data.hrmarcacion || horSalida);
+        $('#detalleHSalida').text(horSalida);
         $('#detalleAsistencias').text(alumnosData.length);
         $('#detalleTema').text(data.tema);
 

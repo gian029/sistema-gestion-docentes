@@ -22,15 +22,17 @@
                 <div class="col">
                     <h4 class="mb-1" id="docenteNombre">-</h4>
                     <p class="text-muted mb-2">DNI: <strong id="docenteDni">-</strong></p>
-                    <button type="button" class="btn btn-primary btn-sm me-2" id="btnActualizar">
-                        <i class="fas fa-sync-alt me-1"></i>Actualizar
-                    </button>
-                    <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
-                        <i class="fas fa-file-pdf me-1"></i>Generar PDF
-                    </a>
-                    <a href="{{ route('export.informacion.excel') }}" class="btn btn-success btn-sm">
-                        <i class="fas fa-file-excel me-1"></i>Excel
-                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnActualizar">
+                            <i class="fas fa-sync-alt me-1"></i>Actualizar
+                        </button>
+                        <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i>Generar PDF
+                        </a>
+                        <a href="{{ route('export.informacion.excel') }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-file-excel me-1"></i>Excel
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

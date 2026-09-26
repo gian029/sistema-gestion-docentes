@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
     <h4 class="mb-0"><i class="fas fa-chart-pie me-2 text-primary"></i>Panel de Control</h4>
     <div class="text-muted small">
         <i class="fas fa-calendar-alt me-1"></i>

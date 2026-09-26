@@ -17,7 +17,7 @@ class HorarioController extends Controller
         return view('horario.docente');
     }
 
-    public function horarios(?Request $request = null): JsonResponse
+    public function horarios(Request $request): JsonResponse
     {
         $docente = $this->docenteAutenticado();
 
