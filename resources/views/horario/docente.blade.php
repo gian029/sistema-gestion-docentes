@@ -12,7 +12,7 @@
     <div class="row mb-4">
         <div class="col-md-4">
             <label for="semestre" class="form-label">Semestre</label>
-            <select id="semestre" class="form-select select2">
+            <select id="semestre" class="form-select">
                 <option value="">Seleccionar semestre</option>
             </select>
         </div>
@@ -118,8 +118,8 @@
     let horariosData = [];
     let semestreSeleccionado = '';
 
-    $(document).ready(function() {
-        $('.select2').select2({ width: '100%' });
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('semestre').addEventListener('change', onCambioSemestre);
 
         generarTablaHorario();
         cargarHorarios();
@@ -140,35 +140,39 @@
         }
     }
 
+    function onCambioSemestre() {
+        semestreSeleccionado = document.getElementById('semestre').value || '';
+        renderizarHorario();
+        calcularCargaHoraria();
+        actualizarEnlacesExportacion();
+    }
+
     function cargarSemestres() {
         const semestres = [...new Set(horariosData.map(h => String(h.semestre)))].sort().reverse();
-        const select = $('#semestre');
-        select.empty().append('<option value="">Seleccionar semestre</option>');
+        const select = document.getElementById('semestre');
+        select.innerHTML = '<option value="">Seleccionar semestre</option>';
         semestres.forEach(sem => {
-            select.append(`<option value="${sem}">${sem}</option>`);
+            const opcion = document.createElement('option');
+            opcion.value = sem;
+            opcion.textContent = sem;
+            select.appendChild(opcion);
         });
-        select.val(semestres[0] || '');
-        $('#semestre').on('change', function() {
-            semestreSeleccionado = $(this).val() || '';
-            renderizarHorario();
-            calcularCargaHoraria();
-            actualizarEnlacesExportacion();
-        }).trigger('change');
+        select.value = semestres[0] || '';
+        onCambioSemestre();
     }
 
     function actualizarEnlacesExportacion() {
-        const sem = semestreSeleccionado;
-        const anexo = sem ? '?semestre=' + encodeURIComponent(sem) : '';
-        $('#btnExportHorarioPdf').attr('href', '{{ route('export.horario.pdf') }}' + anexo);
-        $('.btn-export-horario').each(function() {
-            const base = $(this).attr('href').split('?')[0];
-            $(this).attr('href', base + anexo);
+        const anexo = semestreSeleccionado ? '?semestre=' + encodeURIComponent(semestreSeleccionado) : '';
+        document.getElementById('btnExportHorarioPdf').setAttribute('href', '{{ route('export.horario.pdf') }}' + anexo);
+        document.querySelectorAll('.btn-export-horario').forEach(function(enlace) {
+            const base = enlace.getAttribute('href').split('?')[0];
+            enlace.setAttribute('href', base + anexo);
         });
     }
 
     function generarTablaHorario() {
-        const tbody = $('#horarioBody');
-        tbody.empty();
+        const tbody = document.getElementById('horarioBody');
+        let html = '';
         for (let h = HORA_INICIO; h < HORA_FIN; h++) {
             const hi = String(h).padStart(2, '0') + ':00';
             const hf = String(h + 1).padStart(2, '0') + ':00';
@@ -177,8 +181,9 @@
                 row += `<td class="celda-horario p-1" data-hora="${h}" data-dia="${dia}"></td>`;
             });
             row += '</tr>';
-            tbody.append(row);
+            html += row;
         }
+        tbody.innerHTML = html;
     }
 
     function horariosFiltrados() {
@@ -187,21 +192,23 @@
     }
 
     function renderizarHorario() {
-        $('.celda-horario')
-            .empty()
-            .removeClass('table-info table-warning celda-curso')
-            .removeAttr('style')
-            .removeData('codcurso seccurso semestre');
+        document.querySelectorAll('.celda-horario').forEach(function(celda) {
+            celda.innerHTML = '';
+            celda.classList.remove('table-info', 'table-warning', 'celda-curso');
+            celda.style.cssText = '';
+            celda.removeAttribute('data-codcurso');
+            celda.removeAttribute('data-seccurso');
+            celda.removeAttribute('data-semestre');
+        });
 
         const data = horariosFiltrados();
 
         if (data.length === 0) {
-            $('#horarioBody').html(
+            document.getElementById('horarioBody').innerHTML =
                 '<tr><td colspan="8" class="text-center text-muted py-4">' +
                 '<i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>' +
                 'No existen horarios disponibles para el semestre seleccionado.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
@@ -212,39 +219,30 @@
             const diaCodigo = horario.dia;
 
             for (let h = horaInicio; h < horaFin; h++) {
-                const celda = $(`.celda-horario[data-hora="${h}"][data-dia="${diaCodigo}"]`);
-                if (!celda.length) continue;
+                const celda = document.querySelector(`.celda-horario[data-hora="${h}"][data-dia="${diaCodigo}"]`);
+                if (!celda) continue;
 
-                celda.addClass('table-info');
+                celda.classList.add('table-info');
 
                 if (h === horaInicio) {
                     const esPractica = horario.teopra === 'P';
                     const badgeClass = esPractica ? 'bg-warning text-dark' : 'bg-primary';
                     const tipoLabel = esPractica ? 'Práctica' : 'Teoría';
 
-                    celda
-                        .addClass('celda-curso')
-                        .css('cursor', 'pointer')
-                        .data('codcurso', horario.codCurso)
-                        .data('seccurso', horario.secCurso)
-                        .data('semestre', horario.semestre);
+                    celda.classList.add('celda-curso');
+                    celda.style.cursor = 'pointer';
+                    celda.dataset.codcurso = horario.codCurso;
+                    celda.dataset.seccurso = horario.secCurso;
+                    celda.dataset.semestre = horario.semestre;
 
-                    celda.html(
+                    celda.innerHTML =
                         '<div class="text-center small">' +
                             '<strong>' + horario.codCurso + '-' + horario.secCurso + '</strong><br>' +
                             '<small class="text-muted">' + horario.codAula + '</small><br>' +
                             '<span class="badge ' + badgeClass + '" style="font-size:0.6rem">' + tipoLabel + '</span>' +
-                        '</div>'
-                    );
+                        '</div>';
                 }
             }
-        });
-
-        $('.celda-horario.celda-curso').off('click').on('click', function() {
-            const codCurso = $(this).data('codcurso');
-            const secCurso = $(this).data('seccurso');
-            const semestre = $(this).data('semestre');
-            abrirModalAlumnos(codCurso, secCurso, semestre);
         });
     }
 
@@ -254,7 +252,7 @@
             const partes = h.hora.split('-');
             totalHoras += parseInt(partes[1]) - parseInt(partes[0]);
         });
-        $('#cargaHoraria').text(totalHoras + ' HRS');
+        document.getElementById('cargaHoraria').textContent = totalHoras + ' HRS';
     }
 
     async function abrirModalAlumnos(codCurso, secCurso, semestre) {
@@ -271,14 +269,14 @@
                 return;
             }
 
-            $('#modalAlumnosLabel').text(grupo.codCurso + '-' + grupo.secCurso + ' / ' + grupo.codAula + ' | ' + grupo.semestre);
-            $('#cantidadAlumnos').text(grupo.alumnos.length);
+            document.getElementById('modalAlumnosLabel').textContent = grupo.codCurso + '-' + grupo.secCurso + ' / ' + grupo.codAula + ' | ' + grupo.semestre;
+            document.getElementById('cantidadAlumnos').textContent = grupo.alumnos.length;
 
-            const tbody = $('#alumnosBody');
-            tbody.empty();
+            const tbody = document.getElementById('alumnosBody');
+            let html = '';
 
             grupo.alumnos.forEach(function(alumno, i) {
-                tbody.append(
+                html +=
                     '<tr>' +
                         '<td class="text-center">' + (i + 1) + '</td>' +
                         '<td>' + alumno.apellidos + ', ' + alumno.nombres + '</td>' +
@@ -286,9 +284,9 @@
                         '<td class="text-center">' + alumno.especialidad + '</td>' +
                         '<td>' + alumno.cod + '</td>' +
                         '<td><a href="mailto:' + alumno.email + '" class="btn btn-outline-primary btn-sm" title="Enviar correo"><i class="fas fa-envelope"></i></a></td>' +
-                    '</tr>'
-                );
+                    '</tr>';
             });
+            tbody.innerHTML = html;
 
             const modal = new bootstrap.Modal(document.getElementById('modalAlumnos'));
             modal.show();
@@ -297,5 +295,11 @@
             alertify.error('Error al cargar alumnos: ' + error.message);
         }
     }
+
+    document.addEventListener('click', function(e) {
+        const celda = e.target.closest('.celda-horario.celda-curso');
+        if (!celda) return;
+        abrirModalAlumnos(celda.dataset.codcurso, celda.dataset.seccurso, celda.dataset.semestre);
+    });
 </script>
 @endpush

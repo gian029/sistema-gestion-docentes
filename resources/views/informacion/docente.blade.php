@@ -651,20 +651,21 @@
     let contadorFormacion = 0;
     let datosFamiliares = [];
 
-    $(document).ready(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         cargarInformacion();
 
-        $('#fotoDocenteBox').on('click', function() {
-            $('#fotoDocenteInput').trigger('click');
+        document.getElementById('fotoDocenteBox').addEventListener('click', function() {
+            document.getElementById('fotoDocenteInput').click();
         });
 
-        $('#fotoDocenteInput').on('change', function() {
+        document.getElementById('fotoDocenteInput').addEventListener('change', function() {
             const file = this.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                $('#fotoDocenteImg').attr('src', e.target.result).show();
-                $('#fotoDocentePlaceholder').hide();
+                document.getElementById('fotoDocenteImg').src = e.target.result;
+                document.getElementById('fotoDocenteImg').style.display = 'block';
+                document.getElementById('fotoDocentePlaceholder').style.display = 'none';
                 try {
                     localStorage.setItem('fotoDocente', e.target.result);
                 } catch (err) {
@@ -676,82 +677,91 @@
             this.value = '';
         });
 
-        $('input[name="tieneVehiculo"]').on('change', function() {
-            if ($(this).val() === 'S') {
-                $('.div-vehiculo').show();
-            } else {
-                $('.div-vehiculo').hide();
-            }
+        document.querySelectorAll('input[name="tieneVehiculo"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const mostrar = this.value === 'S';
+                document.querySelectorAll('.div-vehiculo').forEach(el => {
+                    el.style.display = mostrar ? 'block' : 'none';
+                });
+            });
         });
 
-        $('#paisNacimiento').on('change', function() {
-            const pais = $(this).val();
+        document.getElementById('paisNacimiento').addEventListener('change', function() {
+            const pais = this.value;
             if (pais === 'PERU') {
-                $('.div-departamento, .div-provincia, .div-distrito').show();
-                $('.div-direccion-extranjera').hide();
+                document.querySelectorAll('.div-departamento, .div-provincia, .div-distrito').forEach(el => {
+                    el.style.display = 'block';
+                });
+                document.querySelector('.div-direccion-extranjera').style.display = 'none';
                 cargarDepartamentos('departamentoNacimiento', pais);
             } else {
-                $('.div-departamento, .div-provincia, .div-distrito').hide();
-                $('.div-direccion-extranjera').show();
+                document.querySelectorAll('.div-departamento, .div-provincia, .div-distrito').forEach(el => {
+                    el.style.display = 'none';
+                });
+                document.querySelector('.div-direccion-extranjera').style.display = 'block';
             }
         });
 
-        $('#departamentoNacimiento').on('change', function() {
-            cargarProvincias('provinciaNacimiento', $(this).val());
+        document.getElementById('departamentoNacimiento').addEventListener('change', function() {
+            cargarProvincias('provinciaNacimiento', this.value);
         });
 
-        $('#provinciaNacimiento').on('change', function() {
-            cargarDistritos('distritoNacimiento', $(this).val());
+        document.getElementById('provinciaNacimiento').addEventListener('change', function() {
+            cargarDistritos('distritoNacimiento', this.value);
         });
 
-        $('#paisDomicilio').on('change', function() {
-            const pais = $(this).val();
+        document.getElementById('paisDomicilio').addEventListener('change', function() {
+            const pais = this.value;
             if (pais === 'PERU') {
-                $('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').show();
-                $('.div-dir-extranjera-dom').hide();
+                document.querySelectorAll('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').forEach(el => {
+                    el.style.display = 'block';
+                });
+                document.querySelector('.div-dir-extranjera-dom').style.display = 'none';
                 cargarDepartamentos('departamentoDomicilio', pais);
             } else {
-                $('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').hide();
-                $('.div-dir-extranjera-dom').show();
+                document.querySelectorAll('.div-departamento-dom, .div-provincia-dom, .div-distrito-dom').forEach(el => {
+                    el.style.display = 'none';
+                });
+                document.querySelector('.div-dir-extranjera-dom').style.display = 'block';
             }
         });
 
-        $('#departamentoDomicilio').on('change', function() {
-            cargarProvincias('provinciaDomicilio', $(this).val());
+        document.getElementById('departamentoDomicilio').addEventListener('change', function() {
+            cargarProvincias('provinciaDomicilio', this.value);
         });
 
-        $('#provinciaDomicilio').on('change', function() {
-            cargarDistritos('distritoDomicilio', $(this).val());
+        document.getElementById('provinciaDomicilio').addEventListener('change', function() {
+            cargarDistritos('distritoDomicilio', this.value);
         });
 
-        $('#btnActualizar').on('click', function() {
+        document.getElementById('btnActualizar').addEventListener('click', function() {
             const payload = {
-                sexo: $('#sexo').val(),
-                fechaNacimiento: $('#fechaNacimiento').val(),
-                dni: $('#dni').val(),
-                telefonoFijo: $('#telefonoFijo').val(),
-                celular: $('#celular').val(),
-                ruc: $('#ruc').val(),
-                libMilitar: $('#libMilitar').val(),
-                brevete: $('#brevete').val(),
-                categoria: $('#categoria').val(),
-                tieneVehiculo: $('input[name="tieneVehiculo"]:checked').val() || 'N',
+                sexo: document.getElementById('sexo').value,
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                dni: document.getElementById('dni').value,
+                telefonoFijo: document.getElementById('telefonoFijo').value,
+                celular: document.getElementById('celular').value,
+                ruc: document.getElementById('ruc').value,
+                libMilitar: document.getElementById('libMilitar').value,
+                brevete: document.getElementById('brevete').value,
+                categoria: document.getElementById('categoria').value,
+                tieneVehiculo: (document.querySelector('input[name="tieneVehiculo"]:checked') || {}).value || 'N',
                 vehiculo: {
-                    modelo: $('#vehiculoModelo').val(),
-                    placa: $('#vehiculoPlaca').val(),
-                    anio: $('#vehiculoAnio').val(),
-                    color: $('#vehiculoColor').val()
+                    modelo: document.getElementById('vehiculoModelo').value,
+                    placa: document.getElementById('vehiculoPlaca').value,
+                    anio: document.getElementById('vehiculoAnio').value,
+                    color: document.getElementById('vehiculoColor').value
                 },
-                estadoCivil: $('#estadoCivil').val(),
-                fechaMatrimonio: $('#fechaMatrimonio').val(),
-                grupoSanguineo: $('#grupoSanguineo').val(),
-                email: $('#email').val(),
+                estadoCivil: document.getElementById('estadoCivil').value,
+                fechaMatrimonio: document.getElementById('fechaMatrimonio').value,
+                grupoSanguineo: document.getElementById('grupoSanguineo').value,
+                email: document.getElementById('email').value,
                 lugarNacimiento: {
-                    pais: $('#paisNacimiento').val(),
-                    departamento: $('#departamentoNacimiento').val(),
-                    provincia: $('#provinciaNacimiento').val(),
-                    distrito: $('#distritoNacimiento').val(),
-                    direccionExtranjera: $('#direccionExtranjeraNacimiento').val()
+                    pais: document.getElementById('paisNacimiento').value,
+                    departamento: document.getElementById('departamentoNacimiento').value,
+                    provincia: document.getElementById('provinciaNacimiento').value,
+                    distrito: document.getElementById('distritoNacimiento').value,
+                    direccionExtranjera: document.getElementById('direccionExtranjeraNacimiento').value
                 }
             };
 
@@ -760,7 +770,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    'X-CSRF-TOKEN': window.csrfToken
                 },
                 body: JSON.stringify(payload)
             })
@@ -783,17 +793,17 @@
             });
         });
 
-        $('#guardarDomicilio').on('click', function() {
+        document.getElementById('guardarDomicilio').addEventListener('click', function() {
             const payload = {
-                pais: $('#paisDomicilio').val(),
-                dirExtranjera: $('#direccionExtranjeraDomicilio').val(),
-                departamento: $('#departamentoDomicilio').val(),
-                provincia: $('#provinciaDomicilio').val(),
-                distrito: $('#distritoDomicilio').val(),
-                tipoVia: $('#tipoVia').val(),
-                nombreVia: $('#nombreVia').val(),
-                tipo: $('#tipoInmueble').val(),
-                numeroInmueble: $('#numeroInmueble').val()
+                pais: document.getElementById('paisDomicilio').value,
+                dirExtranjera: document.getElementById('direccionExtranjeraDomicilio').value,
+                departamento: document.getElementById('departamentoDomicilio').value,
+                provincia: document.getElementById('provinciaDomicilio').value,
+                distrito: document.getElementById('distritoDomicilio').value,
+                tipoVia: document.getElementById('tipoVia').value,
+                nombreVia: document.getElementById('nombreVia').value,
+                tipo: document.getElementById('tipoInmueble').value,
+                numeroInmueble: document.getElementById('numeroInmueble').value
             };
 
             fetch('{{ route('informacion.domicilio.store') }}', {
@@ -801,7 +811,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    'X-CSRF-TOKEN': window.csrfToken
                 },
                 body: JSON.stringify(payload)
             })
@@ -817,7 +827,7 @@
                     return;
                 }
                 bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
-                $('#modalDomicilio input, #modalDomicilio select').val('');
+                document.querySelectorAll('#modalDomicilio input, #modalDomicilio select').forEach(el => { el.value = ''; });
                 alertify.success('Domicilio agregado correctamente');
                 cargarInformacion();
             })
@@ -826,17 +836,18 @@
             });
         });
 
-        $('#guardarFormacion').on('click', function() {
+        document.getElementById('guardarFormacion').addEventListener('click', function() {
+            const archivoFormacion = document.getElementById('documentoFormacion').files[0];
             const payload = {
-                tipo: $('#tipoFormacion').val(),
-                pais: $('#paisFormacion').val(),
-                universidad: $('#universidad').val(),
-                especialidad: $('#especialidad').val(),
-                fechaInicio: $('#fechaInicioFormacion').val(),
-                fechaFinal: $('#fechaFinalFormacion').val(),
-                grado: $('#gradoObtenido').val(),
-                documento: $('#documentoFormacion')[0].files[0] ? $('#documentoFormacion')[0].files[0].name : '',
-                observacion: $('#observacionFormacion').val()
+                tipo: document.getElementById('tipoFormacion').value,
+                pais: document.getElementById('paisFormacion').value,
+                universidad: document.getElementById('universidad').value,
+                especialidad: document.getElementById('especialidad').value,
+                fechaInicio: document.getElementById('fechaInicioFormacion').value,
+                fechaFinal: document.getElementById('fechaFinalFormacion').value,
+                grado: document.getElementById('gradoObtenido').value,
+                documento: archivoFormacion ? archivoFormacion.name : '',
+                observacion: document.getElementById('observacionFormacion').value
             };
 
             fetch('{{ route('informacion.formacion.store') }}', {
@@ -844,7 +855,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    'X-CSRF-TOKEN': window.csrfToken
                 },
                 body: JSON.stringify(payload)
             })
@@ -860,7 +871,7 @@
                     return;
                 }
                 bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
-                $('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').val('');
+                document.querySelectorAll('#modalFormacion input, #modalFormacion select, #modalFormacion textarea').forEach(el => { el.value = ''; });
                 alertify.success('Formación agregada correctamente');
                 cargarInformacion();
             })
@@ -869,15 +880,16 @@
             });
         });
 
-        $('#guardarFamiliar').on('click', function() {
+        document.getElementById('guardarFamiliar').addEventListener('click', function() {
+            const dependeSi = document.querySelector('input[name="depende"]:checked');
             const payload = {
-                nombre: $('#nombreFamiliar').val(),
-                parentesco: $('#parentesco').val(),
-                fechaNacimiento: $('#fechaNacFamiliar').val(),
-                estadoCivil: $('#estadoCivilFamiliar').val(),
-                nivelEstudios: $('#nivelEstudios').val(),
-                ocupacion: $('#ocupacion').val(),
-                depende: $('input[name="depende"]:checked').val() || ''
+                nombre: document.getElementById('nombreFamiliar').value,
+                parentesco: document.getElementById('parentesco').value,
+                fechaNacimiento: document.getElementById('fechaNacFamiliar').value,
+                estadoCivil: document.getElementById('estadoCivilFamiliar').value,
+                nivelEstudios: document.getElementById('nivelEstudios').value,
+                ocupacion: document.getElementById('ocupacion').value,
+                depende: dependeSi ? dependeSi.value : ''
             };
 
             fetch('{{ route('informacion.familiar.store') }}', {
@@ -885,7 +897,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    'X-CSRF-TOKEN': window.csrfToken
                 },
                 body: JSON.stringify(payload)
             })
@@ -910,7 +922,7 @@
                 }
 
                 bootstrap.Modal.getInstance(document.getElementById('modalFamiliar')).hide();
-                $('#modalFamiliar input, #modalFamiliar select').val('');
+                document.querySelectorAll('#modalFamiliar input, #modalFamiliar select').forEach(el => { el.value = ''; });
                 alertify.success('Familiar agregado correctamente');
                 cargarInformacion();
             })
@@ -919,49 +931,62 @@
             });
         });
 
-        $(document).on('click', '.btn-eliminar-domicilio', function() {
-            const fila = $(this).closest('tr');
-            const id = fila.data('id');
-            confirmarAccion(
-                'Eliminar domicilio',
-                '¿Deseas eliminar este domicilio? Esta acción no se puede deshacer.',
-                function() {
-                    eliminarRegistro('{{ route('informacion.domicilio.destroy', '_ID_') }}', id, fila, 'Domicilio eliminado correctamente');
-                },
-                function() {
-                    alertify.error('Acción cancelada');
-                }
-            );
-        });
+        const accionesEliminar = [
+            {
+                selector: '.btn-eliminar-domicilio',
+                titulo: 'Eliminar domicilio',
+                mensaje: '¿Deseas eliminar este domicilio? Esta acción no se puede deshacer.',
+                url: '{{ route('informacion.domicilio.destroy', '_ID_') }}',
+                exito: 'Domicilio eliminado correctamente'
+            },
+            {
+                selector: '.btn-eliminar-formacion',
+                titulo: 'Eliminar formación',
+                mensaje: '¿Deseas eliminar esta formación profesional? Esta acción no se puede deshacer.',
+                url: '{{ route('informacion.formacion.destroy', '_ID_') }}',
+                exito: 'Formación eliminada correctamente'
+            },
+            {
+                selector: '.btn-eliminar-familiar',
+                titulo: 'Eliminar familiar',
+                mensaje: '¿Deseas eliminar este familiar? Esta acción no se puede deshacer.',
+                url: '{{ route('informacion.familiar.destroy', '_ID_') }}',
+                exito: 'Familiar eliminado correctamente'
+            }
+        ];
 
-        $(document).on('click', '.btn-eliminar-formacion', function() {
-            const fila = $(this).closest('tr');
-            const id = fila.data('id');
-            confirmarAccion(
-                'Eliminar formación',
-                '¿Deseas eliminar esta formación profesional? Esta acción no se puede deshacer.',
-                function() {
-                    eliminarRegistro('{{ route('informacion.formacion.destroy', '_ID_') }}', id, fila, 'Formación eliminada correctamente');
-                },
-                function() {
-                    alertify.error('Acción cancelada');
-                }
-            );
-        });
+        document.addEventListener('click', function(e) {
+            for (const accion of accionesEliminar) {
+                const boton = e.target.closest(accion.selector);
+                if (!boton) continue;
+                e.preventDefault();
+                const fila = boton.closest('tr');
+                const id = fila.dataset.id;
+                confirmarAccion(
+                    accion.titulo,
+                    accion.mensaje,
+                    function() {
+                        eliminarRegistro(accion.url, id, fila, accion.exito);
+                    },
+                    function() {
+                        alertify.error('Acción cancelada');
+                    }
+                );
+                return;
+            }
 
-        $(document).on('click', '.btn-eliminar-familiar', function() {
-            const fila = $(this).closest('tr');
-            const id = fila.data('id');
-            confirmarAccion(
-                'Eliminar familiar',
-                '¿Deseas eliminar este familiar? Esta acción no se puede deshacer.',
-                function() {
-                    eliminarRegistro('{{ route('informacion.familiar.destroy', '_ID_') }}', id, fila, 'Familiar eliminado correctamente');
-                },
-                function() {
-                    alertify.error('Acción cancelada');
+            const botonVer = e.target.closest('.btn-ver-familiar');
+            if (botonVer) {
+                const id = parseInt(botonVer.dataset.id);
+                const familiar = datosFamiliares.find(function(f) {
+                    return f.id === id;
+                });
+                if (familiar) {
+                    abrirDetalleFamiliar(familiar);
+                } else {
+                    alertify.warning('No se encontró el familiar con id ' + id);
                 }
-            );
+            }
         });
 
         function eliminarRegistro(urlBase, id, fila, mensajeExito) {
@@ -974,7 +999,7 @@
                 method: 'DELETE',
                 headers: {
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    'X-CSRF-TOKEN': window.csrfToken
                 }
             })
             .then(async function(response) {
@@ -990,25 +1015,14 @@
                 alertify.error('Error de red: ' + error.message);
             });
         }
-
-        $(document).on('click', '.btn-ver-familiar', function() {
-            const id = parseInt($(this).data('id'));
-            const familiar = datosFamiliares.find(function(f) {
-                return f.id === id;
-            });
-            if (familiar) {
-                abrirDetalleFamiliar(familiar);
-            } else {
-                alertify.warning('No se encontró el familiar con id ' + id);
-            }
-        });
     });
 
     function cargarInformacion() {
         const fotoGuardada = localStorage.getItem('fotoDocente');
         if (fotoGuardada) {
-            $('#fotoDocenteImg').attr('src', fotoGuardada).show();
-            $('#fotoDocentePlaceholder').hide();
+            document.getElementById('fotoDocenteImg').src = fotoGuardada;
+            document.getElementById('fotoDocenteImg').style.display = 'block';
+            document.getElementById('fotoDocentePlaceholder').style.display = 'none';
         }
         fetch('{{ route('informacion.api') }}')
             .then(function(response) {
@@ -1033,49 +1047,56 @@
 
     function renderizarEncabezado(dp) {
         if (!dp) return;
-        $('#docenteNombre').text(dp.nombre || '-');
-        $('#docenteDni').text(dp.dni || '-');
+        document.getElementById('docenteNombre').textContent = dp.nombre || '-';
+        document.getElementById('docenteDni').textContent = dp.dni || '-';
     }
 
     function renderizarDatosPersonales(dp) {
         if (!dp || Object.keys(dp).length === 0) return;
 
-        $('#sexo').val(dp.sexo || '');
-        $('#fechaNacimiento').val(dp.fechaNacimiento || '');
-        $('#dni').val(dp.dni || '');
-        $('#telefonoFijo').val(dp.telefonoFijo || '');
-        $('#celular').val(dp.celular || '');
-        $('#ruc').val(dp.ruc || '');
-        $('#libMilitar').val(dp.libMilitar || '');
-        $('#brevete').val(dp.brevete || '');
-        $('#categoria').val(dp.categoria || '');
-        $('#estadoCivil').val(dp.estadoCivil || '');
-        $('#fechaMatrimonio').val(dp.fechaMatrimonio || '');
-        $('#grupoSanguineo').val(dp.grupoSanguineo || '');
-        $('#email').val(dp.email || '');
+        document.getElementById('sexo').value = dp.sexo || '';
+        document.getElementById('fechaNacimiento').value = dp.fechaNacimiento || '';
+        document.getElementById('dni').value = dp.dni || '';
+        document.getElementById('telefonoFijo').value = dp.telefonoFijo || '';
+        document.getElementById('celular').value = dp.celular || '';
+        document.getElementById('ruc').value = dp.ruc || '';
+        document.getElementById('libMilitar').value = dp.libMilitar || '';
+        document.getElementById('brevete').value = dp.brevete || '';
+        document.getElementById('categoria').value = dp.categoria || '';
+        document.getElementById('estadoCivil').value = dp.estadoCivil || '';
+        document.getElementById('fechaMatrimonio').value = dp.fechaMatrimonio || '';
+        document.getElementById('grupoSanguineo').value = dp.grupoSanguineo || '';
+        document.getElementById('email').value = dp.email || '';
 
-        if (dp.tieneVehiculo === 'S') {
-            $('input[name="tieneVehiculo"][value="S"]').prop('checked', true).trigger('change');
-            if (dp.vehiculo) {
-                $('#vehiculoModelo').val(dp.vehiculo.modelo || '');
-                $('#vehiculoPlaca').val(dp.vehiculo.placa || '');
-                $('#vehiculoAnio').val(dp.vehiculo.anio || '');
-                $('#vehiculoColor').val(dp.vehiculo.color || '');
-            }
+        const radioVehiculo = document.querySelector('input[name="tieneVehiculo"][value="' + (dp.tieneVehiculo === 'S' ? 'S' : 'N') + '"]');
+        if (radioVehiculo) radioVehiculo.checked = true;
+        const mostrarVehiculo = dp.tieneVehiculo === 'S';
+        document.querySelectorAll('.div-vehiculo').forEach(el => {
+            el.style.display = mostrarVehiculo ? 'block' : 'none';
+        });
+        if (dp.vehiculo) {
+            document.getElementById('vehiculoModelo').value = dp.vehiculo.modelo || '';
+            document.getElementById('vehiculoPlaca').value = dp.vehiculo.placa || '';
+            document.getElementById('vehiculoAnio').value = dp.vehiculo.anio || '';
+            document.getElementById('vehiculoColor').value = dp.vehiculo.color || '';
         }
 
         if (dp.lugarNacimiento) {
             var ln = dp.lugarNacimiento;
-            $('#paisNacimiento').val(ln.pais || '').trigger('change');
+            document.getElementById('paisNacimiento').value = ln.pais || '';
+            document.getElementById('paisNacimiento').dispatchEvent(new Event('change'));
 
             setTimeout(function() {
-                $('#departamentoNacimiento').val(ln.departamento || '').trigger('change');
+                document.getElementById('departamentoNacimiento').value = ln.departamento || '';
+                document.getElementById('departamentoNacimiento').dispatchEvent(new Event('change'));
 
                 setTimeout(function() {
-                    $('#provinciaNacimiento').val(ln.provincia || '').trigger('change');
+                    document.getElementById('provinciaNacimiento').value = ln.provincia || '';
+                    document.getElementById('provinciaNacimiento').dispatchEvent(new Event('change'));
 
                     setTimeout(function() {
-                        $('#distritoNacimiento').val(ln.distrito || '').trigger('change');
+                        document.getElementById('distritoNacimiento').value = ln.distrito || '';
+                        document.getElementById('distritoNacimiento').dispatchEvent(new Event('change'));
                     }, 100);
                 }, 100);
             }, 100);
@@ -1083,21 +1104,20 @@
     }
 
     function renderizarDomicilio(domicilios) {
-        var tbody = $('#domicilioBody');
-        tbody.empty();
+        var tbody = document.getElementById('domicilioBody');
 
         if (!domicilios || domicilios.length === 0) {
-            tbody.html(
+            tbody.innerHTML =
                 '<tr><td colspan="11" class="text-center text-muted py-3">' +
                 '<i class="fas fa-home fa-2x mb-2 d-block"></i>' +
                 'No hay registros de domicilio.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
+        var html = '';
         domicilios.forEach(function(d) {
-            var row = '<tr data-id="' + d.id + '">' +
+            html += '<tr data-id="' + d.id + '">' +
                 '<td class="text-center">' + d.orden + '</td>' +
                 '<td>' + d.pais + '</td>' +
                 '<td>' + d.dirExtranjera + '</td>' +
@@ -1110,8 +1130,8 @@
                 '<td>' + d.numeroInmueble + '</td>' +
                 '<td><button class="btn btn-danger btn-sm btn-eliminar-domicilio"><i class="fas fa-trash"></i></button></td>' +
                 '</tr>';
-            tbody.append(row);
         });
+        tbody.innerHTML = html;
 
         contadorDomicilio = domicilios.reduce(function(max, d) {
             return d.orden > max ? d.orden : max;
@@ -1126,21 +1146,20 @@
     };
 
     function renderizarFormacion(formacion) {
-        var tbody = $('#formacionBody');
-        tbody.empty();
+        var tbody = document.getElementById('formacionBody');
 
         if (!formacion || formacion.length === 0) {
-            tbody.html(
+            tbody.innerHTML =
                 '<tr><td colspan="11" class="text-center text-muted py-3">' +
                 '<i class="fas fa-graduation-cap fa-2x mb-2 d-block"></i>' +
                 'No hay formacion profesional registrada.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
+        var html = '';
         formacion.forEach(function(f) {
-            var row = '<tr data-id="' + f.id + '">' +
+            html += '<tr data-id="' + f.id + '">' +
                 '<td class="text-center">' + f.id + '</td>' +
                 '<td>' + (TIPOS_FORMACION[f.tipo] || f.tipo) + '</td>' +
                 '<td>' + f.pais + '</td>' +
@@ -1153,8 +1172,8 @@
                 '<td>' + f.observacion + '</td>' +
                 '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
                 '</tr>';
-            tbody.append(row);
         });
+        tbody.innerHTML = html;
 
         contadorFormacion = formacion.reduce(function(max, f) {
             return f.id > max ? f.id : max;
@@ -1162,22 +1181,21 @@
     }
 
     function renderizarFamiliares(familiares) {
-        var tbody = $('#familiaresBody');
-        tbody.empty();
+        var tbody = document.getElementById('familiaresBody');
 
         if (!familiares || familiares.length === 0) {
-            tbody.html(
+            tbody.innerHTML =
                 '<tr><td colspan="9" class="text-center text-muted py-3">' +
                 '<i class="fas fa-users fa-2x mb-2 d-block"></i>' +
                 'No hay familiares registrados.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
+        var html = '';
         familiares.forEach(function(f) {
             var depende = f.depende === 'S' ? 'Si' : 'No';
-            var row = '<tr data-id="' + f.id + '">' +
+            html += '<tr data-id="' + f.id + '">' +
                 '<td class="text-center">' + f.id + '</td>' +
                 '<td>' + f.nombre + '</td>' +
                 '<td>' + f.parentesco + '</td>' +
@@ -1193,8 +1211,8 @@
                     '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
                 '</td>' +
                 '</tr>';
-            tbody.append(row);
         });
+        tbody.innerHTML = html;
 
         contadorFamiliar = familiares.reduce(function(max, f) {
             return f.id > max ? f.id : max;
@@ -1202,51 +1220,54 @@
     }
 
     function abrirDetalleFamiliar(familiar) {
-        $('#detFamiliaId').text(familiar.id);
-        $('#detFamiliaNombre').text(familiar.nombre);
-        $('#detFamiliaParentesco').text(familiar.parentesco);
-        $('#detFamiliaFechaNac').text(familiar.fechaNacimiento);
-        $('#detFamiliaEstCivil').text(familiar.estadoCivil);
-        $('#detFamiliaNivelEst').text(familiar.nivelEstudios);
-        $('#detFamiliaOcupacion').text(familiar.ocupacion);
-        $('#detFamiliaDepende').text(familiar.depende === 'S' ? 'Sí' : 'No');
+        document.getElementById('detFamiliaId').textContent = familiar.id;
+        document.getElementById('detFamiliaNombre').textContent = familiar.nombre;
+        document.getElementById('detFamiliaParentesco').textContent = familiar.parentesco;
+        document.getElementById('detFamiliaFechaNac').textContent = familiar.fechaNacimiento;
+        document.getElementById('detFamiliaEstCivil').textContent = familiar.estadoCivil;
+        document.getElementById('detFamiliaNivelEst').textContent = familiar.nivelEstudios;
+        document.getElementById('detFamiliaOcupacion').textContent = familiar.ocupacion;
+        document.getElementById('detFamiliaDepende').textContent = familiar.depende === 'S' ? 'Sí' : 'No';
 
         const modal = new bootstrap.Modal(document.getElementById('modalDetalleFamiliar'));
         modal.show();
     }
 
     function cargarDepartamentos(selectId, pais) {
-        var select = $('#' + selectId);
-        select.empty().append('<option value="">Seleccionar</option>');
+        var select = document.getElementById(selectId);
+        var html = '<option value="">Seleccionar</option>';
         if (ubigeo[pais]) {
             ubigeo[pais].departamentos.forEach(function(depto) {
-                select.append('<option value="' + depto + '">' + depto + '</option>');
+                html += '<option value="' + depto + '">' + depto + '</option>';
             });
         }
+        select.innerHTML = html;
     }
 
     function cargarProvincias(selectId, depto) {
-        var select = $('#' + selectId);
-        select.empty().append('<option value="">Seleccionar</option>');
+        var select = document.getElementById(selectId);
+        var html = '<option value="">Seleccionar</option>';
         Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].provincias[depto]) {
                 ubigeo[pais].provincias[depto].forEach(function(prov) {
-                    select.append('<option value="' + prov + '">' + prov + '</option>');
+                    html += '<option value="' + prov + '">' + prov + '</option>';
                 });
             }
         });
+        select.innerHTML = html;
     }
 
     function cargarDistritos(selectId, prov) {
-        var select = $('#' + selectId);
-        select.empty().append('<option value="">Seleccionar</option>');
+        var select = document.getElementById(selectId);
+        var html = '<option value="">Seleccionar</option>';
         Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].distritos[prov]) {
                 ubigeo[pais].distritos[prov].forEach(function(dist) {
-                    select.append('<option value="' + dist + '">' + dist + '</option>');
+                    html += '<option value="' + dist + '">' + dist + '</option>';
                 });
             }
         });
+        select.innerHTML = html;
     }
 </script>
 @endpush

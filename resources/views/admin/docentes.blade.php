@@ -283,36 +283,33 @@
 
 @push('scripts')
 <script>
-    $(function() {
-        $(document).on('click', '.btn-toggle', function(e) {
-            e.preventDefault();
-
-            const btn = $(this);
-            const formId = btn.data('form');
-            const nombre = btn.data('nombre');
-            const accion = btn.data('accion');
-
-            confirmarAccion(
-                'Confirmar acción',
-                '¿Deseas ' + accion + ' la cuenta de <strong>' + nombre + '</strong>?',
-                function() {
-                    document.getElementById(formId).submit();
-                },
-                function() {
-                    alertify.error('Acción cancelada');
-                }
-            );
+    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('click', function(e) {
+            const btnToggle = e.target.closest('.btn-toggle');
+            if (btnToggle) {
+                e.preventDefault();
+                confirmarAccion(
+                    'Confirmar acción',
+                    '¿Deseas ' + btnToggle.dataset.accion + ' la cuenta de <strong>' + btnToggle.dataset.nombre + '</strong>?',
+                    function() {
+                        document.getElementById(btnToggle.dataset.form).submit();
+                    },
+                    function() {
+                        alertify.error('Acción cancelada');
+                    }
+                );
+                return;
+            }
         });
 
-        $(document).on('submit', '.form-reset', function(e) {
+        document.addEventListener('submit', function(e) {
+            const form = e.target.closest('.form-reset');
+            if (!form) return;
+
             e.preventDefault();
-
-            const form = this;
-            const nombre = $(this).data('nombre');
-
             confirmarAccion(
                 'Restablecer contraseña',
-                '¿Deseas restablecer la contraseña de <strong>' + nombre + '</strong>?',
+                '¿Deseas restablecer la contraseña de <strong>' + form.dataset.nombre + '</strong>?',
                 function() {
                     form.submit();
                 },

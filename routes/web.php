@@ -6,6 +6,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InformacionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SolicitudController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,17 @@ Route::middleware(['auth', 'docente'])->group(function () {
 
     // FASE 4 - API de lectura Asistencia
     Route::get('/api/asistencia', [AsistenciaController::class, 'datos'])->name('asistencia.api');
+    Route::get('/api/asistencia/{asistencia}/acta', [AsistenciaController::class, 'acta'])->name('asistencia.acta.api');
+    Route::get('/api/asistencia/{asistencia}/alumnos', [AsistenciaController::class, 'alumnos'])->name('asistencia.alumnos.api');
+    Route::put('/api/asistencia/{asistencia}/alumnos', [AsistenciaController::class, 'actualizarAlumnos'])->name('asistencia.alumnos.update');
+    Route::get('/api/asistencia/{asistencia}/cambios', [AsistenciaController::class, 'cambios'])->name('asistencia.cambios.api');
+
+    // Solicitudes de inasistencia/tardanza de los alumnos de la sesión
+    Route::get('/api/asistencia/{asistencia}/solicitudes', [SolicitudController::class, 'index'])->name('asistencia.solicitudes.api');
+    Route::post('/api/asistencia/{asistencia}/solicitudes', [SolicitudController::class, 'store'])->name('asistencia.solicitudes.store');
+    Route::put('/api/asistencia/{asistencia}/solicitudes/{solicitud}', [SolicitudController::class, 'resolver'])->name('asistencia.solicitudes.resolver');
+    Route::post('/api/asistencia/{asistencia}/solicitudes/importar', [SolicitudController::class, 'importar'])->name('asistencia.solicitudes.importar');
+    Route::get('/asistencia/{asistencia}/solicitudes/plantilla', [SolicitudController::class, 'plantilla'])->name('asistencia.solicitudes.plantilla');
 
     // FASE 4 - API de lectura Información Docente
     Route::get('/api/informacion', [InformacionController::class, 'datos'])->name('informacion.api');
@@ -59,6 +71,7 @@ Route::middleware(['auth', 'docente'])->group(function () {
     Route::get('/export/horario/excel', [ExportController::class, 'horarioExcel'])->name('export.horario.excel');
     Route::get('/export/asistencia/pdf', [ExportController::class, 'asistenciaPdf'])->name('export.asistencia.pdf');
     Route::get('/export/asistencia/excel', [ExportController::class, 'asistenciaExcel'])->name('export.asistencia.excel');
+    Route::get('/export/asistencia/acta/{asistencia}', [ExportController::class, 'actaPdf'])->name('export.asistencia.acta.pdf');
     Route::get('/export/informacion/pdf', [ExportController::class, 'informacionPdf'])->name('export.informacion.pdf');
     Route::get('/export/informacion/excel', [ExportController::class, 'informacionExcel'])->name('export.informacion.excel');
 });

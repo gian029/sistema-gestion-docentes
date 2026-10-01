@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoActa;
 use App\Enums\EstadoAsistencia;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,7 @@ class AsistenciaDocente extends Model
     protected $casts = [
         'estado' => EstadoAsistencia::class,
         'estado_original' => EstadoAsistencia::class,
+        'estado_acta' => EstadoActa::class,
         'horEntrada' => 'datetime:H:i:s',
         'horSalida' => 'datetime:H:i:s',
         'fechaMarcado' => 'date',

@@ -20,8 +20,6 @@
     },
     "dependencies": {
         "alertifyjs": "^1.14.0",
-        "bootstrap": "^5.3.8",
-        "jquery": "^3.7.1",
-        "select2": "^4.0.13"
+        "bootstrap": "^5.3.8"
     }
 }

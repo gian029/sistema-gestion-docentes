@@ -7,8 +7,10 @@ use App\Exports\ExportTabla;
 use App\Models\AsistenciaDocente;
 use App\Models\Docente;
 use App\Models\Horario;
+use App\Models\Matricula;
 use App\Models\Semestre;
 use Barryvdh\DomPDF\Facade\Pdf as Dompdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
@@ -206,6 +208,79 @@ class ExportController extends Controller
             new ExportTabla('Información Docente (Formación)', $this->cabecerasInformacion(), $this->filasInformacion()),
             'Informacion_Docente_Formacion.xlsx'
         );
+    }
+
+    /** PDF — Acta física de una sesión (lista de alumnos para firma) */
+    public function actaPdf(AsistenciaDocente $asistencia): Response|JsonResponse
+    {
+        $docente = $this->docenteAutenticado();
+
+        if (! $docente || $asistencia->codDocente_fk !== $docente->codDocente_fk) {
+            return response()->json(['message' => 'No autorizado para ver esta sesión.'], 403);
+        }
+
+        $asistencia->loadMissing(['horario', 'docente']);
+        $horario = $asistencia->horario;
+
+        if (! $horario) {
+            return response()->json(['message' => 'La sesión no tiene un horario asociado.'], 422);
+        }
+
+        $alumnos = Matricula::with('alumno.datos')
+            ->where('codCurso', $horario->codCurso)
+            ->where('secCurso', $horario->secCurso)
+            ->where('semestre', $horario->semestre)
+            ->get()
+            ->map(function (Matricula $m) use ($asistencia) {
+                $alumno = $m->alumno;
+                $datos = $alumno?->datos;
+                $asistio = $asistencia->es_virtual ? $datos?->actVirtual : $datos?->actFisica;
+
+                return [
+                    'nombres' => $alumno
+                        ? trim($alumno->apePaterno.' '.$alumno->apeMaterno).', '.$alumno->nombres
+                        : 'ALUMNO SIN REGISTRO',
+                    'cod' => $m->codAlumno_fk,
+                    'estado' => is_null($asistio) ? '' : ($asistio ? 'P' : 'F'),
+                ];
+            })
+            ->sortBy('nombres')
+            ->values()
+            ->all();
+
+        $previas = AsistenciaDocente::where('idHorario_fk', $asistencia->idHorario_fk)
+            ->whereDate('fechaMarcado', '<=', $asistencia->fechaMarcado)
+            ->count();
+
+        $pdf = Dompdf::loadView('exportaciones.pdf.acta', [
+            'institucion' => 'Universidad Nacional de Educación Enrique Guzmán y Valle',
+            'facultad' => 'Facultad de Ciencias',
+            'departamento' => 'Departamento Académico',
+            'sesion' => [
+                'numero' => max(1, $previas),
+                'fecha' => $asistencia->fechaMarcado?->format('d/m/Y'),
+                'fechaTexto' => $asistencia->fechaMarcado?->locale('es')->isoFormat('dddd D [de] MMMM [de] Y'),
+                'modalidad' => $asistencia->es_virtual ? 'VIRTUAL' : 'PRESENCIAL',
+            ],
+            'curso' => [
+                'codigo' => $horario->codCurso,
+                'nombre' => $horario->nomCurso,
+                'seccion' => $horario->secCurso,
+                'aula' => $horario->codAula,
+                'tipo' => $horario->teopra,
+                'semestre' => $horario->semestre,
+                'hora' => $this->formatearHora($horario->hora),
+            ],
+            'docente' => $asistencia->docente
+                ? trim($asistencia->docente->apePaterno.' '.$asistencia->docente->apeMaterno.', '.$asistencia->docente->nombres)
+                : '-',
+            'tema' => $asistencia->tema ?: '-',
+            'alumnos' => $alumnos,
+        ]);
+
+        $nombre = 'Acta_'.$horario->codCurso.'_'.$horario->secCurso.'_S'.max(1, $previas).'.pdf';
+
+        return $pdf->download($nombre);
     }
 
     private function formatearHora(string $hora): string

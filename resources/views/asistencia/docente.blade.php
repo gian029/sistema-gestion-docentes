@@ -148,8 +148,16 @@
                 </ul>
 
                 <div class="tab-content border border-top-0 rounded-bottom p-3" id="detalleTabsContent">
-                    <!-- Pestaña Asistencia Alumnos -->
-                    <div class="tab-pane fade show active" id="alumnos" role="tabpanel">
+<!-- Pestaña Asistencia Alumnos -->
+                    <div class="tab-pane fade show active" id="alumnos" role="tabpanel"
+                         data-url-api="{{ route('asistencia.alumnos.api', ['asistencia' => 0]) }}"
+                         data-url-save="{{ route('asistencia.alumnos.update', ['asistencia' => 0]) }}">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <div id="alumnosResumen" class="small text-muted"></div>
+                            <button id="btnGuardarAlumnos" type="button" class="btn btn-success btn-sm" disabled>
+                                <i class="fas fa-save me-1"></i>Guardar asistencia
+                            </button>
+                        </div>
                         <div class="table-responsive">
                             <table class="table table-striped table-hover" id="tablaAsistenciaAlumnos">
                                 <thead class="table-light">
@@ -160,7 +168,7 @@
                                         <th style="width: 60px;">SEC</th>
                                         <th style="width: 120px;">ULT. RESPONSABLE</th>
                                         <th style="width: 80px;">ACT. FIS.</th>
-                                        <th style="width: 80px;">ACT. VIR</th>
+                                        <th style="width: 80px;">ACT. VIR.</th>
                                     </tr>
                                 </thead>
                                 <tbody id="asistenciaAlumnosBody">
@@ -170,26 +178,181 @@
                     </div>
 
                     <!-- Pestaña Solicitudes -->
-                    <div class="tab-pane fade" id="solicitudes" role="tabpanel">
-                        <div class="text-center py-4 text-muted">
-                            <i class="fas fa-file-alt fa-2x mb-2"></i>
-                            <p>No hay solicitudes pendientes</p>
+                    <div class="tab-pane fade" id="solicitudes" role="tabpanel"
+                         data-url-api="{{ route('asistencia.solicitudes.api', ['asistencia' => 0]) }}"
+                         data-url-save="{{ route('asistencia.solicitudes.store', ['asistencia' => 0]) }}"
+                         data-url-resolver="{{ route('asistencia.solicitudes.resolver', ['asistencia' => 0, 'solicitud' => 0]) }}"
+                         data-url-importar="{{ route('asistencia.solicitudes.importar', ['asistencia' => 0]) }}"
+                         data-url-plantilla="{{ route('asistencia.solicitudes.plantilla', ['asistencia' => 0]) }}">
+                        <div class="small text-muted mb-3">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Los alumnos remiten su justificación de inasistencia o tardanza. Cargue el archivo
+                            recibido con el botón <strong>Importar Excel</strong>, revise las filas omitidas y
+                            apruebe o rechace cada solicitud. Aprobar una solicitud deja al alumno con
+                            asistencia en esta sesión.
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <div id="solicitudesResumen" class="small text-muted"></div>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button id="btnNuevoSolicitud" type="button" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Registrar manual
+                                </button>
+                                <button id="btnImportarSolicitudes" type="button" class="btn btn-outline-secondary">
+                                    <i class="fas fa-file-import me-1"></i>Importar Excel
+                                </button>
+                                <a id="btnSolicitudesPlantilla" href="#" class="btn btn-outline-secondary">
+                                    <i class="fas fa-download me-1"></i>Plantilla
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Formulario de alta manual -->
+                        <div id="formSolicitud" class="border rounded p-3 mb-3 d-none">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1" for="solAlumno">Alumno</label>
+                                    <select id="solAlumno" class="form-select form-select-sm"></select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1" for="solTipo">Tipo</label>
+                                    <select id="solTipo" class="form-select form-select-sm">
+                                        <option value="0">INASISTENCIA</option>
+                                        <option value="1">TARDANZA</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1" for="solFecha">Fecha</label>
+                                    <input type="date" id="solFecha" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-1" for="solMotivo">Motivo</label>
+                                    <input type="text" id="solMotivo" maxlength="150" class="form-control form-control-sm"
+                                           placeholder="Ej.: Descanso médico">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-1" for="solDescripcion">Descripción</label>
+                                    <textarea id="solDescripcion" rows="2" maxlength="1000"
+                                              class="form-control form-control-sm"
+                                              placeholder="Detalle de la justificación (opcional)"></textarea>
+                                </div>
+                                <div class="col-12 d-flex gap-2">
+                                    <button id="btnGuardarSolicitud" type="button" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-save me-1"></i>Registrar solicitud
+                                    </button>
+                                    <button id="btnCancelarSolicitud" type="button" class="btn btn-outline-secondary btn-sm">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Importación -->
+                        <div id="zonaImportar" class="border rounded p-3 mb-3 d-none">
+                            <label class="form-label small mb-1" for="solArchivo">
+                                Archivo con las solicitudes (.xlsx, .xls o .csv). Columnas: CODIGO, TIPO, MOTIVO,
+                                DESCRIPCION, FECHA, ESTADO.
+                            </label>
+                            <input type="file" id="solArchivo" accept=".xlsx,.xls,.csv" class="form-control form-control-sm mb-2">
+                            <div class="d-flex gap-2">
+                                <button id="btnEnviarImportacion" type="button" class="btn btn-success btn-sm">
+                                    <i class="fas fa-upload me-1"></i>Procesar archivo
+                                </button>
+                                <button id="btnCancelarImportacion" type="button" class="btn btn-outline-secondary btn-sm">
+                                    Cancelar
+                                </button>
+                            </div>
+                            <div id="importSolicitudesErrores" class="small text-danger mt-2"></div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0" id="tablaSolicitudes">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 70px;">FECHA</th>
+                                        <th style="width: 80px;">COD</th>
+                                        <th>ALUMNO</th>
+                                        <th style="width: 110px;">TIPO</th>
+                                        <th style="width: 150px;">MOTIVO</th>
+                                        <th style="width: 110px;">ESTADO</th>
+                                        <th style="width: 190px;">ACCIONES</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="solicitudesBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            Seleccione una sesión para ver las solicitudes.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
                     <!-- Pestaña Acta Física -->
-                    <div class="tab-pane fade" id="acta" role="tabpanel">
-                        <div class="text-center py-4 text-muted">
-                            <i class="fas fa-print fa-2x mb-2"></i>
-                            <p>Vista previa del acta física</p>
+                    <div class="tab-pane fade" id="acta" role="tabpanel"
+                     data-url-api="{{ route('asistencia.acta.api', ['asistencia' => 0]) }}"
+                     data-url-pdf="{{ route('export.asistencia.acta.pdf', ['asistencia' => 0]) }}">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <div id="actaEstadoBadge"></div>
+                            <div>
+                                <a id="actaPdfBtn" href="#" target="_blank" rel="noopener"
+                                    class="btn btn-danger btn-sm">
+                                    <i class="fas fa-file-pdf me-1"></i>Descargar PDF
+                                </a>
+                            </div>
+                        </div>
+                        <div id="actaResumen" class="mb-3"></div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm mb-0" id="tablaActa">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 40px;">N°</th>
+                                        <th style="width: 80px;">COD</th>
+                                        <th>APELLIDOS Y NOMBRES</th>
+                                        <th style="width: 50px;">P/F</th>
+                                        <th style="width: 130px;">DNI</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="actaBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            Seleccione una sesión para ver el acta.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
                     <!-- Pestaña Control de Cambios -->
-                    <div class="tab-pane fade" id="cambios" role="tabpanel">
-                        <div class="text-center py-4 text-muted">
-                            <i class="fas fa-history fa-2x mb-2"></i>
-                            <p>No hay cambios registrados</p>
+                    <div class="tab-pane fade" id="cambios" role="tabpanel"
+                         data-url-api="{{ route('asistencia.cambios.api', ['asistencia' => 0]) }}">
+                        <div class="small text-muted mb-3">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Bitácora de la sesión: cada modificación de la asistencia de un alumno queda
+                            registrada con su valor anterior y el nuevo.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0" id="tablaCambios">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 130px;">FECHA</th>
+                                        <th style="width: 80px;">CÓDIGO</th>
+                                        <th>ALUMNO</th>
+                                        <th style="width: 110px;">CAMPO</th>
+                                        <th style="width: 160px;">CAMBIO</th>
+                                        <th style="width: 160px;">RESPONSABLE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cambiosBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            Seleccione una sesión para ver el historial.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -250,6 +413,8 @@
 <script>
     let cursosHoyData = [];
     let alumnosData = [];
+    let asistenciaSesionActual = null;
+    let solicitudesData = [];
 
     fetch('{{ route('asistencia.api') }}')
         .then(response => {
@@ -266,23 +431,17 @@
         })
         .catch(error => {
             console.error('Error al cargar asistencia.json:', error);
-            $('#cursosHoyBody').html(
+            document.getElementById('cursosHoyBody').innerHTML =
                 '<tr><td colspan="6" class="text-center text-danger py-4">' +
                 '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' +
                 'Error al cargar los datos: ' + error.message +
-                '</td></tr>'
-            );
-            $('#calendarioAsistencia').html(
+                '</td></tr>';
+            document.getElementById('calendarioAsistencia').innerHTML =
                 '<div class="text-center text-danger py-4">' +
                 '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' +
                 'No se pudieron cargar los eventos del calendario.' +
-                '</div>'
-            );
+                '</div>';
         });
-
-    $(document).ready(function() {
-        // Sin eventos de filtro, solo badges informativos
-    });
 
     function contarEstados(cursos) {
         const counts = {
@@ -294,16 +453,16 @@
             'EN CAMBIO': 0,
         };
         cursos.forEach(c => {
-            if (counts.hasOwnProperty(c.estado)) {
+            if (Object.prototype.hasOwnProperty.call(counts, c.estado)) {
                 counts[c.estado]++;
             }
         });
-        $('#countProgramadas span').text(counts.PROGRAMADA);
-        $('#countPuntuales span').text(counts.PUNTUAL);
-        $('#countTardanzas span').text(counts.TARDANZA);
-        $('#countInasistencias span').text(counts.INASISTENCIA);
-        $('#countNoAplica span').text(counts['NO APLICA']);
-        $('#countEnCambio span').text(counts['EN CAMBIO']);
+        document.querySelector('#countProgramadas span').textContent = counts.PROGRAMADA;
+        document.querySelector('#countPuntuales span').textContent = counts.PUNTUAL;
+        document.querySelector('#countTardanzas span').textContent = counts.TARDANZA;
+        document.querySelector('#countInasistencias span').textContent = counts.INASISTENCIA;
+        document.querySelector('#countNoAplica span').textContent = counts['NO APLICA'];
+        document.querySelector('#countEnCambio span').textContent = counts['EN CAMBIO'];
     }
 
     function obtenerDiaActual() {
@@ -312,22 +471,21 @@
     }
 
     function renderizarCursosHoy() {
-        const tbody = $('#cursosHoyBody');
-        tbody.empty();
+        const tbody = document.getElementById('cursosHoyBody');
         const diaActual = obtenerDiaActual();
         const cursosDelDia = cursosHoyData.filter(c => c.dia === diaActual);
         contarEstados(cursosDelDia);
 
         if (cursosDelDia.length === 0) {
-            tbody.html(
+            tbody.innerHTML =
                 '<tr><td colspan="6" class="text-center text-muted py-4">' +
                 '<i class="fas fa-calendar-times fa-2x mb-2"></i><br>' +
                 'No hay cursos programados para ' + diaActual + '.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
+        let html = '';
         cursosDelDia.forEach(curso => {
             let badgeClass = '';
             switch(curso.estado) {
@@ -337,7 +495,7 @@
                 default: badgeClass = 'bg-secondary';
             }
 
-            tbody.append(
+            html +=
                 '<tr data-estado="' + curso.estado + '">' +
                     '<td class="text-center">' + curso.id + '</td>' +
                     '<td>' + curso.curso + '</td>' +
@@ -359,14 +517,9 @@
                             '<i class="fas fa-eye"></i>' +
                         '</button>' +
                     '</td>' +
-                '</tr>'
-            );
+                '</tr>';
         });
-
-        $(document).off('click', '.btn-detalle').on('click', '.btn-detalle', function() {
-            const data = $(this).data();
-            abrirDetalleAsistencia(data);
-        });
+        tbody.innerHTML = html;
     }
 
     
@@ -411,40 +564,127 @@
     }
 
     function abrirDetalleAsistencia(data) {
-        $('#detalleSesion').text(data.sesion);
-        $('#detalleDocente').text(data.docente);
-        $('#detalleDia').text(data.dia);
-        $('#detalleHora').text(data.hora);
-        $('#detalleCurso').text(data.curso);
+        asistenciaSesionActual = data.id;
+
+        document.getElementById('detalleSesion').textContent = data.sesion;
+        document.getElementById('detalleDocente').textContent = data.docente;
+        document.getElementById('detalleDia').textContent = data.dia;
+        document.getElementById('detalleHora').textContent = data.hora;
+        document.getElementById('detalleCurso').textContent = data.curso;
         const partesHora = (data.hora || '').split('-');
         const horSalida = partesHora.length > 1 ? partesHora[1].trim() : '-';
-        $('#detalleHEntrada').text(data.hrmarcacion || horSalida);
-        $('#detalleHSalida').text(horSalida);
-        $('#detalleAsistencias').text(alumnosData.length);
-        $('#detalleTema').text(data.tema);
+        document.getElementById('detalleHEntrada').textContent = data.hrmarcacion || horSalida;
+        document.getElementById('detalleHSalida').textContent = horSalida;
+        document.getElementById('detalleAsistencias').textContent = '-';
+        document.getElementById('detalleTema').textContent = data.tema;
 
-        renderizarAsistenciaAlumnos();
+        cargarAlumnos(data.id);
+        cargarActa(data.id);
+        cargarCambios(data.id);
+        cargarSolicitudes(data.id);
 
         const modal = new bootstrap.Modal(document.getElementById('modalDetalleAsistencia'));
         modal.show();
     }
 
-    function renderizarAsistenciaAlumnos() {
-        const tbody = $('#asistenciaAlumnosBody');
-        tbody.empty();
+    function renderizarActa(payload) {
+        const tbody = document.getElementById('actaBody');
+        const badge = document.getElementById('actaEstadoBadge');
+        const resumen = document.getElementById('actaResumen');
+        const s = payload.sesion;
+        const alumnos = payload.alumnos;
 
-        if (alumnosData.length === 0) {
-            tbody.html(
-                '<tr><td colspan="7" class="text-center text-muted py-4">' +
-                '<i class="fas fa-users-slash fa-2x mb-2"></i><br>' +
-                'No hay alumnos registrados.' +
-                '</td></tr>'
-            );
+        badge.innerHTML =
+            '<span class="text-muted small me-1">Estado del acta:</span>' +
+            '<span class="badge ' + s.estadoActaBadge + '">' + s.estadoActaTexto + '</span>';
+
+        resumen.innerHTML =
+            '<div class="row text-center g-2">' +
+                '<div class="col-4"><div class="border rounded p-2">' +
+                    '<div class="text-muted small">MATRICULADOS</div>' +
+                    '<div class="fs-5 fw-bold">' + payload.resumen.total + '</div>' +
+                '</div></div>' +
+                '<div class="col-4"><div class="border rounded p-2">' +
+                    '<div class="text-muted small">PRESENTES</div>' +
+                    '<div class="fs-5 fw-bold text-success">' + payload.resumen.presentes + '</div>' +
+                '</div></div>' +
+                '<div class="col-4"><div class="border rounded p-2">' +
+                    '<div class="text-muted small">FALTAS</div>' +
+                    '<div class="fs-5 fw-bold text-danger">' + payload.resumen.faltas + '</div>' +
+                '</div></div>' +
+            '</div>';
+
+        if (!alumnos.length) {
+            tbody.innerHTML =
+                '<tr><td colspan="5" class="text-center text-muted py-4">' +
+                'No hay alumnos matriculados en esta sección.' +
+                '</td></tr>';
             return;
         }
 
+        let html = '';
+        alumnos.forEach((alumno, index) => {
+            const clase = alumno.estado === 'P' ? 'text-success' : (alumno.estado === 'F' ? 'text-danger' : 'text-muted');
+            html +=
+                '<tr>' +
+                    '<td class="text-center">' + (index + 1) + '</td>' +
+                    '<td class="text-center">' + alumno.cod + '</td>' +
+                    '<td>' + alumno.nombres + '</td>' +
+                    '<td class="text-center fw-bold ' + clase + '">' + alumno.estado + '</td>' +
+                    '<td class="text-center">' + alumno.dni + '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    function cargarActa(asistenciaId) {
+        const panel = document.getElementById('acta');
+        const tbody = document.getElementById('actaBody');
+        const resumen = document.getElementById('actaResumen');
+        document.getElementById('actaEstadoBadge').innerHTML = '';
+        document.getElementById('actaPdfBtn').href = '#';
+        resumen.innerHTML = '';
+        tbody.innerHTML =
+            '<tr><td colspan="5" class="text-center py-4">' +
+            '<span class="spinner-border spinner-border-sm me-2"></span>Cargando acta...' +
+            '</td></tr>';
+
+        fetch(panel.dataset.urlApi.replace('/0/acta', '/' + encodeURIComponent(asistenciaId) + '/acta'))
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            })
+            .then(payload => {
+                renderizarActa(payload);
+                document.getElementById('actaPdfBtn').href =
+                    panel.dataset.urlPdf.replace('/0', '/' + encodeURIComponent(asistenciaId));
+            })
+            .catch(error => {
+                console.error('Error al cargar el acta:', error);
+                tbody.innerHTML =
+                    '<tr><td colspan="5" class="text-center text-danger py-4">' +
+                    'No se pudo cargar el acta de esta sesión.' +
+                    '</td></tr>';
+            });
+    }
+
+    function renderizarAsistenciaAlumnos() {
+        const tbody = document.getElementById('asistenciaAlumnosBody');
+
+        if (!alumnosData.length) {
+            tbody.innerHTML =
+                '<tr><td colspan="7" class="text-center text-muted py-4">' +
+                '<i class="fas fa-users-slash fa-2x mb-2"></i><br>' +
+                'No hay alumnos registrados.' +
+                '</td></tr>';
+            return;
+        }
+
+        let html = '';
         alumnosData.forEach((alumno, index) => {
-            tbody.append(
+            html +=
                 '<tr>' +
                     '<td class="text-center">' + (index + 1) + '</td>' +
                     '<td>' + alumno.cod + '</td>' +
@@ -452,16 +692,482 @@
                     '<td class="text-center">' + alumno.sec + '</td>' +
                     '<td>' + alumno.responsable + '</td>' +
                     '<td class="text-center">' +
-                        (alumno.actFisica ? '<span class="text-success">&#10004;</span>' : '<span class="text-danger">&#10008;</span>') +
+                        '<input type="checkbox" class="form-check-input check-act-fisica" ' +
+                               (alumno.actFisica ? 'checked' : '') + ' ' +
+                               'data-cod="' + alumno.cod + '">' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<input type="checkbox" class="form-check-input check-act-virtual" ' +
                                (alumno.actVirtual ? 'checked' : '') + ' ' +
                                'data-cod="' + alumno.cod + '">' +
                     '</td>' +
-                '</tr>'
-            );
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    function cargarAlumnos(asistenciaId) {
+        const panel = document.getElementById('alumnos');
+        const tbody = document.getElementById('asistenciaAlumnosBody');
+        const btn = document.getElementById('btnGuardarAlumnos');
+
+        btn.disabled = true;
+        document.getElementById('alumnosResumen').textContent = '';
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center py-4">' +
+            '<span class="spinner-border spinner-border-sm me-2"></span>Cargando alumnos...' +
+            '</td></tr>';
+
+        fetch(panel.dataset.urlApi.replace('/0/alumnos', '/' + encodeURIComponent(asistenciaId) + '/alumnos'))
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(payload => {
+                alumnosData = payload.alumnos.map(a => ({ ...a, responsable: payload.responsable }));
+                renderizarAsistenciaAlumnos();
+                actualizarResumenAlumnos();
+                document.getElementById('detalleAsistencias').textContent = alumnosData.length;
+            })
+            .catch(error => {
+                console.error('Error al cargar los alumnos:', error);
+                alumnosData = [];
+                tbody.innerHTML =
+                    '<tr><td colspan="7" class="text-center text-danger py-4">' +
+                    'No se pudo cargar la lista de alumnos de esta sesión.' +
+                    '</td></tr>';
+            });
+    }
+
+    function actualizarResumenAlumnos() {
+        const filas = document.querySelectorAll('#asistenciaAlumnosBody tr');
+        let conAsistencia = 0;
+
+        filas.forEach(fila => {
+            const fis = fila.querySelector('.check-act-fisica');
+            const vir = fila.querySelector('.check-act-virtual');
+            if ((fis && fis.checked) || (vir && vir.checked)) {
+                conAsistencia++;
+            }
+        });
+
+        const total = filas.length;
+        document.getElementById('alumnosResumen').innerHTML =
+            '<strong>' + total + '</strong> matriculados &middot; ' +
+            '<strong class="text-success">' + conAsistencia + '</strong> con asistencia &middot; ' +
+            '<strong class="text-danger">' + (total - conAsistencia) + '</strong> sin asistencia';
+    }
+
+    function guardarAlumnos() {
+        const panel = document.getElementById('alumnos');
+        const btn = document.getElementById('btnGuardarAlumnos');
+        const payload = alumnosData.map(a => ({
+            cod: a.cod,
+            actFisica: !!document.querySelector('.check-act-fisica[data-cod="' + a.cod + '"]')?.checked,
+            actVirtual: !!document.querySelector('.check-act-virtual[data-cod="' + a.cod + '"]')?.checked,
+        }));
+
+        btn.disabled = true;
+        const textoOriginal = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Guardando...';
+
+        fetch(panel.dataset.urlSave.replace('/0/alumnos', '/' + encodeURIComponent(asistenciaSesionActual) + '/alumnos'), {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+            },
+            body: JSON.stringify({ alumnos: payload }),
+        })
+            .then(async r => {
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(data.message || 'HTTP ' + r.status);
+                return data;
+            })
+            .then(data => {
+                alertify.success(data.message);
+alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
+                renderizarAsistenciaAlumnos();
+                actualizarResumenAlumnos();
+                cargarCambios(asistenciaSesionActual);
+                cargarActa(asistenciaSesionActual);
+            })
+            .catch(error => {
+                console.error('Error al guardar la asistencia:', error);
+                alertify.error('No se pudo guardar: ' + error.message);
+            })
+            .finally(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = true;
+            });
+    }
+
+    function cargarCambios(asistenciaId) {
+        const panel = document.getElementById('cambios');
+        const tbody = document.getElementById('cambiosBody');
+
+        tbody.innerHTML =
+            '<tr><td colspan="6" class="text-center py-4">' +
+            '<span class="spinner-border spinner-border-sm me-2"></span>Cargando historial...' +
+            '</td></tr>';
+
+        fetch(panel.dataset.urlApi.replace('/0/cambios', '/' + encodeURIComponent(asistenciaId) + '/cambios'))
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(payload => {
+                if (!payload.cambios.length) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="6" class="text-center text-muted py-4">' +
+                        '<i class="fas fa-history fa-2x mb-2"></i><br>' +
+                        'No hay cambios registrados en esta sesión.' +
+                        '</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                payload.cambios.forEach(c => {
+                    const antes = c.anterior === null ? 'sin registro' : (c.anterior ? 'Asistió' : 'No asistió');
+                    const despues = c.nuevo ? 'Asistió' : 'No asistió';
+                    html +=
+                        '<tr>' +
+                            '<td class="small">' + c.fecha + '</td>' +
+                            '<td>' + c.alumno + '</td>' +
+                            '<td>' + c.nombreAlumno + '</td>' +
+                            '<td>' + c.campoTexto + '</td>' +
+                            '<td class="small">' +
+                                '<span class="text-decoration-line-through text-muted">' + antes + '</span> ' +
+                                '<i class="fas fa-arrow-right mx-1"></i>' +
+                                '<strong class="' + (c.nuevo ? 'text-success' : 'text-danger') + '">' + despues + '</strong>' +
+                            '</td>' +
+                            '<td class="small">' + c.responsable + '</td>' +
+                        '</tr>';
+                });
+                tbody.innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error al cargar los cambios:', error);
+                tbody.innerHTML =
+                    '<tr><td colspan="6" class="text-center text-danger py-4">' +
+                    'No se pudo cargar el historial de cambios.' +
+                    '</td></tr>';
+            });
+    }
+
+    /* ---------------- Solicitudes ---------------- */
+
+    function urlSolicitudes(asistenciaId, sufijo) {
+        return document.getElementById('solicitudes').dataset.urlApi
+            .replace('/0/solicitudes', '/' + encodeURIComponent(asistenciaId) + '/solicitudes' + sufijo);
+    }
+
+    function cargarSolicitudes(asistenciaId) {
+        const tbody = document.getElementById('solicitudesBody');
+        const panel = document.getElementById('solicitudes');
+
+        document.getElementById('btnSolicitudesPlantilla').href =
+            panel.dataset.urlPlantilla.replace('/0/solicitudes/plantilla', '/' + encodeURIComponent(asistenciaId) + '/solicitudes/plantilla');
+
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center py-4">' +
+            '<span class="spinner-border spinner-border-sm me-2"></span>Cargando solicitudes...' +
+            '</td></tr>';
+
+        fetch(urlSolicitudes(asistenciaId, ''))
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(payload => {
+                solicitudesData = payload.solicitudes;
+                renderizarSolicitudes();
+            })
+            .catch(error => {
+                console.error('Error al cargar las solicitudes:', error);
+                solicitudesData = [];
+                tbody.innerHTML =
+                    '<tr><td colspan="7" class="text-center text-danger py-4">' +
+                    'No se pudieron cargar las solicitudes.' +
+                    '</td></tr>';
+            });
+    }
+
+    function renderizarSolicitudes() {
+        const tbody = document.getElementById('solicitudesBody');
+        const resumen = solicitudesData.length
+            ? '<span class="badge bg-secondary">' + solicitudesData.length + '</span> en total &middot; ' +
+              '<span class="badge bg-warning text-dark">' + solicitudesData.filter(s => s.estado === 0).length + '</span> pendientes &middot; ' +
+              '<span class="badge bg-success">' + solicitudesData.filter(s => s.estado === 1).length + '</span> aprobadas &middot; ' +
+              '<span class="badge bg-danger">' + solicitudesData.filter(s => s.estado === 2).length + '</span> rechazadas'
+            : '';
+
+        document.getElementById('solicitudesResumen').innerHTML = resumen;
+
+        if (!solicitudesData.length) {
+            tbody.innerHTML =
+                '<tr><td colspan="7" class="text-center text-muted py-4">' +
+                '<i class="fas fa-inbox fa-2x mb-2"></i><br>' +
+                'Esta sesión no tiene solicitudes registradas.' +
+                '</td></tr>';
+            return;
+        }
+
+        let html = '';
+        solicitudesData.forEach(s => {
+            const pendientes = s.estado === 0;
+            html +=
+                '<tr>' +
+                    '<td class="small">' + (s.fecha || '-') + '</td>' +
+                    '<td>' + s.cod + '</td>' +
+                    '<td>' + s.alumno + '</td>' +
+                    '<td><span class="badge bg-light text-dark">' + s.tipoTexto + '</span></td>' +
+                    '<td class="small" title="' + s.motivo + '">' + s.motivo + '</td>' +
+                    '<td><span class="badge ' + s.estadoBadge + '">' + s.estadoTexto + '</span></td>' +
+                    '<td>' +
+                        (pendientes
+                            ? '<button type="button" class="btn btn-sm btn-success me-1 btn-resolver-solicitud" data-id="' + s.id + '" data-estado="1" title="Aprobar">' +
+                              '<i class="fas fa-check"></i></button>' +
+                              '<button type="button" class="btn btn-sm btn-danger btn-resolver-solicitud" data-id="' + s.id + '" data-estado="2" title="Rechazar">' +
+                              '<i class="fas fa-times"></i></button>'
+                            : '<span class="text-muted small">' + (s.comentario || (s.estadoTexto === 'APROBADA' ? 'Justificada' : 'No justificada')) + '</span>') +
+                    '</td>' +
+                '</tr>';
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    function resolverSolicitud(idSolicitud, estado) {
+        const comentario = estado === 2
+            ? (prompt('Motivo del rechazo (opcional):') || '')
+            : (prompt('Comentario de la aprobación (opcional):') || '');
+        const panel = document.getElementById('solicitudes');
+
+        fetch(panel.dataset.urlResolver
+                .replace('/0/solicitudes/0', '/' + encodeURIComponent(asistenciaSesionActual) + '/solicitudes/' + encodeURIComponent(idSolicitud)),
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': window.csrfToken,
+                },
+                body: JSON.stringify({ estado: estado, comentario: comentario }),
+            })
+            .then(async r => {
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(data.message || 'HTTP ' + r.status);
+                return data;
+            })
+            .then(data => {
+                alertify.success(data.message);
+                cargarSolicitudes(asistenciaSesionActual);
+                cargarAlumnos(asistenciaSesionActual);
+                cargarActa(asistenciaSesionActual);
+                cargarCambios(asistenciaSesionActual);
+            })
+            .catch(error => {
+                console.error('Error al resolver la solicitud:', error);
+                alertify.error('No se pudo resolver: ' + error.message);
+            });
+    }
+
+    function guardarSolicitudManual() {
+        const cod = document.getElementById('solAlumno').value;
+
+        if (!cod) {
+            alertify.warning('Seleccione un alumno.');
+
+            return;
+        }
+
+        const btn = document.getElementById('btnGuardarSolicitud');
+        const textoOriginal = btn.innerHTML;
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Guardando...';
+
+        fetch(urlSolicitudes(asistenciaSesionActual, ''), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+            },
+            body: JSON.stringify({
+                cod: cod,
+                tipo: parseInt(document.getElementById('solTipo').value, 10),
+                motivo: document.getElementById('solMotivo').value,
+                descripcion: document.getElementById('solDescripcion').value || null,
+                fecha: document.getElementById('solFecha').value || null,
+            }),
+        })
+            .then(async r => {
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(data.message || 'HTTP ' + r.status);
+                return data;
+            })
+            .then(data => {
+                alertify.success(data.message);
+                document.getElementById('solMotivo').value = '';
+                document.getElementById('solDescripcion').value = '';
+                cargarSolicitudes(asistenciaSesionActual);
+            })
+            .catch(error => {
+                console.error('Error al registrar la solicitud:', error);
+                alertify.error('No se pudo registrar: ' + error.message);
+            })
+            .finally(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            });
+    }
+
+    function poblarSelectSolicitud() {
+        const select = document.getElementById('solAlumno');
+        const yaSolicitados = new Set(
+            solicitudesData.map(s => s.cod + ':' + s.tipo)
+        );
+
+        select.innerHTML = '<option value="">Seleccione...</option>';
+
+        alumnosData.forEach(a => {
+            const yaTiene = yaSolicitados.has(a.cod + ':0') || yaSolicitados.has(a.cod + ':1');
+            const texto = a.nombres + (yaTiene ? ' (ya tiene solicitud)' : '');
+
+            select.innerHTML +=
+                '<option value="' + a.cod + '">' + texto + '</option>';
         });
     }
+
+    function importarSolicitudes() {
+        const input = document.getElementById('solArchivo');
+
+        if (!input.files.length) {
+            alertify.warning('Seleccione un archivo.');
+
+            return;
+        }
+
+        const btn = document.getElementById('btnEnviarImportacion');
+        const textoOriginal = btn.innerHTML;
+        const cuerpo = new FormData();
+
+        cuerpo.append('archivo', input.files[0]);
+
+        document.getElementById('importSolicitudesErrores').innerHTML = '';
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Procesando...';
+
+        fetch(urlSolicitudes(asistenciaSesionActual, '/importar'), {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken,
+            },
+            body: cuerpo,
+        })
+            .then(async r => {
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(data.message || 'HTTP ' + r.status);
+                return data;
+            })
+            .then(data => {
+                alertify.success(data.message);
+                if (data.errores && data.errores.length) {
+                    document.getElementById('importSolicitudesErrores').innerHTML =
+                        '<strong>Filas omitidas:</strong><ul class="mb-0">' +
+                        data.errores.map(e => '<li>' + e + '</li>').join('') +
+                        '</ul>';
+                }
+                input.value = '';
+                cargarSolicitudes(asistenciaSesionActual);
+            })
+            .catch(error => {
+                console.error('Error al importar las solicitudes:', error);
+                alertify.error('No se pudo importar: ' + error.message);
+            })
+            .finally(() => {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            });
+    }
+
+    document.addEventListener('click', function(e) {
+        const btnDetalle = e.target.closest('.btn-detalle');
+        if (btnDetalle) {
+            abrirDetalleAsistencia({
+                id: btnDetalle.dataset.id,
+                sesion: btnDetalle.dataset.sesion,
+                docente: btnDetalle.dataset.docente,
+                dia: btnDetalle.dataset.dia,
+                hora: btnDetalle.dataset.hora,
+                hrmarcacion: btnDetalle.dataset.hrmarcacion,
+                curso: btnDetalle.dataset.curso,
+                tema: btnDetalle.dataset.tema
+            });
+            return;
+        }
+
+        const btnGuardar = e.target.closest('#btnGuardarAlumnos');
+        if (btnGuardar && !btnGuardar.disabled) {
+            guardarAlumnos();
+
+            return;
+        }
+
+        const btnResolver = e.target.closest('.btn-resolver-solicitud');
+        if (btnResolver) {
+            resolverSolicitud(btnResolver.dataset.id, parseInt(btnResolver.dataset.estado, 10));
+
+            return;
+        }
+
+        if (e.target.closest('#btnNuevoSolicitud')) {
+            if (!alumnosData.length) {
+                alertify.warning('No hay alumnos cargados para esta sesión.');
+
+                return;
+            }
+            poblarSelectSolicitud();
+            document.getElementById('formSolicitud').classList.toggle('d-none');
+
+            return;
+        }
+
+        if (e.target.closest('#btnCancelarSolicitud')) {
+            document.getElementById('formSolicitud').classList.add('d-none');
+
+            return;
+        }
+
+        if (e.target.closest('#btnGuardarSolicitud')) {
+            guardarSolicitudManual();
+
+            return;
+        }
+
+        if (e.target.closest('#btnImportarSolicitudes')) {
+            document.getElementById('zonaImportar').classList.toggle('d-none');
+
+            return;
+        }
+
+        if (e.target.closest('#btnCancelarImportacion')) {
+            document.getElementById('zonaImportar').classList.add('d-none');
+            document.getElementById('solArchivo').value = '';
+        }
+    });
+
+    document.addEventListener('change', function(e) {
+        if (!e.target.matches('.check-act-fisica, .check-act-virtual')) {
+            return;
+        }
+
+        document.getElementById('btnGuardarAlumnos').disabled = false;
+        actualizarResumenAlumnos();
+    });
 </script>
 @endpush
