@@ -1,0 +1,454 @@
+/* ==========================================================================
+   Paleta institucional — Celeste (azul cielo)
+   --------------------------------------------------------------------------
+   Criterio: el celeste es el color de la interfaz, con botones en celeste claro
+   y texto azul marino para mantener contraste AA.
+   Se usa en botones, enlaces, encabezados de tabla, estados activos y
+   bordes. Las superficies siguen siendo neutras para que no canse la vista.
+   ========================================================================== */
+
+:root {
+    /* Celeste — escala principal */
+    --teal-950: #053047;
+    --teal-900: #08344d;
+    --teal-800: #0a3b58;
+    --teal-700: #1276a8; /* enlace/acento celeste (AA 5.02:1 sobre blanco) */
+    --teal-600: #1583b0;
+    --teal-500: #35a5d9;
+    --teal-300: #8fd3ee;
+    --teal-200: #b6e4f6;
+    --teal-100: #d8f1fb;
+    --teal-050: #f2fafe;
+
+    /* Estados */
+    --ok-text: #1f6b57;
+    --ok-bg: #eef4ee;
+    --ok-line: #c3d8c6;
+
+    --warn-text: #7d5606;
+    --warn-bg: #fbf5e6;
+    --warn-line: #e4d3a6;
+
+    --danger-text: #9c2b30;
+    --danger-bg: #fbeeee;
+    --danger-line: #e6c3c4;
+
+    --info-text: #2a6079;
+    --info-bg: #edf4f8;
+    --info-line: #c3d7e2;
+
+    /* Neutros */
+    --surface: #f7f5ef;
+    --surface-raised: #ffffff;
+    --border: #e2ded4;
+    --border-strong: #cfcabc;
+    --text: #1c2725;
+    --text-muted: #635f57;
+
+    /* Elevación */
+    --shadow-sm: 0 1px 2px rgba(28, 39, 37, 0.06);
+    --shadow-md: 0 2px 10px rgba(28, 39, 37, 0.08);
+    --shadow-lg: 0 12px 32px rgba(28, 39, 37, 0.14);
+    --radius: 0.5rem;
+
+    /* Bootstrap toma estos valores */
+    --bs-primary: #1276a8;
+    --bs-primary-rgb: 18, 118, 168;
+    --bs-secondary: #566663;
+    --bs-success: #1f6b57;
+    --bs-danger: #9c2b30;
+    --bs-warning: #7d5606;
+    --bs-info: #2a6079;
+    --bs-light: #f2fafe;
+    --bs-body-color: #1c2725;
+    --bs-body-bg: #f7f5ef;
+    --bs-border-color: #e2ded4;
+    --bs-link-color: #1276a8;
+    --bs-link-hover-color: #08344d;
+}
+
+/* ---------------------------- Base ------------------------------------- */
+
+body {
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--teal-900);
+    font-weight: 600;
+}
+
+a {
+    color: var(--teal-700);
+}
+
+a:hover,
+a:focus {
+    color: var(--teal-900);
+}
+
+/* --------------------------- Tarjetas ---------------------------------- */
+
+.card {
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Tarjetas que en Interaction pasan el puntero. */
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* --------------------------- Botones ----------------------------------- */
+
+.btn {
+    border-radius: var(--radius);
+    font-weight: 500;
+}
+
+.btn-primary {
+    --bs-btn-color: #08344d;
+    --bs-btn-bg: #4ab5df;
+    --bs-btn-border-color: #4ab5df;
+    --bs-btn-hover-color: #08344d;
+    --bs-btn-hover-bg: #3aa7d6;
+    --bs-btn-hover-border-color: #3aa7d6;
+    --bs-btn-active-color: #08344d;
+    --bs-btn-active-bg: #35a5d9;
+    --bs-btn-active-border-color: #35a5d9;
+    --bs-btn-disabled-bg: var(--teal-300);
+    --bs-btn-disabled-border-color: var(--teal-300);
+    --bs-btn-focus-shadow-rgb: 18, 118, 168;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--ok-text);
+    --bs-btn-border-color: var(--ok-text);
+    --bs-btn-hover-bg: #245a40;
+    --bs-btn-hover-border-color: #245a40;
+    --bs-btn-active-bg: #1e4c37;
+    --bs-btn-focus-shadow-rgb: 44, 106, 76;
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--danger-text);
+    --bs-btn-border-color: var(--danger-text);
+    --bs-btn-hover-bg: #84242a;
+    --bs-btn-hover-border-color: #84242a;
+    --bs-btn-active-bg: #6f1f24;
+    --bs-btn-focus-shadow-rgb: 156, 43, 48;
+}
+
+.btn-warning {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--warn-text);
+    --bs-btn-border-color: var(--warn-text);
+    --bs-btn-hover-bg: #6a4a05;
+    --bs-btn-hover-border-color: #6a4a05;
+}
+
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--info-text);
+    --bs-btn-border-color: var(--info-text);
+    --bs-btn-hover-bg: #234f65;
+    --bs-btn-hover-border-color: #234f65;
+}
+
+.btn-secondary {
+    --bs-btn-bg: #5f716e;
+    --bs-btn-border-color: #5f716e;
+    --bs-btn-hover-bg: #4d5d5b;
+    --bs-btn-hover-border-color: #4d5d5b;
+}
+
+/* Botón discreto: borde teal, fondo casi blanco. */
+.btn-outline-primary {
+    --bs-btn-color: var(--teal-700);
+    --bs-btn-border-color: var(--teal-300);
+    --bs-btn-hover-bg: var(--teal-050);
+    --bs-btn-hover-border-color: var(--teal-600);
+    --bs-btn-hover-color: var(--teal-900);
+    --bs-btn-active-bg: var(--teal-100);
+    --bs-btn-active-color: var(--teal-900);
+    --bs-btn-focus-shadow-rgb: 18, 118, 168;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--text-muted);
+    --bs-btn-border-color: var(--border-strong);
+    --bs-btn-hover-bg: var(--teal-050);
+    --bs-btn-hover-border-color: var(--teal-300);
+    --bs-btn-hover-color: var(--teal-900);
+}
+
+/* --------------------------- Formularios -------------------------------- */
+
+.form-control,
+.form-select {
+    border-color: var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--teal-600);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
+}
+
+.form-label {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.form-text {
+    color: var(--text-muted);
+}
+
+.form-check-input {
+    border-color: var(--border-strong);
+}
+
+.form-check-input:checked {
+    background-color: var(--teal-700);
+    border-color: var(--teal-700);
+}
+
+.form-check-input:focus {
+    border-color: var(--teal-600);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
+}
+
+/* --------------------------- Tablas ------------------------------------- */
+
+.table {
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: rgba(var(--bs-primary-rgb), 0.045);
+    --bs-table-striped-color: var(--text);
+    --bs-table-hover-bg: var(--teal-050);
+    --bs-table-hover-color: var(--text);
+}
+
+/* Encabezado con verde-cian visible: es el bloque de color más fuerte
+   de las tablas, y da identidad a la pantalla sin saturar. */
+.table thead th {
+    background-color: var(--teal-100);
+    color: var(--teal-900);
+    font-weight: 600;
+    border-bottom: 2px solid var(--teal-600);
+    white-space: nowrap;
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.6rem 0.75rem;
+}
+
+/* --------------------------- Insignias (badges) ------------------------- */
+
+.badge {
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+}
+
+.badge.text-bg-primary,
+.badge.bg-primary {
+    background-color: var(--teal-100);
+    border-color: var(--teal-300);
+    color: var(--teal-900);
+}
+
+.badge.bg-success,
+.badge.text-bg-success {
+    background-color: var(--ok-bg);
+    border-color: var(--ok-line);
+    color: var(--ok-text);
+}
+
+.badge.bg-danger,
+.badge.text-bg-danger {
+    background-color: var(--danger-bg);
+    border-color: var(--danger-line);
+    color: var(--danger-text);
+}
+
+.badge.bg-warning,
+.badge.text-bg-warning {
+    background-color: var(--warn-bg);
+    border-color: var(--warn-line);
+    color: var(--warn-text);
+}
+
+.badge.bg-info,
+.badge.text-bg-info {
+    background-color: var(--info-bg);
+    border-color: var(--info-line);
+    color: var(--info-text);
+}
+
+.badge.bg-secondary,
+.badge.text-bg-secondary {
+    background-color: #eef1f1;
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+}
+
+.badge.bg-light {
+    background-color: var(--teal-050);
+    border-color: var(--teal-200);
+    color: var(--teal-800);
+}
+
+/* --------------------------- Alertas ----------------------------------- */
+
+.alert {
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-left-width: 3px;
+}
+
+.alert-success {
+    --bs-alert-bg: var(--ok-bg);
+    --bs-alert-color: var(--ok-text);
+    --bs-alert-border-color: var(--ok-line);
+}
+
+.alert-danger {
+    --bs-alert-bg: var(--danger-bg);
+    --bs-alert-color: var(--danger-text);
+    --bs-alert-border-color: var(--danger-line);
+}
+
+.alert-warning {
+    --bs-alert-bg: var(--warn-bg);
+    --bs-alert-color: var(--warn-text);
+    --bs-alert-border-color: var(--warn-line);
+}
+
+.alert-info {
+    --bs-alert-bg: var(--info-bg);
+    --bs-alert-color: var(--info-text);
+    --bs-alert-border-color: var(--info-line);
+}
+
+/* --------------------------- Navegación lateral ------------------------- */
+
+.sidebar {
+    background-color: var(--teal-950) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+    border-radius: var(--radius);
+    border-left: 3px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(143, 211, 238, 0.12);
+    color: #fff;
+}
+
+/* El ítem activo sí lleva verde-cian: marca dónde estás. */
+.sidebar .nav-link.active {
+    background-color: rgba(53, 165, 217, 0.22);
+    border-left-color: var(--teal-500);
+    color: #fff;
+}
+
+/* --------------------------- Modal -------------------------------------- */
+
+.modal-content {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    background-color: var(--teal-050);
+    border-bottom: 1px solid var(--teal-200);
+}
+
+.modal-header .modal-title {
+    color: var(--teal-900);
+    font-weight: 600;
+}
+
+/* --------------------------- Navegación por pestañas -------------------- */
+
+.nav-tabs {
+    border-bottom-color: var(--border);
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.nav-tabs .nav-link:hover {
+    background-color: var(--teal-050);
+    color: var(--teal-800);
+    border-color: var(--border);
+}
+
+.nav-tabs .nav-link.active {
+    background-color: var(--surface-raised);
+    color: var(--teal-900);
+    border-color: var(--border);
+    border-bottom: 1px solid var(--surface-raised);
+    font-weight: 600;
+}
+
+/* --------------------------- Utilidades -------------------------------- */
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.border {
+    border-color: var(--border) !important;
+}
+
+.bg-light {
+    background-color: var(--teal-050) !important;
+}
+
+.pagination {
+    --bs-pagination-color: var(--teal-700);
+    --bs-pagination-hover-color: var(--teal-900);
+    --bs-pagination-hover-bg: var(--teal-050);
+    --bs-pagination-active-bg: var(--teal-700);
+    --bs-pagination-active-border-color: var(--teal-700);
+    --bs-pagination-disabled-color: var(--border-strong);
+    --bs-pagination-border-color: var(--border);
+}
+
+/* FullCalendar */
+.fc {
+    --fc-border-color: var(--border);
+    --fc-today-bg-color: rgba(var(--bs-primary-rgb), 0.06);
+    --fc-button-bg-color: var(--teal-700);
+    --fc-button-border-color: var(--teal-700);
+    --fc-button-hover-bg-color: var(--teal-800);
+    --fc-button-hover-border-color: var(--teal-800);
+    --fc-button-active-bg-color: var(--teal-900);
+    --fc-button-active-border-color: var(--teal-900);
+}
+
+/* --------------------------- Accesibilidad ------------------------------ */
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.nav-link:focus-visible {
+    outline: 2px solid var(--teal-700);
+    outline-offset: 2px;
+}

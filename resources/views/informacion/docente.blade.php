@@ -29,7 +29,7 @@
                         <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
                             <i class="fas fa-file-pdf me-1"></i>Generar PDF
                         </a>
-                        <a href="{{ route('export.informacion.excel') }}" class="btn btn-success btn-sm">
+                        <a href="{{ route('export.informacion.excel') }}" class="btn btn-primary btn-sm">
                             <i class="fas fa-file-excel me-1"></i>Excel
                         </a>
                     </div>
@@ -223,7 +223,7 @@
                 </div>
             </div>
             <div class="card mb-4">
-                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="fas fa-home me-2"></i>DOMICILIO</h6>
                     <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalDomicilio">
                         <i class="fas fa-plus me-1"></i>AÑADIR REGISTRO
@@ -405,7 +405,7 @@
 <div class="modal fade" id="modalDomicilio" tabindex="-1" aria-labelledby="modalDomicilioLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header bg-success text-white">
+            <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="modalDomicilioLabel">Agregar Domicilio</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -474,7 +474,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                <button type="button" class="btn btn-success" id="guardarDomicilio">GUARDAR</button>
+                <button type="button" class="btn btn-primary" id="guardarDomicilio">GUARDAR</button>
             </div>
         </div>
     </div>

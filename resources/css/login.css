@@ -37,12 +37,13 @@ body {
     width: min(350px, calc(100% - 2rem));
     padding: 30px;
 
-    background: #05b2b8;
+    background: #0a3b58;
+    color: #ffffff;
     border-radius: 10px;
 
     box-sizing: border-box;
 
-    box-shadow: 0 8px 30px rgba(116, 18, 18, 0.35);
+    box-shadow: 0 12px 34px rgba(28, 39, 37, 0.3);
 }
 
 .login-title {
@@ -53,10 +54,11 @@ body {
 .login-title h1 {
     margin: 0;
     font-size: 24px;
+    color: #ffffff;
 }
 
 .login-title p {
-    color: #666;
+    color: #e9f4fa;
     font-size: 14px;
 }
 
@@ -68,25 +70,26 @@ body {
     display: block;
     margin-bottom: 6px;
     font-weight: bold;
+    color: #e9f4fa;
 }
 
 .form-input {
     width: 100%;
     padding: 10px;
 
-    border: 1px solid #ccc;
+    border: 1px solid #cfcabc;
     border-radius: 5px;
 
     box-sizing: border-box;
+
+    background: #fff;
+    color: #1f262b;
 }
 
 .form-input:focus {
     outline: none;
-    border-color: #333;
-}
-
-.remember {
-    margin-bottom: 18px;
+    border-color: #35a5d9;
+    box-shadow: 0 0 0 0.15rem rgba(18, 118, 168, 0.25);
 }
 
 .login-button {
@@ -96,19 +99,19 @@ body {
     border: none;
     border-radius: 5px;
 
-    background: #222;
-    color: white;
+    background: #4ab5df;
+    color: #08344d;
 
     cursor: pointer;
 }
 
 .login-button:hover {
-    background: #444;
+    background: #35a5d9;
 }
 
 .error {
     margin-top: 5px;
-    color: #d00;
+    color: #f3b4b6;
     font-size: 13px;
 }
 
@@ -118,6 +121,6 @@ body {
 
     text-align: center;
 
-    color: #555;
+    color: #e9f4fa;
     font-size: 13px;
 }

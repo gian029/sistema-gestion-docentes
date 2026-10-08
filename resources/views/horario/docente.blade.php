@@ -64,7 +64,7 @@
         <a href="{{ route('export.horario.pdf') }}" class="btn btn-danger btn-sm btn-export-horario">
             <i class="fas fa-file-pdf me-1"></i>PDF
         </a>
-        <a href="{{ route('export.horario.excel') }}" class="btn btn-success btn-sm btn-export-horario">
+        <a href="{{ route('export.horario.excel') }}" class="btn btn-primary btn-sm btn-export-horario">
             <i class="fas fa-file-excel me-1"></i>EXCEL
         </a>
     </div>
@@ -102,7 +102,7 @@
         border-radius: 4px;
     }
     .celda-horario.celda-curso:hover {
-        background-color: rgba(78, 115, 223, 0.15) !important;
+        background-color: rgba(18, 118, 168, 0.15) !important;
         box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
 </style>

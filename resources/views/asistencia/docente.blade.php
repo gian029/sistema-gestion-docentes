@@ -8,7 +8,7 @@
         <a href="{{ route('export.asistencia.pdf') }}" class="btn btn-danger btn-sm me-1">
             <i class="fas fa-file-pdf me-1"></i>PDF
         </a>
-        <a href="{{ route('export.asistencia.excel') }}" class="btn btn-success btn-sm">
+        <a href="{{ route('export.asistencia.excel') }}" class="btn btn-primary btn-sm">
             <i class="fas fa-file-excel me-1"></i>EXCEL
         </a>
     </div>
@@ -154,7 +154,7 @@
                          data-url-save="{{ route('asistencia.alumnos.update', ['asistencia' => 0]) }}">
                         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
                             <div id="alumnosResumen" class="small text-muted"></div>
-                            <button id="btnGuardarAlumnos" type="button" class="btn btn-success btn-sm" disabled>
+                            <button id="btnGuardarAlumnos" type="button" class="btn btn-primary btn-sm" disabled>
                                 <i class="fas fa-save me-1"></i>Guardar asistencia
                             </button>
                         </div>
@@ -255,7 +255,7 @@
                             </label>
                             <input type="file" id="solArchivo" accept=".xlsx,.xls,.csv" class="form-control form-control-sm mb-2">
                             <div class="d-flex gap-2">
-                                <button id="btnEnviarImportacion" type="button" class="btn btn-success btn-sm">
+                                <button id="btnEnviarImportacion" type="button" class="btn btn-primary btn-sm">
                                     <i class="fas fa-upload me-1"></i>Procesar archivo
                                 </button>
                                 <button id="btnCancelarImportacion" type="button" class="btn btn-outline-secondary btn-sm">
@@ -375,12 +375,12 @@
         border-radius: 3px;
     }
     .fc-event-asistencia {
-        background-color: #28a745;
-        border-color: #28a745;
+        background-color: #1276a8;
+        border-color: #1276a8;
     }
     .fc-event-feriado {
-        background-color: #dc3545;
-        border-color: #dc3545;
+        background-color: #9c2b30;
+        border-color: #9c2b30;
     }
     .fc-toolbar-title {
         font-size: 1.2rem;
@@ -792,6 +792,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                 actualizarResumenAlumnos();
                 cargarCambios(asistenciaSesionActual);
                 cargarActa(asistenciaSesionActual);
+                cargarSolicitudes(asistenciaSesionActual);
             })
             .catch(error => {
                 console.error('Error al guardar la asistencia:', error);
@@ -927,7 +928,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                     '<td><span class="badge ' + s.estadoBadge + '">' + s.estadoTexto + '</span></td>' +
                     '<td>' +
                         (pendientes
-                            ? '<button type="button" class="btn btn-sm btn-success me-1 btn-resolver-solicitud" data-id="' + s.id + '" data-estado="1" title="Aprobar">' +
+                            ? '<button type="button" class="btn btn-sm btn-primary me-1 btn-resolver-solicitud" data-id="' + s.id + '" data-estado="1" title="Aprobar">' +
                               '<i class="fas fa-check"></i></button>' +
                               '<button type="button" class="btn btn-sm btn-danger btn-resolver-solicitud" data-id="' + s.id + '" data-estado="2" title="Rechazar">' +
                               '<i class="fas fa-times"></i></button>'

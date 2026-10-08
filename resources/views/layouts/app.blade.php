@@ -17,12 +17,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/alertify.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/default.min.css">
 
+    <!-- Paleta institucional (sobrescribe Bootstrap; debe ir despues) -->
+    @vite(['resources/css/custom.css'])
+
     @stack('styles')
 
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            background-color: #f7f5ef;
         }
 
         /* Sidebar */
@@ -32,7 +35,7 @@
             left: 0;
             width: min(250px, 85vw);
             height: 100vh;
-            background-color: #1a1a2e;
+            background-color: #053047;
             color: #fff;
             z-index: 1000;
             transition: transform 0.3s ease;
@@ -97,7 +100,7 @@
         .sidebar .nav-link.active {
             color: #fff;
             background-color: rgba(255, 255, 255, 0.1);
-            border-left-color: #4e73df;
+            border-left-color: #4ab5df;
         }
 
         .sidebar .nav-link i {
@@ -155,7 +158,7 @@
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background-color: #4e73df;
+            background-color: #1276a8;
             color: #fff;
             display: flex;
             align-items: center;

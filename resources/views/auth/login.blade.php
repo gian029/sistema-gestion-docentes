@@ -78,18 +78,6 @@
                 </div>
 
 
-                <div class="remember">
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="remember"
-                        >
-
-                        Recordarme
-                    </label>
-                </div>
-
-
                 <button
                     type="submit"
                     class="login-button"

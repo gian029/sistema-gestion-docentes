@@ -130,7 +130,7 @@
                                             <i class="fas fa-user-slash"></i>
                                         </button>
                                     @else
-                                        <button type="button" class="btn btn-success btn-sm btn-toggle" data-form="formToggle-{{ $docente->codAcceso }}" data-nombre="{{ $docente->name }}" data-accion="activar" title="Activar cuenta">
+                                        <button type="button" class="btn btn-primary btn-sm btn-toggle" data-form="formToggle-{{ $docente->codAcceso }}" data-nombre="{{ $docente->name }}" data-accion="activar" title="Activar cuenta">
                                             <i class="fas fa-user-check"></i>
                                         </button>
                                     @endif
