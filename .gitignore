@@ -11,6 +11,8 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/opencode.json
+/_contexto/
 /auth.json
 /node_modules
 /public/build
