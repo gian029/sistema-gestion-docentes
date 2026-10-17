@@ -24,7 +24,7 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(Acceso::class)->ignore($this->user()->codAcceso),
+                Rule::unique(Acceso::class)->ignore($this->user()->codAcceso, 'codAcceso'),
             ],
         ];
     }
