@@ -44,6 +44,11 @@ composer dev      # Run server, queue, logs, vite concurrently
 - **Frontend:** Vite entry points: `resources/css/app.css`, `resources/css/custom.css`, `resources/js/app.js`
 - **Database:** MariaDB via mysql driver, migrations use `database/migrations/`
 
+## Comunicación con el usuario
+
+- Toda respuesta se escribe **en español** y se revisa antes de enviarse: sin errores de ortografía ni de escritura.
+- Cuando se use un **término técnico** (palabra en inglés, sigla o jerga), se explica su significado entre paréntesis (en lenguaje simple) la primera vez que aparezca en la conversación.
+
 ## Gotchas
 
 - Tests run against a dedicated MariaDB database `db_entrenamiento_test` (see `phpunit.xml`); create it before running the suite. `RefreshDatabase` does `migrate:fresh`, so never point tests at `db_entrenamiento`.
