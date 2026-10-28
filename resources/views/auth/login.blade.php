@@ -7,6 +7,9 @@
 
     <title>Iniciar sesión</title>
 
+    <!-- Lora (todo el texto): precarga del archivo variable -->
+    <link rel="preload" href="/fonts/lora/lora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+
     @vite(['resources/css/login.css'])
 </head>
 
@@ -86,14 +89,32 @@
                 </button>
 
 
-                @if (Route::has('password.request'))
-                    <a
+                <div class="recovery">
+                    <button
+                        type="button"
                         class="forgot-password"
-                        href="{{ route('password.request') }}"
+                        id="recoveryToggle"
+                        aria-expanded="false"
+                        aria-controls="recoveryHelp"
                     >
                         ¿Olvidaste tu contraseña?
-                    </a>
-                @endif
+                    </button>
+
+                    <div class="recovery-help" id="recoveryHelp" hidden>
+                        <p class="recovery-help-title">
+                            Recuperación asistida por el administrador
+                        </p>
+
+                        <ol>
+                            <li>Comunícate con el administrador del sistema.</li>
+                            <li>Él restablecerá tu contraseña y te indicará una nueva.</li>
+                            <li>
+                                Ingresa con esa contraseña y cámbiala en
+                                <strong>Mi Cuenta → Actualizar Contraseña</strong>.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
 
             </form>
 
@@ -102,6 +123,19 @@
     </div>
 
     <script>
+        // Muestra u oculta las instrucciones de recuperación de contraseña.
+        const recoveryToggle = document.getElementById('recoveryToggle');
+        const recoveryHelp = document.getElementById('recoveryHelp');
+
+        if (recoveryToggle && recoveryHelp) {
+            recoveryToggle.addEventListener('click', function() {
+                const expanded = this.getAttribute('aria-expanded') === 'true';
+
+                this.setAttribute('aria-expanded', String(!expanded));
+                recoveryHelp.hidden = expanded;
+            });
+        }
+
         // Fix 419 al pulsar "atrás": si la página se restaura desde la caché,
         // se recarga para regenerar el token CSRF de la sesión.
         window.addEventListener('pageshow', function(event) {

@@ -7,6 +7,9 @@
 
     <title>@yield('title', config('app.name', 'Entrenamiento'))</title>
 
+    <!-- Lora (todo el texto): precarga del archivo variable -->
+    <link rel="preload" href="/fonts/lora/lora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -24,7 +27,7 @@
 
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: var(--font-body, 'Lora', Georgia, serif);
             background-color: #f7f5ef;
         }
 
@@ -49,6 +52,7 @@
         }
 
         .sidebar .logo {
+            position: relative;
             padding: 1.5rem;
             text-align: center;
             flex-shrink: 0;
@@ -57,7 +61,7 @@
 
         .sidebar .logo h4 {
             margin: 0;
-            font-weight: 600;
+            font-weight: 700;
             color: #fff;
         }
 
@@ -114,6 +118,40 @@
             padding: 1rem;
         }
 
+        /* Botón de cierre del sidebar: visible en todas las pantallas */
+        .sidebar-close {
+            position: absolute;
+            top: 0.6rem;
+            right: 0.6rem;
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-close:hover,
+        .sidebar-close:focus-visible {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-close i {
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-close:hover i,
+        .sidebar-close:focus-visible i {
+            transform: translateX(-3px);
+        }
+
         /* Main Content */
         .main-content {
             margin-left: 250px;
@@ -146,7 +184,7 @@
         }
 
         .top-navbar .user-name {
-            font-weight: 500;
+            font-weight: 600;
             color: #333;
             white-space: nowrap;
             overflow: hidden;
@@ -188,6 +226,51 @@
             font-size: 1.25rem;
             color: #333;
             cursor: pointer;
+            padding: 0.25rem 0.4rem;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s, color 0.2s, transform 0.15s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .sidebar-toggle:active {
+            transform: scale(0.88);
+        }
+
+        .sidebar-toggle:focus-visible {
+            outline: 2px solid #4ab5df;
+            outline-offset: 2px;
+        }
+
+        /* Pequeño giro + rebote al pulsar la hamburguesa (la clase la agrega el JS) */
+        @keyframes toggle-pop {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+            45% {
+                transform: scale(0.85) rotate(-90deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .sidebar-toggle.is-animating {
+            animation: toggle-pop 0.3s ease;
+        }
+
+        /* Respeta la preferencia del sistema de reducir movimiento */
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar-toggle,
+            .sidebar-close i {
+                transition: none;
+            }
+
+            .sidebar-toggle.is-animating {
+                animation: none;
+            }
         }
 
         /* Sidebar Overlay */
@@ -240,6 +323,9 @@
         <div class="logo">
             <h4><i class="fas fa-gear fa-spin-slow me-2"></i>Sistema OERAAE</h4>
             <small><i class="fas fa-chalkboard-teacher me-1"></i>Módulo Docentes</small>
+            <button type="button" class="sidebar-close" id="sidebarClose" title="Ocultar menú" aria-label="Ocultar menú">
+                <i class="fas fa-chevron-left"></i>
+            </button>
         </div>
 
         <ul class="nav flex-column mt-3">
@@ -247,7 +333,7 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.docentes') ? 'active' : '' }}" href="{{ route('admin.docentes') }}">
                         <i class="fas fa-users-cog"></i>
-                        <span>Usuarios / Docentes</span>
+                        <span>Docentes</span>
                     </a>
                 </li>
             @else
@@ -329,10 +415,12 @@
 
     <script>
         // Sidebar Toggle: colapsa/expande en todas las resoluciones.
-        // En pantallas pequeñas además se usa el overlay para cerrar.
+        // El cierre también está disponible con la flecha dentro del sidebar
+        // y, en pantallas pequeñas, con el overlay de fondo.
         const sidebarEl = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebarOverlay');
         const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
         const isSmallScreen = () => window.innerWidth <= 991.98;
 
         function restaurarSidebarSegunPantalla() {
@@ -363,8 +451,21 @@
         // En pantallas grandes el sidebar arranca visible; en pequeñas, cerrado.
         restaurarSidebarSegunPantalla();
 
+        // Pequeña animación de la hamburguesa en cada clic (giro + rebote).
+        function animarToggleSidebar() {
+            sidebarToggle.classList.remove('is-animating');
+            // Forzar recálculo para reiniciar la animación si se pulsa seguido.
+            void sidebarToggle.offsetWidth;
+            sidebarToggle.classList.add('is-animating');
+        }
+
+        sidebarToggle.addEventListener('animationend', function() {
+            sidebarToggle.classList.remove('is-animating');
+        });
+
         sidebarToggle.addEventListener('click', function(e) {
             e.stopPropagation();
+            animarToggleSidebar();
             if (document.body.classList.contains('sidebar-collapsed')) {
                 abrirSidebar();
             } else {
@@ -373,6 +474,11 @@
         });
 
         sidebarOverlay.addEventListener('click', function() {
+            cerrarSidebar();
+        });
+
+        sidebarClose.addEventListener('click', function(e) {
+            e.stopPropagation();
             cerrarSidebar();
         });
 

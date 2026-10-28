@@ -1,6 +1,32 @@
+/* Lora (SIL Open Font License 1.1) — autoalojada, sin CDN.
+   Archivo variable: cubre los pesos 400 a 700 en uno solo.
+   Licencia: public/fonts/lora/OFL.txt */
+@font-face {
+    font-family: 'Lora';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/lora/lora-latin-var.woff2') format('woff2');
+}
+
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: 'Lora', Georgia, 'Times New Roman', serif;
+    /* 600: instancia real de Lora, igual que el resto del portal */
+    font-weight: 600;
+    font-size: 18px;
+    font-variant-numeric: lining-nums;
+}
+
+/* Los controles de formulario no heredan la fuente en todos los navegadores */
+button,
+input,
+optgroup,
+select,
+textarea {
+    font-family: inherit;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
 }
 
 .login-page {
@@ -10,6 +36,17 @@ body {
     justify-content: center;
     align-items: center;
     overflow: hidden;
+}
+
+/* En pantallas bajas, el panel de recuperación puede superar la altura:
+   se alinea arriba y se permite desplazarse para no cortar el contenido. */
+@media (max-height: 700px) {
+    .login-page {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 1.5rem 0;
+        box-sizing: border-box;
+    }
 }
 
 .login-page::before {
@@ -34,7 +71,7 @@ body {
 .login-card {
     position: relative;
     z-index: 1;
-    width: min(350px, calc(100% - 2rem));
+    width: min(380px, calc(100% - 2rem));
     padding: 30px;
 
     background: #0a3b58;
@@ -53,13 +90,16 @@ body {
 
 .login-title h1 {
     margin: 0;
-    font-size: 24px;
+    font-family: 'Lora', Georgia, 'Times New Roman', serif;
+    font-variant-numeric: lining-nums;
+    font-size: 25px;
+    font-weight: 700;
     color: #ffffff;
 }
 
 .login-title p {
     color: #e9f4fa;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .form-group {
@@ -76,6 +116,7 @@ body {
 .form-input {
     width: 100%;
     padding: 10px;
+    font-size: 18px;
 
     border: 1px solid #cfcabc;
     border-radius: 5px;
@@ -95,6 +136,8 @@ body {
 .login-button {
     width: 100%;
     padding: 11px;
+    font-size: 18px;
+    font-weight: 600;
 
     border: none;
     border-radius: 5px;
@@ -112,15 +155,64 @@ body {
 .error {
     margin-top: 5px;
     color: #f3b4b6;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .forgot-password {
     display: block;
+    width: 100%;
     margin-top: 15px;
+    padding: 0;
+
+    border: 0;
+    background: none;
 
     text-align: center;
 
     color: #e9f4fa;
-    font-size: 13px;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.forgot-password:hover,
+.forgot-password:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.recovery-help {
+    margin-top: 12px;
+    padding: 12px 14px;
+
+    border-left: 3px solid #4ab5df;
+    border-radius: 5px;
+
+    background: rgba(255, 255, 255, 0.1);
+
+    color: #e9f4fa;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.recovery-help[hidden] {
+    display: none;
+}
+
+.recovery-help-title {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.recovery-help ol {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.recovery-help strong {
+    color: #ffffff;
 }

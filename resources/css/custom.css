@@ -7,6 +7,17 @@
    bordes. Las superficies siguen siendo neutras para que no canse la vista.
    ========================================================================== */
 
+/* Lora (SIL Open Font License 1.1) — autoalojada, sin CDN.
+   Archivo variable: cubre los pesos 400 a 700 en uno solo.
+   Licencia: public/fonts/lora/OFL.txt */
+@font-face {
+    font-family: 'Lora';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/lora/lora-latin-var.woff2') format('woff2');
+}
+
 :root {
     /* Celeste — escala principal */
     --teal-950: #053047;
@@ -65,18 +76,45 @@
     --bs-border-color: #e2ded4;
     --bs-link-color: #1276a8;
     --bs-link-hover-color: #08344d;
+
+    /* Tipografía: Lora autoalojada para todo el texto; Georgia como respaldo */
+    --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+    --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
 }
 
 /* ---------------------------- Base ------------------------------------- */
 
+html {
+    /* 18px: base más grande; escala todo lo que usa rem */
+    font-size: 18px;
+}
+
 body {
+    font-family: var(--font-body);
+    /* 600: instancia real de Lora; 550 era imperceptible a 16 px */
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
     background-color: var(--surface);
     color: var(--text);
 }
 
-h1, h2, h3, h4, h5, h6 {
-    color: var(--teal-900);
+/* Los controles de formulario no heredan la fuente en todos los navegadores */
+button,
+input,
+optgroup,
+select,
+textarea {
+    font-family: inherit;
     font-weight: 600;
+    font-variant-numeric: lining-nums;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--font-heading);
+    font-variant-numeric: lining-nums;
+    color: var(--teal-900);
+    font-weight: 700;
 }
 
 a {
@@ -106,7 +144,7 @@ a:focus {
 
 .btn {
     border-radius: var(--radius);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .btn-primary {
@@ -192,6 +230,8 @@ a:focus {
     border-color: var(--border-strong);
     border-radius: var(--radius);
     color: var(--text);
+    /* Bootstrap fija 400 en los selectores; se iguala al resto del texto */
+    font-weight: 600;
 }
 
 .form-control:focus,
@@ -202,7 +242,7 @@ a:focus {
 
 .form-label {
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .form-text {
@@ -239,7 +279,7 @@ a:focus {
 .table thead th {
     background-color: var(--teal-100);
     color: var(--teal-900);
-    font-weight: 600;
+    font-weight: 700;
     border-bottom: 2px solid var(--teal-600);
     white-space: nowrap;
 }
@@ -377,7 +417,7 @@ a:focus {
 
 .modal-header .modal-title {
     color: var(--teal-900);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* --------------------------- Navegación por pestañas -------------------- */
@@ -443,6 +483,152 @@ a:focus {
     --fc-button-active-border-color: var(--teal-900);
 }
 
+/* ==========================================================================
+   Microinteracciones
+   --------------------------------------------------------------------------
+   Crecimiento suave de iconos y etiquetas al interactuar. Es deliberadamente
+   discreto (entre 3 % y 22 %) para dar vida sin distraer ni mover el diseño.
+   ========================================================================== */
+
+:root {
+    --ui-grow-text: 1.05;
+    --ui-grow-speed: 0.22s;
+}
+
+/* Menú lateral: el icono y el texto crecen juntos */
+.sidebar .nav-link i,
+.sidebar .nav-link span {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.sidebar .nav-link:hover i,
+.sidebar .nav-link:focus-visible i {
+    transform: scale(1.22);
+}
+
+.sidebar .nav-link:hover span,
+.sidebar .nav-link:focus-visible span {
+    transform: scale(var(--ui-grow-text)) translateX(2px);
+    transform-origin: left center;
+}
+
+/* Cerrar sesión: se desliza hacia la salida además de crecer */
+.sidebar-footer .nav-link:hover i,
+.sidebar-footer .nav-link:focus-visible i {
+    transform: translateX(4px) scale(1.06);
+}
+
+.sidebar-footer .nav-link:active i {
+    transform: translateX(6px) scale(0.94);
+}
+
+/* Botones y menús desplegables */
+.btn i,
+.dropdown-item i {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.btn:hover i,
+.btn:focus-visible i,
+.dropdown-item:hover i,
+.dropdown-item:focus-visible i {
+    transform: scale(1.18);
+}
+
+/* Accesos rápidos: icono, título y flecha */
+.list-group-item-action > i,
+.list-group-item-action .fw-semibold {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.list-group-item-action:hover > i:first-child,
+.list-group-item-action:focus-visible > i:first-child {
+    transform: scale(1.18);
+}
+
+.list-group-item-action .fw-semibold {
+    transform-origin: left center;
+}
+
+.list-group-item-action:hover .fw-semibold,
+.list-group-item-action:focus-visible .fw-semibold {
+    transform: scale(1.03);
+}
+
+.list-group-item-action .fa-chevron-right {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.list-group-item-action:hover .fa-chevron-right,
+.list-group-item-action:focus-visible .fa-chevron-right {
+    transform: translateX(4px);
+}
+
+/* Tarjetas enlazadas: se elevan y su icono principal crece */
+a > .card {
+    transition: transform var(--ui-grow-speed) ease, box-shadow var(--ui-grow-speed) ease;
+}
+
+a:hover > .card,
+a:focus-visible > .card {
+    transform: translateY(-3px);
+    box-shadow: 0 0.75rem 1.5rem rgba(5, 48, 71, 0.12) !important;
+}
+
+.card i.fa-2x {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.card:hover i.fa-2x {
+    transform: scale(1.1);
+}
+
+/* Títulos y cabeceras de tarjeta */
+h4 > i,
+h5 > i,
+h6 > i,
+.card-header h4 > i,
+.card-header h5 > i,
+.card-header h6 > i {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+h4:hover > i,
+h5:hover > i,
+h6:hover > i,
+.card-header h4:hover > i,
+.card-header h5:hover > i,
+.card-header h6:hover > i {
+    transform: scale(1.12);
+}
+
+/* Contadores y distintivos */
+.badge i {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.badge:hover i {
+    transform: scale(1.15);
+}
+
+/* Avatar de la barra superior */
+.top-navbar .user-avatar {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.top-navbar .user-info:hover .user-avatar {
+    transform: scale(1.08);
+}
+
+/* Botón de menú de la barra superior */
+.top-navbar .sidebar-toggle i {
+    transition: transform var(--ui-grow-speed) ease;
+}
+
+.top-navbar .sidebar-toggle:hover i {
+    transform: scale(1.12);
+}
+
 /* --------------------------- Accesibilidad ------------------------------ */
 
 .btn:focus-visible,
@@ -451,4 +637,59 @@ a:focus {
 .nav-link:focus-visible {
     outline: 2px solid var(--teal-700);
     outline-offset: 2px;
+}
+
+/* Con «reducir movimiento» activo se mantienen los estados, sin animación */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar .nav-link i,
+    .sidebar .nav-link span,
+    .btn i,
+    .dropdown-item i,
+    .list-group-item-action > i,
+    .list-group-item-action .fw-semibold,
+    a > .card,
+    .card i,
+    h4 > i,
+    h5 > i,
+    h6 > i,
+    .card-header h4 > i,
+    .card-header h5 > i,
+    .card-header h6 > i,
+    .badge i,
+    .top-navbar .user-avatar,
+    .top-navbar .sidebar-toggle i {
+        transition: none;
+    }
+
+    .sidebar .nav-link:hover i,
+    .sidebar .nav-link:focus-visible i,
+    .sidebar .nav-link:hover span,
+    .sidebar .nav-link:focus-visible span,
+    .sidebar-footer .nav-link:hover i,
+    .sidebar-footer .nav-link:focus-visible i,
+    .sidebar-footer .nav-link:active i,
+    .btn:hover i,
+    .btn:focus-visible i,
+    .dropdown-item:hover i,
+    .dropdown-item:focus-visible i,
+    .list-group-item-action:hover > i:first-child,
+    .list-group-item-action:focus-visible > i:first-child,
+    .list-group-item-action:hover .fw-semibold,
+    .list-group-item-action:focus-visible .fw-semibold,
+    .list-group-item-action:hover .fa-chevron-right,
+    .list-group-item-action:focus-visible .fa-chevron-right,
+    a:hover > .card,
+    a:focus-visible > .card,
+    .card:hover i.fa-2x,
+    h4:hover > i,
+    h5:hover > i,
+    h6:hover > i,
+    .card-header h4:hover > i,
+    .card-header h5:hover > i,
+    .card-header h6:hover > i,
+    .badge:hover i,
+    .top-navbar .user-info:hover .user-avatar,
+    .top-navbar .sidebar-toggle:hover i {
+        transform: none;
+    }
 }

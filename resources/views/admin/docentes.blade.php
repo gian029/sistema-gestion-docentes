@@ -87,7 +87,7 @@
     <!-- Tabla de docentes -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Usuarios / Docentes</h5>
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Docentes</h5>
             <span class="badge bg-secondary">{{ $docentes->total() }} registros</span>
         </div>
         <div class="card-body table-responsive">
@@ -261,6 +261,11 @@
                     </div>
                     <div class="modal-body">
                         <p class="text-muted">Nueva contraseña para <strong>{{ $docente->name }}</strong> ({{ $docente->email }})</p>
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Comunica esta contraseña al docente. Al ingresar, debe cambiarla en
+                            <strong>Mi Cuenta → Actualizar Contraseña</strong>.
+                        </div>
                         <div class="mb-3">
                             <label for="password-{{ $docente->codAcceso }}" class="form-label">Nueva contraseña</label>
                             <input type="password" class="form-control" id="password-{{ $docente->codAcceso }}" name="password" minlength="8" required autofocus>
