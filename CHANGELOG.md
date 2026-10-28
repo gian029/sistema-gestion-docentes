@@ -4,6 +4,13 @@ Registro de cambios. Cada entrada anota **fecha**, **qué cambió** y **qué hal
 
 ## [2026-10-28]
 
+### Tipografía: pantallas de autenticación a 18 px
+- `resources/views/layouts/guest.blade.php`: la base `html` pasa a **18 px**, igual que el portal y el login; registro, verificación y confirmación escalan sus etiquetas y campos con `rem`.
+- **Por qué:** eran las últimas pantallas con base de 16 px y el cambio se notaba al pasar del login al registro. Sin archivos ni dependencias nuevas.
+- Test: `tests/Feature/LayoutTest.php` verifica la base de 18 px en el layout guest.
+- **Hallazgo que cierra:** ninguno de la auditoría (ajuste tipográfico solicitado en revisión de interfaz).
+- **Resultado:** 30 passed / 140 aserciones; Pint PASS.
+
 ### Recuperación de contraseña asistida por el administrador
 - `resources/views/auth/login.blade.php`: «¿Olvidaste tu contraseña?» ya no enlaza al formulario de correo; despliega los pasos para contactar al administrador, recibir una contraseña temporal e ingresar con ella.
 - `resources/css/login.css`: estilos del desplegable y ajuste para pantallas de menos de 700 px de alto, para que el panel no se corte.

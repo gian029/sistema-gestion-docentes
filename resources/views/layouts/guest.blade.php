@@ -22,6 +22,11 @@
                 src: url('/fonts/lora/lora-latin-var.woff2') format('woff2');
             }
 
+            html {
+                /* 18px: misma base que el portal y el login */
+                font-size: 18px;
+            }
+
             html,
             body,
             button,

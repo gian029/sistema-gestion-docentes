@@ -88,6 +88,7 @@ test('theme uses self-hosted Lora for all text', function () {
     expect($guest)
         ->toContain('/fonts/lora/lora-latin-var.woff2')
         ->toContain("'Lora'")
+        ->toMatch('/html\s*\{[^}]*font-size:\s*18px/s')
         ->toMatch('/html,\s*body,\s*button,\s*input,\s*select,\s*textarea\s*\{[^}]*font-weight:\s*600/s')
         ->toMatch('/label\.font-medium\s*\{[^}]*font-weight:\s*600/s')
         ->toContain('@font-face')
