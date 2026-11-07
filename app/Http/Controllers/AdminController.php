@@ -74,15 +74,22 @@ class AdminController extends Controller
     {
         // Normaliza el código antes de validar para que un duplicado escrito
         // en minúsculas se detecte como error de validación y no como 500.
+        // El nombre se pasa a mayúsculas (respetando tildes y eñes) y se
+        // ajustan los espacios para que el formato sea el esperado.
+        $nombre = $request->input('name');
+
         $request->merge([
             'codAcceso' => strtoupper(trim((string) $request->input('codAcceso'))),
+            'name' => is_string($nombre) ? $this->normalizarNombre($nombre) : $nombre,
         ]);
 
         $validador = Validator::make($request->all(), [
             'codAcceso' => ['required', 'string', 'max:9', 'unique:acceso,codAcceso'],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:'.$this->patronNombre()],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:acceso,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.regex' => 'Usa el formato APELLIDO1 APELLIDO2, NOMBRES. Ejemplo: QUISPE ROJAS, MARÍA ELENA.',
         ]);
 
         if ($validador->fails()) {
@@ -98,7 +105,7 @@ class AdminController extends Controller
 
         $validated = $validador->validated();
         $codAcceso = $validated['codAcceso'];
-        [$apePaterno, $apeMaterno, $nombres] = $this->partirNombre($validated['name']);
+        [$apePaterno, $apeMaterno, $nombres] = $this->fraccionarNombre($validated['name']);
 
         // La cuenta de acceso y la ficha del docente son dos filas que deben
         // existir juntas: sin la fila en 'docentes' el docente no aparece en
@@ -130,34 +137,49 @@ class AdminController extends Controller
     }
 
     /**
+     * Deja el nombre en mayúsculas y con un solo espacio entre palabras.
+     *
+     * Se usa mb_strtoupper para conservar correctamente tildes, diéresis y
+     * eñes (por ejemplo «María» pasa a «MARÍA»).
+     */
+    private function normalizarNombre(string $nombre): string
+    {
+        $nombre = trim((string) preg_replace('/\s+/', ' ', $nombre));
+        $nombre = (string) preg_replace('/\s*,\s*/', ', ', $nombre);
+
+        return mb_strtoupper($nombre, 'UTF-8');
+    }
+
+    /**
+     * Patrón del formato obligatorio «APELLIDO1 APELLIDO2, NOMBRES».
+     *
+     * Admite dos o más apellidos (compuestos como «DE LA CRUZ GOMEZ»), solo
+     * letras españolas (incluidas Á É Í Ó Ú Ü Ñ) con apóstrofo o guion
+     * internos, coma seguida de un espacio y al menos un nombre.
+     */
+    private function patronNombre(): string
+    {
+        $palabra = "[A-ZÁÉÍÓÚÜÑ]+(?:['-][A-ZÁÉÍÓÚÜÑ]+)*";
+
+        return "/^{$palabra}(?: {$palabra})+, {$palabra}(?: {$palabra})*\$/u";
+    }
+
+    /**
      * Separa el nombre completo en los campos obligatorios de 'docentes'.
      *
-     * Acepta «APELLIDO1 APELLIDO2, NOMBRES» (formato sugerido) y, si no hay
-     * coma, toma las dos primeras palabras como apellidos.
+     * El formato ya está validado, así que el apellido paterno son todas las
+     * palabras anteriores a la coma menos la última (admite apellidos
+     * compuestos) y el materno es la última palabra.
      *
      * @return array{0: string, 1: string, 2: string}
      */
-    private function partirNombre(string $nombre): array
+    private function fraccionarNombre(string $nombre): array
     {
-        $nombre = trim((string) preg_replace('/\s+/', ' ', $nombre));
-
-        if (str_contains($nombre, ',')) {
-            [$apellidos, $nombres] = array_map('trim', explode(',', $nombre, 2));
-        } else {
-            $apellidos = $nombre;
-            $nombres = '';
-        }
+        [$apellidos, $nombres] = array_map('trim', explode(',', $nombre, 2));
 
         $partes = preg_split('/\s+/', $apellidos, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        $apePaterno = $partes[0] ?? $nombre;
-        $apeMaterno = $partes[1] ?? $apePaterno;
-
-        if ($nombres === '') {
-            $nombres = count($partes) > 2
-                ? implode(' ', array_slice($partes, 2))
-                : $nombre;
-        }
+        $apeMaterno = (string) array_pop($partes);
+        $apePaterno = implode(' ', $partes);
 
         return [$apePaterno, $apeMaterno, $nombres];
     }

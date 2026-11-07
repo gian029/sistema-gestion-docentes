@@ -2,6 +2,29 @@
 
 Registro de cambios. Cada entrada anota **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por título del hallazgo, no por número ni ruta).
 
+## [2026-11-07]
+
+### Panel de administración: formato obligatorio y mayúsculas en el nombre al crear docentes
+- `app/Http/Controllers/AdminController.php`: antes de validar, `store()` normaliza el nombre (espacios repetidos, coma con un solo espacio posterior y `mb_strtoupper`, que conserva tildes, diéresis y eñes). La regla `regex` exige el formato **APELLIDO1 APELLIDO2, NOMBRES**: dos o más apellidos antes de la coma (admite compuestos como «DE LA CRUZ GOMEZ»), solo letras españolas (Á É Í Ó Ú Ü Ñ con apóstrofo o guion internos), coma obligatoria y al menos un nombre. El mensaje de esa regla está en español: «Usa el formato APELLIDO1 APELLIDO2, NOMBRES. Ejemplo: QUISPE ROJAS, MARÍA ELENA.».
+- El antiguo `partirNombre()` se sustituye por `fraccionarNombre()`: el apellido paterno son todas las palabras anteriores a la coma menos la última, el materno es la última palabra y los nombres son lo que sigue a la coma. Así «DE LA CRUZ GOMEZ, JUAN MANUEL» se guarda como `DE LA CRUZ` / `GOMEZ` / `JUAN MANUEL`. La copia de la lógica antigua de la migración de reparación no se toca.
+- `resources/views/admin/docentes.blade.php`: el campo «Apellidos y nombres» se convierte a mayúsculas mientras se escribe o se pega (también al recuperar `old('name')` tras un error) y muestra la ayuda «Ejemplo: QUISPE ROJAS, MARÍA ELENA».
+- Test: `tests/Feature/AdminStoreTest.php` comprueba que un nombre en minúsculas se guarda en mayúsculas en `acceso` y `docentes`, el reparto de apellidos compuestos y el rechazo con mensaje visible de nombres sin coma, con un solo apellido, con números o sin nombres. Se retira la prueba que aceptaba nombres sin coma porque ese formato deja de ser válido.
+- **Hallazgo que cierra:** ninguno de la auditoría (validación solicitada en revisión funcional).
+- **Resultado:** 55 passed / 286 aserciones; Pint PASS (110 archivos). Sin cambios estructurales.
+
+### Perfil: el docente ve su nombre bloqueado; solo el administrador puede cambiarlo
+- `resources/views/profile/partials/update-profile-information-form.blade.php`: para el rol D el campo «Nombre» se muestra con candado, fondo atenuado, atributo `readonly` y la nota «Solo el administrador puede modificar este nombre.»; el foco inicial pasa al correo. El nombre sigue visible pero no se puede editar.
+- `app/Http/Requests/ProfileUpdateRequest.php`: para docentes la regla de `name` no se aplica, así que `$request->validated()` nunca incluye el nombre y una petición manipulada tampoco puede cambiarlo. Los roles administrador y usuario conservan la edición de su nombre.
+- Test: `tests/Feature/ProfileTest.php` comprueba que el docente ve el nombre bloqueado y el aviso, que un PATCH con otro nombre lo ignora (aunque el correo sí se actualiza) y que un administrador sigue pudiendo modificar el suyo.
+- **Hallazgo que cierra:** ninguno de la auditoría (restricción de edición solicitada en revisión funcional).
+- **Resultado:** 57 passed / 299 aserciones; Pint PASS (110 archivos). Sin cambios estructurales.
+
+### Perfil: mensajes de validación de contraseña en español
+- `app/Http/Controllers/Auth/PasswordController.php`: la validación del formulario «Actualizar Contraseña» recibe mensajes propios en español para la contraseña actual (obligatoria o incorrecta), la nueva contraseña (obligatoria, mínimo de caracteres y confirmación distinta). Antes se mostraba «The password field must be at least 8 characters.», el texto por defecto de Laravel en inglés.
+- Test: `tests/Feature/Auth/PasswordUpdateTest.php` comprueba que los errores se muestran en español, incluido el mínimo de 8 caracteres.
+- **Hallazgo que cierra:** ninguno de la auditoría (traducción solicitada en revisión de interfaz).
+- **Resultado:** 58 passed / 305 aserciones; Pint PASS (110 archivos). Sin cambios estructurales.
+
 ## [2026-11-04]
 
 ### Panel de administración: crear un docente guarda también su ficha en `docentes`

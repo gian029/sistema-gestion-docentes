@@ -9,9 +9,21 @@
                 @method('patch')
 
                 <div class="col-12">
-                    <label for="name" class="form-label">Nombre</label>
-                    <input id="name" name="name" type="text" class="form-control @error('name') is-invalid @enderror"
-                           value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
+                    <label for="name" class="form-label">
+                        Nombre
+                        @if ($user->esDocente())
+                            <i class="fas fa-lock ms-1 text-secondary" aria-hidden="true"></i>
+                        @endif
+                    </label>
+                    <input id="name" name="name" type="text"
+                           class="form-control @if ($user->esDocente()) bg-light @endif @error('name') is-invalid @enderror"
+                           value="{{ old('name', $user->name) }}" required autocomplete="name"
+                           @if ($user->esDocente()) readonly aria-describedby="nameHelp" @else autofocus @endif>
+                    @if ($user->esDocente())
+                        <div id="nameHelp" class="form-text">
+                            <i class="fas fa-lock me-1" aria-hidden="true"></i>Solo el administrador puede modificar este nombre.
+                        </div>
+                    @endif
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -20,7 +32,8 @@
                 <div class="col-12">
                     <label for="email" class="form-label">Email</label>
                     <input id="email" name="email" type="email" class="form-control @error('email') is-invalid @enderror"
-                           value="{{ old('email', $user->email) }}" required autocomplete="username">
+                           value="{{ old('email', $user->email) }}" required autocomplete="username"
+                           @if ($user->esDocente()) autofocus @endif>
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

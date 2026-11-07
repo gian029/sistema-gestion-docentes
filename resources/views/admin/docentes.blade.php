@@ -157,6 +157,7 @@
                     <div class="mb-3">
                         <label for="name" class="form-label">Apellidos y nombres (APELLIDO1 APELLIDO2, NOMBRES)</label>
                         <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required>
+                        <div class="form-text">Ejemplo: QUISPE ROJAS, MARÍA ELENA. Se escribe automáticamente en mayúsculas.</div>
                         @error('name')
                             <div class="text-danger small mt-1">{{ $message }}</div>
                         @enderror
@@ -193,6 +194,26 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // El nombre de los docentes se escribe siempre en mayúsculas, también
+        // al pegar texto o al recuperar el valor tras un error de validación.
+        const campoNombre = document.getElementById('name');
+        if (campoNombre) {
+            const pasarAMayusculas = function () {
+                const inicio = campoNombre.selectionStart;
+                const fin = campoNombre.selectionEnd;
+
+                campoNombre.value = campoNombre.value.toUpperCase();
+
+                // Devuelve el cursor a donde estaba para no interrumpir la escritura.
+                if (inicio !== null && fin !== null) {
+                    campoNombre.setSelectionRange(inicio, fin);
+                }
+            };
+
+            campoNombre.value = campoNombre.value.toUpperCase();
+            campoNombre.addEventListener('input', pasarAMayusculas);
+        }
+
         // Si la validación del formulario de creación falló, se vuelve a abrir
         // el modal para que el error no pase desapercibido.
         @if ($errors->any())

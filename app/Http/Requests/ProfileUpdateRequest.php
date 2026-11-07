@@ -12,12 +12,15 @@ class ProfileUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
+     * El nombre de un docente solo lo puede cambiar el administrador, así que
+     * para el rol 'D' ni siquiera se valida: al no formar parte de los datos
+     * validados, una petición manipulada tampoco puede modificarlo.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        $reglas = [
             'email' => [
                 'required',
                 'string',
@@ -27,5 +30,11 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(Acceso::class)->ignore($this->user()->codAcceso, 'codAcceso'),
             ],
         ];
+
+        if (! $this->user()->esDocente()) {
+            $reglas['name'] = ['required', 'string', 'max:255'];
+        }
+
+        return $reglas;
     }
 }

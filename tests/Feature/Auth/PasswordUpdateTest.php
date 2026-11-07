@@ -38,3 +38,33 @@ test('correct password must be provided to update password', function () {
         ->assertSessionHasErrorsIn('updatePassword', 'current_password')
         ->assertRedirect('/profile');
 });
+
+test('los errores de actualización de contraseña se muestran en español', function () {
+    $user = Acceso::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->from('/profile')
+        ->put('/password', [
+            'current_password' => 'wrong-password',
+            'password' => 'corta',
+            'password_confirmation' => 'otra-distinta',
+        ])
+        ->assertSessionHasErrorsIn('updatePassword', [
+            'current_password' => 'La contraseña actual no es correcta.',
+            'password' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+        ]);
+
+    $this
+        ->actingAs($user)
+        ->from('/profile')
+        ->put('/password', [
+            'current_password' => '',
+            'password' => '',
+            'password_confirmation' => '',
+        ])
+        ->assertSessionHasErrorsIn('updatePassword', [
+            'current_password' => 'Ingresa tu contraseña actual.',
+            'password' => 'Ingresa una nueva contraseña.',
+        ]);
+});

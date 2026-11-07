@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Acceso;
-use App\Models\Docente;
 use Illuminate\Support\Facades\Hash;
 
 test('crear un docente guarda la cuenta de acceso y su ficha en docentes', function () {
@@ -47,27 +46,92 @@ test('crear un docente guarda la cuenta de acceso y su ficha en docentes', funct
         ->assertSee('PEREZ QUISPE, JUAN LUIS');
 });
 
-test('un nombre sin coma también completa los campos obligatorios de docentes', function () {
+test('un nombre en minúsculas se guarda en mayúsculas en acceso y docentes', function () {
     $admin = Acceso::factory()->create(['rol' => 'A']);
 
     $this
         ->actingAs($admin)
         ->post('/admin/docentes', [
             'codAcceso' => 'D00000021',
-            'name' => 'Gianfranco Oré',
-            'email' => 'gianfranco.ore@test.com',
+            'name' => 'perez   quispe,  juan luis',
+            'email' => 'juan.quispe@test.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])
-        ->assertRedirect(route('admin.docentes'));
+        ->assertRedirect(route('admin.docentes'))
+        ->assertSessionHasNoErrors();
 
-    $docente = Docente::where('codDocente_fk', 'D00000021')->first();
+    $this->assertDatabaseHas('acceso', [
+        'codAcceso' => 'D00000021',
+        'name' => 'PEREZ QUISPE, JUAN LUIS',
+    ]);
 
-    expect($docente)->not->toBeNull()
-        ->and($docente->apePaterno)->not->toBe('')
-        ->and($docente->apeMaterno)->not->toBe('')
-        ->and($docente->nombres)->not->toBe('');
+    $this->assertDatabaseHas('docentes', [
+        'codDocente_fk' => 'D00000021',
+        'apePaterno' => 'PEREZ',
+        'apeMaterno' => 'QUISPE',
+        'nombres' => 'JUAN LUIS',
+    ]);
 });
+
+test('un apellido compuesto se reparte entre paterno y materno', function () {
+    $admin = Acceso::factory()->create(['rol' => 'A']);
+
+    $this
+        ->actingAs($admin)
+        ->post('/admin/docentes', [
+            'codAcceso' => 'D00000022',
+            'name' => 'de la cruz gomez, juan manuel',
+            'email' => 'juan.cruz@test.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+        ->assertRedirect(route('admin.docentes'))
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('acceso', ['name' => 'DE LA CRUZ GOMEZ, JUAN MANUEL']);
+
+    $this->assertDatabaseHas('docentes', [
+        'codDocente_fk' => 'D00000022',
+        'apePaterno' => 'DE LA CRUZ',
+        'apeMaterno' => 'GOMEZ',
+        'nombres' => 'JUAN MANUEL',
+    ]);
+});
+
+test('un nombre con formato inválido se rechaza sin crear filas', function (string $nombre, string $codigo) {
+    $admin = Acceso::factory()->create(['rol' => 'A']);
+
+    $this
+        ->actingAs($admin)
+        ->from('/admin')
+        ->post('/admin/docentes', [
+            'codAcceso' => $codigo,
+            'name' => $nombre,
+            'email' => 'invalido.'.strtolower($codigo).'@test.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+        ->assertRedirect('/admin')
+        ->assertSessionHasErrors([
+            'name' => 'Usa el formato APELLIDO1 APELLIDO2, NOMBRES. Ejemplo: QUISPE ROJAS, MARÍA ELENA.',
+        ]);
+
+    $this->assertDatabaseMissing('acceso', ['codAcceso' => $codigo]);
+    $this->assertDatabaseMissing('docentes', ['codDocente_fk' => $codigo]);
+
+    // El mensaje del formato debe verse en el panel, dentro del modal reabierto.
+    $this
+        ->actingAs($admin)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Usa el formato APELLIDO1 APELLIDO2, NOMBRES.');
+})->with([
+    'sin coma' => ['PEREZ QUISPE JUAN LUIS', 'D00000030'],
+    'un solo apellido' => ['PEREZ, JUAN LUIS', 'D00000031'],
+    'con números' => ['PEREZ2 QUISPE, JUAN LUIS', 'D00000032'],
+    'sin nombres' => ['PEREZ QUISPE,', 'D00000033'],
+]);
 
 test('un correo repetido se rechaza y el motivo queda visible en el panel', function () {
     $admin = Acceso::factory()->create(['rol' => 'A']);
