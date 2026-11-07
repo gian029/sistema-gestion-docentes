@@ -23,8 +23,8 @@
             }
 
             html {
-                /* 18px: misma base que el portal y el login */
-                font-size: 18px;
+                /* 90 % ≈ 14,4 px: misma escala que el portal y el login */
+                font-size: 90%;
             }
 
             html,

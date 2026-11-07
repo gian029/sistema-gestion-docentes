@@ -36,7 +36,7 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: min(250px, 85vw);
+            width: min(200px, 68vw);
             height: 100vh;
             background-color: #053047;
             color: #fff;
@@ -48,7 +48,7 @@
         }
 
         body.sidebar-collapsed .sidebar {
-            transform: translateX(-250px);
+            transform: translateX(-200px);
         }
 
         .sidebar .logo {
@@ -108,7 +108,7 @@
         }
 
         .sidebar .nav-link i {
-            width: 20px;
+            width: 16px;
             text-align: center;
         }
 
@@ -123,8 +123,8 @@
             position: absolute;
             top: 0.6rem;
             right: 0.6rem;
-            width: 44px;
-            height: 44px;
+            width: 36px;
+            height: 36px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -154,7 +154,7 @@
 
         /* Main Content */
         .main-content {
-            margin-left: 250px;
+            margin-left: 200px;
             min-height: 100vh;
             transition: margin-left 0.3s ease;
         }
@@ -186,22 +186,31 @@
         .top-navbar .user-name {
             font-weight: 600;
             color: #333;
-            white-space: nowrap;
+            max-width: 224px;
+            line-height: 1.2;
+            text-align: right;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
             overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 200px;
+            overflow-wrap: anywhere;
         }
 
         .top-navbar .user-avatar {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
             border-radius: 50%;
-            background-color: #1276a8;
-            color: #fff;
+            background-image: linear-gradient(135deg, var(--teal-100), var(--teal-300));
+            color: var(--teal-900);
+            border: 1px solid var(--teal-300);
+            box-shadow: var(--shadow-sm);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.02em;
         }
 
         /* Content Area */
@@ -385,6 +394,12 @@
 
     <!-- Main Content -->
     <div class="main-content">
+        @php
+            // Iniciales para el avatar: dos primeras palabras del nombre.
+            $partesNombre = preg_split('/[\s,]+/u', trim((string) Auth::user()->name), -1, PREG_SPLIT_NO_EMPTY);
+            $iniciales = mb_strtoupper(mb_substr($partesNombre[0] ?? '', 0, 1).mb_substr($partesNombre[1] ?? '', 0, 1));
+        @endphp
+
         <!-- Top Navbar -->
         <header class="top-navbar">
             <button class="sidebar-toggle" id="sidebarToggle" title="Panel lateral">
@@ -393,10 +408,8 @@
 
             <div class="ms-auto">
                 <div class="user-info">
-                    <span class="text-muted user-name">{{ Auth::user()->name }}</span>
-                    <div class="user-avatar">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </div>
+                    <span class="text-muted user-name" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</span>
+                    <div class="user-avatar" title="{{ Auth::user()->name }}" aria-label="Cuenta de {{ Auth::user()->name }}" role="img">{{ $iniciales }}</div>
                 </div>
             </div>
         </header>
@@ -411,7 +424,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- AlertifyJS 1.14.0 -->
-    <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/alertify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/alertify.min.js"></script>
 
     <script>
         // Sidebar Toggle: colapsa/expande en todas las resoluciones.

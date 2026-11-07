@@ -23,15 +23,15 @@
                     <h4 class="mb-1" id="docenteNombre">-</h4>
                     <p class="text-muted mb-2">DNI: <strong id="docenteDni">-</strong></p>
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-primary btn-sm" id="btnActualizar">
-                            <i class="fas fa-sync-alt me-1"></i>Actualizar
-                        </button>
                         <a href="{{ route('export.informacion.pdf') }}" class="btn btn-danger btn-sm">
                             <i class="fas fa-file-pdf me-1"></i>Generar PDF
                         </a>
                         <a href="{{ route('export.informacion.excel') }}" class="btn btn-primary btn-sm">
                             <i class="fas fa-file-excel me-1"></i>Excel
                         </a>
+                        <button type="button" class="btn btn-primary btn-sm" id="btnGuardar">
+                            <i class="fas fa-save me-1"></i>Guardar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -651,6 +651,51 @@
     let contadorFormacion = 0;
     let datosFamiliares = [];
 
+    /**
+     * Reduce la foto a un máximo de 600 px por lado y la devuelve como data URL JPEG.
+     */
+    function redimensionarFoto(file) {
+        return new Promise(function(resolve, reject) {
+            const reader = new FileReader();
+            reader.onerror = function() {
+                reject(new Error('No se pudo leer el archivo.'));
+            };
+            reader.onload = function(e) {
+                const imagen = new Image();
+                imagen.onerror = function() {
+                    reject(new Error('El archivo no es una imagen válida.'));
+                };
+                imagen.onload = function() {
+                    const maximo = 600;
+                    const escala = Math.min(1, maximo / Math.max(imagen.width, imagen.height));
+                    const lienzo = document.createElement('canvas');
+                    lienzo.width = Math.round(imagen.width * escala);
+                    lienzo.height = Math.round(imagen.height * escala);
+                    lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+                    resolve(lienzo.toDataURL('image/jpeg', 0.85));
+                };
+                imagen.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function aplicarFoto(dataUrl) {
+        const imagen = document.getElementById('fotoDocenteImg');
+        const marcador = document.getElementById('fotoDocentePlaceholder');
+
+        if (!dataUrl) {
+            imagen.removeAttribute('src');
+            imagen.style.display = 'none';
+            marcador.style.display = 'block';
+            return;
+        }
+
+        imagen.src = dataUrl;
+        imagen.style.display = 'block';
+        marcador.style.display = 'none';
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         cargarInformacion();
 
@@ -659,22 +704,42 @@
         });
 
         document.getElementById('fotoDocenteInput').addEventListener('change', function() {
-            const file = this.files[0];
+            const input = this;
+            const file = input.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('fotoDocenteImg').src = e.target.result;
-                document.getElementById('fotoDocenteImg').style.display = 'block';
-                document.getElementById('fotoDocentePlaceholder').style.display = 'none';
-                try {
-                    localStorage.setItem('fotoDocente', e.target.result);
-                } catch (err) {
-                    console.warn('No se pudo guardar la foto en localStorage:', err);
-                }
-                alertify.success('Foto del docente actualizada');
-            };
-            reader.readAsDataURL(file);
-            this.value = '';
+
+            redimensionarFoto(file)
+                .then(function(dataUrl) {
+                    aplicarFoto(dataUrl);
+                    return fetch('{{ route('informacion.foto.update') }}', {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': window.csrfToken
+                        },
+                        body: JSON.stringify({ foto: dataUrl })
+                    });
+                })
+                .then(async function(response) {
+                    const data = await response.json();
+                    if (response.status === 422) {
+                        const mensajes = Object.values(data.errors || {}).flat();
+                        mensajes.forEach(function(msg) { alertify.error(msg); });
+                        return;
+                    }
+                    if (!response.ok) {
+                        alertify.error('No se pudo guardar la foto: ' + (data.message || 'Error desconocido'));
+                        return;
+                    }
+                    alertify.success(data.message || 'Foto guardada correctamente');
+                })
+                .catch(function(error) {
+                    alertify.error('Error al guardar la foto: ' + error.message);
+                })
+                .finally(function() {
+                    input.value = '';
+                });
         });
 
         document.querySelectorAll('input[name="tieneVehiculo"]').forEach(radio => {
@@ -734,7 +799,7 @@
             cargarDistritos('distritoDomicilio', this.value);
         });
 
-        document.getElementById('btnActualizar').addEventListener('click', function() {
+        document.getElementById('btnGuardar').addEventListener('click', function() {
             const payload = {
                 sexo: document.getElementById('sexo').value,
                 fechaNacimiento: document.getElementById('fechaNacimiento').value,
@@ -1018,12 +1083,6 @@
     });
 
     function cargarInformacion() {
-        const fotoGuardada = localStorage.getItem('fotoDocente');
-        if (fotoGuardada) {
-            document.getElementById('fotoDocenteImg').src = fotoGuardada;
-            document.getElementById('fotoDocenteImg').style.display = 'block';
-            document.getElementById('fotoDocentePlaceholder').style.display = 'none';
-        }
         fetch('{{ route('informacion.api') }}')
             .then(function(response) {
                 if (!response.ok) {
@@ -1049,6 +1108,7 @@
         if (!dp) return;
         document.getElementById('docenteNombre').textContent = dp.nombre || '-';
         document.getElementById('docenteDni').textContent = dp.dni || '-';
+        aplicarFoto(dp.foto);
     }
 
     function renderizarDatosPersonales(dp) {

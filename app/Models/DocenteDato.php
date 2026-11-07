@@ -26,6 +26,7 @@ class DocenteDato extends Model
         'fechaMatrimonio',
         'grupoSanguineo',
         'lugarNacimiento',
+        'foto',
     ];
 
     protected $casts = [

@@ -136,6 +136,33 @@ class InformacionController extends Controller
         return response()->json(['message' => 'Datos personales actualizados correctamente.']);
     }
 
+    public function updateFoto(Request $request): JsonResponse
+    {
+        $docente = $this->docenteAutenticado();
+
+        if (! $docente) {
+            return response()->json(['message' => 'No se encontró el docente autenticado.'], 404);
+        }
+
+        $validated = $request->validate([
+            'foto' => [
+                'required',
+                'string',
+                'max:1000000',
+                'regex:/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/',
+            ],
+        ], [
+            'foto.regex' => 'La foto debe ser una imagen PNG, JPG o WEBP válida.',
+        ]);
+
+        $docente->datos()->updateOrCreate(
+            ['codDocente_fk' => $docente->codDocente_fk],
+            ['foto' => $validated['foto']]
+        );
+
+        return response()->json(['message' => 'Foto guardada correctamente.']);
+    }
+
     public function storeDomicilio(Request $request): JsonResponse
     {
         $docente = $this->docenteAutenticado();
@@ -259,6 +286,7 @@ class InformacionController extends Controller
             'grupoSanguineo' => $d->datos?->grupoSanguineo,
             'email' => $d->email,
             'lugarNacimiento' => $d->datos?->lugarNacimiento,
+            'foto' => $d->datos?->foto,
         ];
     }
 }

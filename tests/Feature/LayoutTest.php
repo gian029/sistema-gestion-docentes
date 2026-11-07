@@ -48,7 +48,7 @@ test('theme uses self-hosted Lora for all text', function () {
     expect($theme)
         ->toContain("--font-body: 'Lora'")
         ->toContain("--font-heading: 'Lora'")
-        ->toMatch('/html\s*\{[^}]*font-size:\s*18px/s')
+        ->toMatch('/html\s*\{[^}]*font-size:\s*90%/s')
         ->toContain('font-family: var(--font-body)')
         ->toContain('font-family: var(--font-heading)')
         ->toMatch('/body\s*\{[^}]*font-weight:\s*600/s')
@@ -74,10 +74,10 @@ test('theme uses self-hosted Lora for all text', function () {
         ->toContain('font-family: inherit')
         ->toContain('@font-face')
         ->toMatch('/body\s*\{[^}]*font-weight:\s*600/s')
-        ->toMatch('/body\s*\{[^}]*font-size:\s*18px/s')
-        ->toMatch('/\.login-title h1\s*\{[^}]*font-size:\s*25px/s')
-        ->toMatch('/\.form-input\s*\{[^}]*font-size:\s*18px/s')
-        ->toMatch('/\.login-button\s*\{[^}]*font-size:\s*18px/s')
+        ->toMatch('/body\s*\{[^}]*font-size:\s*14\.4px/s')
+        ->toMatch('/\.login-title h1\s*\{[^}]*font-size:\s*20px/s')
+        ->toMatch('/\.form-input\s*\{[^}]*font-size:\s*14\.4px/s')
+        ->toMatch('/\.login-button\s*\{[^}]*font-size:\s*14\.4px/s')
         ->toMatch('/\.login-button\s*\{[^}]*font-weight:\s*600/s')
         ->toMatch('/body\s*\{[^}]*font-variant-numeric:\s*lining-nums/s');
 
@@ -88,7 +88,7 @@ test('theme uses self-hosted Lora for all text', function () {
     expect($guest)
         ->toContain('/fonts/lora/lora-latin-var.woff2')
         ->toContain("'Lora'")
-        ->toMatch('/html\s*\{[^}]*font-size:\s*18px/s')
+        ->toMatch('/html\s*\{[^}]*font-size:\s*90%/s')
         ->toMatch('/html,\s*body,\s*button,\s*input,\s*select,\s*textarea\s*\{[^}]*font-weight:\s*600/s')
         ->toMatch('/label\.font-medium\s*\{[^}]*font-weight:\s*600/s')
         ->toContain('@font-face')
@@ -112,4 +112,64 @@ test('login page preloads the Lora font', function () {
         ->assertOk()
         ->assertSee('rel="preload"', false)
         ->assertSee('/fonts/lora/lora-latin-var.woff2', false);
+});
+
+test('the login card stays vertically centered on short windows', function () {
+    $login = file_get_contents(resource_path('css/login.css'));
+
+    expect($login)
+        ->toMatch('/\.login-page\s*\{[^}]*align-items:\s*center/s')
+        ->not->toContain('max-height: 700px')
+        ->not->toContain('align-items: flex-start');
+});
+
+test('layout loads AlertifyJS from the build path of the CDN', function () {
+    $user = Acceso::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->get('/profile')
+        ->assertOk()
+        ->assertSee('alertifyjs@1.14.0/build/alertify.min.js', false)
+        ->assertDontSee('alertifyjs@1.14.0/alertify.min.js', false);
+});
+
+test('the top bar shows the full name and two initials in the avatar', function () {
+    $user = Acceso::factory()->create(['name' => 'Ana Torres']);
+
+    $this
+        ->actingAs($user)
+        ->get('/profile')
+        ->assertOk()
+        ->assertSee('title="Ana Torres">Ana Torres</span>', false)
+        ->assertSee('aria-label="Cuenta de Ana Torres"', false)
+        ->assertSee('role="img">AT</div>', false);
+});
+
+test('the interface is scaled to 80 percent of its previous default size', function () {
+    $theme = file_get_contents(resource_path('css/custom.css'));
+    $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+    $login = file_get_contents(resource_path('css/login.css'));
+
+    expect($theme)->toMatch('/html\s*\{[^}]*font-size:\s*90%/s');
+
+    expect($layout)
+        ->toContain('width: min(200px, 68vw)')
+        ->toContain('margin-left: 200px')
+        ->toContain('transform: translateX(-200px)');
+
+    expect($login)
+        ->toMatch('/body\s*\{[^}]*font-size:\s*14\.4px/s')
+        ->toContain('width: min(304px, calc(100% - 1.6rem))');
+});
+
+test('the top bar name wraps to two lines and the avatar uses the theme gradient', function () {
+    $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+
+    expect($layout)
+        ->toContain('-webkit-line-clamp: 2')
+        ->toContain('linear-gradient(135deg, var(--teal-100), var(--teal-300))')
+        ->toContain('max-width: 224px')
+        ->toContain('width: 32px')
+        ->toContain('height: 32px');
 });

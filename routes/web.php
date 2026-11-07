@@ -57,6 +57,7 @@ Route::middleware(['auth', 'docente'])->group(function () {
 
     // FASE 5 - Actualización de datos personales del docente
     Route::put('/api/informacion/datos', [InformacionController::class, 'updateDatos'])->name('informacion.datos.update');
+    Route::put('/api/informacion/foto', [InformacionController::class, 'updateFoto'])->name('informacion.foto.update');
 
     // FASE 4/5 - CRUD persistente de Información Docente
     Route::post('/api/informacion/familiares', [InformacionController::class, 'storeFamiliar'])->name('informacion.familiar.store');
@@ -79,6 +80,7 @@ Route::middleware(['auth', 'docente'])->group(function () {
 // FASE 7 - Panel de administración: gestión de cuentas de docentes (solo ADMIN)
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.docentes');
+    Route::get('/admin/docentes/lista', [AdminController::class, 'lista'])->name('admin.docentes.lista');
     Route::post('/admin/docentes', [AdminController::class, 'store'])->name('admin.docentes.store');
     Route::patch('/admin/docentes/{docente}/toggle', [AdminController::class, 'toggle'])->name('admin.docentes.toggle');
     Route::post('/admin/docentes/{docente}/reset', [AdminController::class, 'reset'])->name('admin.docentes.reset');

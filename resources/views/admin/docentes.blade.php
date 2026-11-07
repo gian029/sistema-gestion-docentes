@@ -11,6 +11,14 @@
     </div>
 </div>
 
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-1"></i>
+            No se pudo crear la cuenta de docente. Revisa los campos marcados en el formulario.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    @endif
+
     @if (session('status'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="fas fa-check-circle me-1"></i>{{ session('status') }}
@@ -18,65 +26,42 @@
         </div>
     @endif
 
-    <!-- Filtros -->
-    <form action="{{ route('admin.docentes') }}" method="GET" class="row g-2 align-items-center mb-4">
-        <div class="col-md-5">
-            <div class="input-group">
-                <span class="input-group-text"><i class="fas fa-search"></i></span>
-                <input type="text" class="form-control" name="search" value="{{ $search }}" placeholder="Buscar por nombre o correo...">
-                @if ($search !== '')
-                    <a href="{{ route('admin.docentes') }}" class="btn btn-outline-secondary" title="Limpiar búsqueda"><i class="fas fa-times"></i></a>
-                @endif
-            </div>
-        </div>
-        <div class="col-md-3">
-            <select class="form-select" name="estado">
-                <option value="todos" {{ $estado === 'todos' ? 'selected' : '' }}>Todos los estados</option>
-                <option value="activos" {{ $estado === 'activos' ? 'selected' : '' }}>Solo activos</option>
-                <option value="desactivados" {{ $estado === 'desactivados' ? 'selected' : '' }}>Solo desactivados</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
-        </div>
-    </form>
-
-    <!-- Tarjetas resumen -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
-                        <i class="fas fa-chalkboard-teacher fa-2x text-primary"></i>
+    <!-- Resumen compacto -->
+    <div class="row row-cols-1 row-cols-md-3 g-2 mb-3">
+        <div class="col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center py-2 px-3">
+                    <div class="bg-primary bg-opacity-10 rounded-3 p-2 me-2">
+                        <i class="fas fa-chalkboard-teacher fa-lg text-primary"></i>
                     </div>
-                    <div>
-                        <h5 class="card-title mb-0">{{ ($totales['activos'] ?? collect())->count() + ($totales['desactivados'] ?? collect())->count() }}</h5>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <span class="fw-bold lh-1">{{ ($totales['activos'] ?? collect())->count() + ($totales['desactivados'] ?? collect())->count() }}</span>
                         <span class="text-muted small">Docentes registrados</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-success bg-opacity-10 rounded-3 p-3 me-3">
-                        <i class="fas fa-user-check fa-2x text-success"></i>
+        <div class="col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center py-2 px-3">
+                    <div class="bg-success bg-opacity-10 rounded-3 p-2 me-2">
+                        <i class="fas fa-user-check fa-lg text-success"></i>
                     </div>
-                    <div>
-                        <h5 class="card-title mb-0">{{ ($totales['activos'] ?? collect())->count() }}</h5>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <span class="fw-bold lh-1">{{ ($totales['activos'] ?? collect())->count() }}</span>
                         <span class="text-muted small">Cuentas activas</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-danger bg-opacity-10 rounded-3 p-3 me-3">
-                        <i class="fas fa-user-slash fa-2x text-danger"></i>
+        <div class="col">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center py-2 px-3">
+                    <div class="bg-danger bg-opacity-10 rounded-3 p-2 me-2">
+                        <i class="fas fa-user-slash fa-lg text-danger"></i>
                     </div>
-                    <div>
-                        <h5 class="card-title mb-0">{{ ($totales['desactivados'] ?? collect())->count() }}</h5>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <span class="fw-bold lh-1">{{ ($totales['desactivados'] ?? collect())->count() }}</span>
                         <span class="text-muted small">Cuentas desactivadas</span>
                     </div>
                 </div>
@@ -84,76 +69,32 @@
         </div>
     </div>
 
-    <!-- Tabla de docentes -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Docentes</h5>
-            <span class="badge bg-secondary">{{ $docentes->total() }} registros</span>
+    <!-- Filtros de la lista de docentes -->
+    <form action="{{ route('admin.docentes') }}" method="GET" id="formFiltrosDocentes" class="row g-2 align-items-center mb-3" role="search">
+        <div class="col-12 col-md-5 col-lg-4">
+            <div class="input-group">
+                <button type="submit" class="input-group-text" title="Buscar" aria-label="Buscar"><i class="fas fa-search"></i></button>
+                <input type="text" class="form-control" id="busquedaDocentes" name="search" value="{{ $search }}" placeholder="Buscar por nombre o correo..." autocomplete="off">
+                <button type="button" @class(['btn', 'btn-outline-secondary', 'd-none' => $search === '']) id="btnLimpiarBusqueda" title="Borrar búsqueda" aria-label="Borrar búsqueda"><i class="fas fa-times"></i></button>
+            </div>
         </div>
-        <div class="card-body table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Código</th>
-                        <th>Nombre</th>
-                        <th>Email</th>
-                        <th>Estado</th>
-                        <th>Registrado</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($docentes as $docente)
-                        <tr>
-                            <td>{{ $docentes->firstItem() + $loop->index }}</td>
-                            <td class="fw-semibold"><span class="badge bg-dark">{{ $docente->codAcceso }}</span></td>
-                            <td class="fw-semibold"><i class="fas fa-user me-1 text-muted"></i>{{ $docente->name }}</td>
-                            <td>{{ $docente->email }}</td>
-                            <td>
-                                @if ($docente->activo)
-                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Activo</span>
-                                @else
-                                    <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Desactivado</span>
-                                @endif
-                            </td>
-                            <td>{{ $docente->created_at?->format('d/m/Y') }}</td>
-                            <td class="text-center">
-                                <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modalReset-{{ $docente->codAcceso }}" title="Restablecer contraseña">
-                                    <i class="fas fa-key"></i>
-                                </button>
-                                <form action="{{ route('admin.docentes.toggle', $docente) }}" method="POST" class="d-inline form-toggle" data-nombre="{{ $docente->name }}" id="formToggle-{{ $docente->codAcceso }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    @if ($docente->activo)
-                                        <button type="button" class="btn btn-danger btn-sm btn-toggle" data-form="formToggle-{{ $docente->codAcceso }}" data-nombre="{{ $docente->name }}" data-accion="desactivar" title="Desactivar cuenta">
-                                            <i class="fas fa-user-slash"></i>
-                                        </button>
-                                    @else
-                                        <button type="button" class="btn btn-primary btn-sm btn-toggle" data-form="formToggle-{{ $docente->codAcceso }}" data-nombre="{{ $docente->name }}" data-accion="activar" title="Activar cuenta">
-                                            <i class="fas fa-user-check"></i>
-                                        </button>
-                                    @endif
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
-                                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
-                                No se encontraron docentes con los criterios seleccionados.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-            @if ($docentes->hasPages())
-                <div class="d-flex justify-content-center mt-3">
-                    {{ $docentes->links('pagination::bootstrap-5') }}
-                </div>
-            @endif
+        <div class="col-12 col-md-4 col-lg-3">
+            <select class="form-select" id="filtroEstado" name="estado" aria-label="Filtrar por estado">
+                <option value="todos" {{ $estado === 'todos' ? 'selected' : '' }}>Todos los estados</option>
+                <option value="activos" {{ $estado === 'activos' ? 'selected' : '' }}>Solo activos</option>
+                <option value="desactivados" {{ $estado === 'desactivados' ? 'selected' : '' }}>Solo desactivados</option>
+            </select>
         </div>
+        <div class="col-12 col-md-auto">
+            <a href="{{ route('admin.docentes') }}" id="btnEliminarFiltros" class="btn btn-clear-filters w-100" title="Eliminar filtros" aria-label="Eliminar filtros">Eliminar filtros</a>
+        </div>
+    </form>
+
+    <!-- Tabla de docentes (se reemplaza en vivo al filtrar) -->
+    <div id="listaDocentes" data-lista-url="{{ route('admin.docentes.lista') }}" aria-busy="false">
+        @include('admin._lista-docentes')
     </div>
+    <p class="visually-hidden mb-0" id="estadoListaDocentes" role="status" aria-live="polite"></p>
 
     <!-- Administradores -->
     <div class="card border-0 shadow-sm mt-4">
@@ -214,7 +155,7 @@
                         @enderror
                     </div>
                     <div class="mb-3">
-                        <label for="name" class="form-label">Nombre completo</label>
+                        <label for="name" class="form-label">Apellidos y nombres (APELLIDO1 APELLIDO2, NOMBRES)</label>
                         <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required>
                         @error('name')
                             <div class="text-danger small mt-1">{{ $message }}</div>
@@ -247,48 +188,183 @@
         </div>
     </div>
 </div>
-
-<!-- Modales: Reset de contraseña por docente -->
-@foreach ($docentes as $docente)
-    <div class="modal fade" id="modalReset-{{ $docente->codAcceso }}" tabindex="-1" aria-labelledby="modalResetLabel-{{ $docente->codAcceso }}" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form action="{{ route('admin.docentes.reset', $docente) }}" method="POST" class="form-reset" data-nombre="{{ $docente->name }}">
-                    @csrf
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalResetLabel-{{ $docente->codAcceso }}"><i class="fas fa-key me-2"></i>Restablecer contraseña</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-muted">Nueva contraseña para <strong>{{ $docente->name }}</strong> ({{ $docente->email }})</p>
-                        <div class="alert alert-info py-2 px-3 small mb-3">
-                            <i class="fas fa-info-circle me-1"></i>
-                            Comunica esta contraseña al docente. Al ingresar, debe cambiarla en
-                            <strong>Mi Cuenta → Actualizar Contraseña</strong>.
-                        </div>
-                        <div class="mb-3">
-                            <label for="password-{{ $docente->codAcceso }}" class="form-label">Nueva contraseña</label>
-                            <input type="password" class="form-control" id="password-{{ $docente->codAcceso }}" name="password" minlength="8" required autofocus>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password_confirmation-{{ $docente->codAcceso }}" class="form-label">Confirmar contraseña</label>
-                            <input type="password" class="form-control" id="password_confirmation-{{ $docente->codAcceso }}" name="password_confirmation" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-warning"><i class="fas fa-key me-1"></i>Restablecer</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-@endforeach
 @endsection
 
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Si la validación del formulario de creación falló, se vuelve a abrir
+        // el modal para que el error no pase desapercibido.
+        @if ($errors->any())
+            const modalCreacion = document.getElementById('modalNuevoDocente');
+            if (modalCreacion && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalCreacion).show();
+            }
+        @endif
+
+        // Filtrado en vivo: se pide solo la tarjeta de docentes y se
+        // reemplaza su contenido, sin recargar la página ni perder el foco.
+        const formulario = document.getElementById('formFiltrosDocentes');
+        const contenedor = document.getElementById('listaDocentes');
+        const buscador = document.getElementById('busquedaDocentes');
+        const btnLimpiarBusqueda = document.getElementById('btnLimpiarBusqueda');
+        const filtroEstado = document.getElementById('filtroEstado');
+        const btnEliminarFiltros = document.getElementById('btnEliminarFiltros');
+        const anuncio = document.getElementById('estadoListaDocentes');
+
+        if (formulario && contenedor && buscador && btnLimpiarBusqueda && filtroEstado && btnEliminarFiltros) {
+            const RETARDO_BUSQUEDA = 400;
+            let temporizadorBusqueda;
+            let peticionEnCurso;
+
+            function urlConFiltros() {
+                const parametros = new URLSearchParams(new FormData(formulario));
+
+                // La URL queda limpia: sin búsqueda vacía ni estado «todos».
+                if (parametros.get('search') === '') {
+                    parametros.delete('search');
+                }
+                if (parametros.get('estado') === 'todos') {
+                    parametros.delete('estado');
+                }
+
+                const url = new URL(formulario.action);
+                url.search = parametros.toString();
+
+                return url.toString();
+            }
+
+            function anunciarResultados() {
+                if (!anuncio) return;
+
+                const contador = contenedor.querySelector('.card-header .badge');
+                anuncio.textContent = contador
+                    ? 'Lista actualizada: ' + contador.textContent.trim() + '.'
+                    : 'Lista actualizada.';
+            }
+
+            function cancelarPeticion() {
+                if (peticionEnCurso) {
+                    peticionEnCurso.abort();
+                    peticionEnCurso = null;
+                }
+
+                contenedor.classList.remove('is-loading');
+                contenedor.setAttribute('aria-busy', 'false');
+            }
+
+            // Normaliza cualquier enlace (incluida la paginación del fragmento)
+            // a la URL de la página completa: /admin?....
+            function urlDePagina(url) {
+                const pagina = new URL(formulario.action);
+                pagina.search = new URL(url).search;
+
+                return pagina.toString();
+            }
+
+            // El fetch siempre va al fragmento; la barra de direcciones
+            // conserva la URL de la página completa (/admin?...).
+            function urlDePeticion(urlPagina) {
+                const url = new URL(urlPagina);
+                url.pathname = new URL(contenedor.dataset.listaUrl).pathname;
+
+                return url.toString();
+            }
+
+            function cargarLista(url) {
+                cancelarPeticion();
+
+                const urlPagina = urlDePagina(url);
+                const controlador = new AbortController();
+                peticionEnCurso = controlador;
+
+                contenedor.classList.add('is-loading');
+                contenedor.setAttribute('aria-busy', 'true');
+
+                fetch(urlDePeticion(urlPagina), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controlador.signal
+                })
+                    .then(function(respuesta) {
+                        if (!respuesta.ok || respuesta.redirected) {
+                            throw new Error('Respuesta ' + respuesta.status);
+                        }
+
+                        return respuesta.text();
+                    })
+                    .then(function(html) {
+                        // Si llegó una respuesta vieja, se descarta.
+                        if (peticionEnCurso !== controlador) return;
+
+                        contenedor.innerHTML = html;
+                        peticionEnCurso = null;
+                        contenedor.classList.remove('is-loading');
+                        contenedor.setAttribute('aria-busy', 'false');
+
+                        history.replaceState(null, '', urlPagina);
+                        anunciarResultados();
+                    })
+                    .catch(function(error) {
+                        if (error.name === 'AbortError') return;
+
+                        // Si falla la red, se recurre a la navegación normal.
+                        window.location.assign(urlPagina);
+                    });
+            }
+
+            function programarFiltrado() {
+                clearTimeout(temporizadorBusqueda);
+                cancelarPeticion();
+                temporizadorBusqueda = setTimeout(function() {
+                    cargarLista(urlConFiltros());
+                }, RETARDO_BUSQUEDA);
+            }
+
+            buscador.addEventListener('input', function() {
+                btnLimpiarBusqueda.classList.toggle('d-none', buscador.value === '');
+                programarFiltrado();
+            });
+
+            btnLimpiarBusqueda.addEventListener('click', function() {
+                clearTimeout(temporizadorBusqueda);
+                buscador.value = '';
+                btnLimpiarBusqueda.classList.add('d-none');
+                buscador.focus();
+                cargarLista(urlConFiltros());
+            });
+
+            filtroEstado.addEventListener('change', function() {
+                clearTimeout(temporizadorBusqueda);
+                cargarLista(urlConFiltros());
+            });
+
+            btnEliminarFiltros.addEventListener('click', function(evento) {
+                evento.preventDefault();
+                clearTimeout(temporizadorBusqueda);
+                buscador.value = '';
+                filtroEstado.value = 'todos';
+                btnLimpiarBusqueda.classList.add('d-none');
+                buscador.focus();
+                cargarLista(urlConFiltros());
+            });
+
+            formulario.addEventListener('submit', function(evento) {
+                evento.preventDefault();
+                clearTimeout(temporizadorBusqueda);
+                cargarLista(urlConFiltros());
+            });
+
+            // La paginación también se carga en vivo, sin recargar la página.
+            contenedor.addEventListener('click', function(evento) {
+                const enlace = evento.target.closest('.pagination a.page-link');
+                if (!enlace) return;
+
+                evento.preventDefault();
+                clearTimeout(temporizadorBusqueda);
+                cargarLista(enlace.href);
+            });
+        }
+
         document.addEventListener('click', function(e) {
             const btnToggle = e.target.closest('.btn-toggle');
             if (btnToggle) {

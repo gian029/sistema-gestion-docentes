@@ -85,8 +85,10 @@
 /* ---------------------------- Base ------------------------------------- */
 
 html {
-    /* 18px: base más grande; escala todo lo que usa rem */
-    font-size: 18px;
+    /* 90 % ≈ 14,4 px con la base estándar del navegador.
+       Replica el aspecto que tenía el portal con el zoom al 80 %,
+       pero ahora con el zoom del navegador en 100 %. */
+    font-size: 90%;
 }
 
 body {
@@ -188,6 +190,21 @@ a:focus {
     --bs-btn-hover-border-color: #6a4a05;
 }
 
+/* «Eliminar filtros»: acción secundaria con tinte cálido suave,
+   distinta del celeste de las acciones principales. */
+.btn-clear-filters {
+    --bs-btn-color: var(--warn-text);
+    --bs-btn-bg: var(--warn-bg);
+    --bs-btn-border-color: var(--warn-line);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--warn-text);
+    --bs-btn-hover-border-color: var(--warn-text);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--warn-text);
+    --bs-btn-active-border-color: var(--warn-text);
+    --bs-btn-focus-shadow-rgb: 125, 86, 6;
+}
+
 .btn-info {
     --bs-btn-color: #fff;
     --bs-btn-bg: var(--info-text);
@@ -286,6 +303,16 @@ a:focus {
 
 .table > :not(caption) > * > * {
     padding: 0.6rem 0.75rem;
+}
+
+/* Filtrado en vivo: la lista se atenúa mientras llega el fragmento */
+#listaDocentes {
+    transition: opacity 0.15s ease;
+}
+
+#listaDocentes.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
 }
 
 /* --------------------------- Insignias (badges) ------------------------- */
