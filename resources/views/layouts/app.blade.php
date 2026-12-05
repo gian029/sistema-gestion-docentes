@@ -338,6 +338,9 @@
         </div>
 
         <ul class="nav flex-column mt-3">
+            @php
+                $mensajesNoLeidos = auth()->user()->mensajesNoLeidos()->count();
+            @endphp
             @if (auth()->user()->esAdmin())
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.docentes') ? 'active' : '' }}" href="{{ route('admin.docentes') }}">
@@ -379,6 +382,15 @@
                     </a>
                 </li>
             @endif
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('mensajes.*') ? 'active' : '' }}" href="{{ route('mensajes.index') }}">
+                    <i class="fas fa-envelope"></i>
+                    <span>Mensajes</span>
+                    @if ($mensajesNoLeidos > 0)
+                        <span class="badge bg-danger rounded-pill ms-auto" title="{{ $mensajesNoLeidos }} sin leer">{{ $mensajesNoLeidos }}</span>
+                    @endif
+                </a>
+            </li>
         </ul>
 
         <div class="sidebar-footer">
@@ -518,6 +530,27 @@
 
         // Token CSRF global para las peticiones fetch().
         window.csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+
+        // Codifica datos antes de insertarlos con innerHTML. Evita XSS
+        // (inyección de código en el navegador) cuando el valor viene de la
+        // base de datos o de una petición.
+        window.escaparHtml = function (valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, function (caracter) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[caracter];
+            });
+        };
+
+        window.correoSeguro = function (valor) {
+            const correo = String(valor ?? '').trim();
+
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) ? correo : '';
+        };
 
         // Confirmación segura: usa Alertify si está disponible; si falla, confirm() nativo.
         window.confirmarAccion = function(titulo, mensaje, si, no) {

@@ -163,6 +163,25 @@ test('the interface is scaled to 80 percent of its previous default size', funct
         ->toContain('width: min(304px, calc(100% - 1.6rem))');
 });
 
+test('el panel del docente no duplica la tarjeta de perfil ni muestra textos de prueba', function () {
+    $docente = Acceso::factory()->create(['rol' => 'D']);
+
+    $this
+        ->actingAs($docente)
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertDontSee('Nuevo icono')
+        ->assertSee('Perfil, clave y seguridad');
+});
+
+test('los botones primarios conservan su color de texto original', function () {
+    $theme = file_get_contents(resource_path('css/custom.css'));
+
+    expect($theme)
+        ->toContain('--bs-btn-color: #08344d')
+        ->not->toContain('#52b933');
+});
+
 test('the top bar name wraps to two lines and the avatar uses the theme gradient', function () {
     $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
 

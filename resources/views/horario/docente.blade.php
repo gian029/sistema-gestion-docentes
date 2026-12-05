@@ -133,7 +133,7 @@
             cargarSemestres();
         } catch (error) {
             console.error('Error al cargar horarios:', error);
-            alertify.error('Error al cargar horarios: ' + error.message);
+            alertify.error('Error al cargar horarios: ' + escaparHtml(error.message));
             horariosData = [];
             renderizarHorario();
             calcularCargaHoraria();
@@ -237,8 +237,8 @@
 
                     celda.innerHTML =
                         '<div class="text-center small">' +
-                            '<strong>' + horario.codCurso + '-' + horario.secCurso + '</strong><br>' +
-                            '<small class="text-muted">' + horario.codAula + '</small><br>' +
+                            '<strong>' + escaparHtml(horario.codCurso) + '-' + escaparHtml(horario.secCurso) + '</strong><br>' +
+                            '<small class="text-muted">' + escaparHtml(horario.codAula) + '</small><br>' +
                             '<span class="badge ' + badgeClass + '" style="font-size:0.6rem">' + tipoLabel + '</span>' +
                         '</div>';
                 }
@@ -265,7 +265,7 @@
             const grupo = await response.json();
 
             if (!grupo || !grupo.alumnos || grupo.alumnos.length === 0) {
-                alertify.warning('No se encontraron alumnos para ' + codCurso + '-' + secCurso);
+                alertify.warning('No se encontraron alumnos para ' + escaparHtml(codCurso) + '-' + escaparHtml(secCurso));
                 return;
             }
 
@@ -279,11 +279,13 @@
                 html +=
                     '<tr>' +
                         '<td class="text-center">' + (i + 1) + '</td>' +
-                        '<td>' + alumno.apellidos + ', ' + alumno.nombres + '</td>' +
-                        '<td class="text-center">' + alumno.condicion + '</td>' +
-                        '<td class="text-center">' + alumno.especialidad + '</td>' +
-                        '<td>' + alumno.cod + '</td>' +
-                        '<td><a href="mailto:' + alumno.email + '" class="btn btn-outline-primary btn-sm" title="Enviar correo"><i class="fas fa-envelope"></i></a></td>' +
+                        '<td>' + escaparHtml(alumno.apellidos) + ', ' + escaparHtml(alumno.nombres) + '</td>' +
+                        '<td class="text-center">' + escaparHtml(alumno.condicion) + '</td>' +
+                        '<td class="text-center">' + escaparHtml(alumno.especialidad) + '</td>' +
+                        '<td>' + escaparHtml(alumno.cod) + '</td>' +
+                        '<td>' + (correoSeguro(alumno.email)
+                            ? '<a href="mailto:' + escaparHtml(correoSeguro(alumno.email)) + '" class="btn btn-outline-primary btn-sm" title="Enviar correo"><i class="fas fa-envelope"></i></a>'
+                            : '<span class="text-muted">-</span>') + '</td>' +
                     '</tr>';
             });
             tbody.innerHTML = html;
@@ -292,7 +294,7 @@
             modal.show();
         } catch (error) {
             console.error('Error al cargar alumnos:', error);
-            alertify.error('Error al cargar alumnos: ' + error.message);
+            alertify.error('Error al cargar alumnos: ' + escaparHtml(error.message));
         }
     }
 

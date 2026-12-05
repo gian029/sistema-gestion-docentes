@@ -434,7 +434,7 @@
             document.getElementById('cursosHoyBody').innerHTML =
                 '<tr><td colspan="6" class="text-center text-danger py-4">' +
                 '<i class="fas fa-exclamation-triangle fa-2x mb-2"></i><br>' +
-                'Error al cargar los datos: ' + error.message +
+                'Error al cargar los datos: ' + escaparHtml(error.message) +
                 '</td></tr>';
             document.getElementById('calendarioAsistencia').innerHTML =
                 '<div class="text-center text-danger py-4">' +
@@ -496,24 +496,24 @@
             }
 
             html +=
-                '<tr data-estado="' + curso.estado + '">' +
-                    '<td class="text-center">' + curso.id + '</td>' +
-                    '<td>' + curso.curso + '</td>' +
-                    '<td class="text-center">' + curso.hrClase + '</td>' +
-                    '<td class="text-center">' + curso.hrMarcacion + '</td>' +
+                '<tr data-estado="' + escaparHtml(curso.estado) + '">' +
+                    '<td class="text-center">' + escaparHtml(curso.id) + '</td>' +
+                    '<td>' + escaparHtml(curso.curso) + '</td>' +
+                    '<td class="text-center">' + escaparHtml(curso.hrClase) + '</td>' +
+                    '<td class="text-center">' + escaparHtml(curso.hrMarcacion) + '</td>' +
                     '<td class="text-center">' +
-                        '<span class="badge ' + badgeClass + '">' + curso.estado + '</span>' +
+                        '<span class="badge ' + badgeClass + '">' + escaparHtml(curso.estado) + '</span>' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<button class="btn btn-info btn-sm btn-detalle" ' +
-                                'data-id="' + curso.id + '" ' +
-                                'data-sesion="' + curso.sesion + '" ' +
-                                'data-docente="' + curso.docente + '" ' +
-                                'data-dia="' + curso.dia + '" ' +
-                                'data-hora="' + curso.hrClase + '" ' +
-                                'data-hrmarcacion="' + curso.hrMarcacion + '" ' +
-                                'data-curso="' + curso.curso + '" ' +
-                                'data-tema="' + curso.tema + '">' +
+                                'data-id="' + escaparHtml(curso.id) + '" ' +
+                                'data-sesion="' + escaparHtml(curso.sesion) + '" ' +
+                                'data-docente="' + escaparHtml(curso.docente) + '" ' +
+                                'data-dia="' + escaparHtml(curso.dia) + '" ' +
+                                'data-hora="' + escaparHtml(curso.hrClase) + '" ' +
+                                'data-hrmarcacion="' + escaparHtml(curso.hrMarcacion) + '" ' +
+                                'data-curso="' + escaparHtml(curso.curso) + '" ' +
+                                'data-tema="' + escaparHtml(curso.tema) + '">' +
                             '<i class="fas fa-eye"></i>' +
                         '</button>' +
                     '</td>' +
@@ -551,12 +551,12 @@
                         });
                     }
                 } else {
-                    alertify.warning('Feriado: ' + info.event.title);
+                    alertify.warning('Feriado: ' + escaparHtml(info.event.title));
                 }
             },
             eventDidMount: function(info) {
                 if (info.event.extendedProps.tipo === 'feriado') {
-                    info.el.title = info.event.title;
+                    info.el.setAttribute('title', String(info.event.title ?? '').replace(/<[^>]*>/g, ''));
                 }
             }
         });
@@ -596,7 +596,7 @@
 
         badge.innerHTML =
             '<span class="text-muted small me-1">Estado del acta:</span>' +
-            '<span class="badge ' + s.estadoActaBadge + '">' + s.estadoActaTexto + '</span>';
+            '<span class="badge ' + escaparHtml(s.estadoActaBadge) + '">' + escaparHtml(s.estadoActaTexto) + '</span>';
 
         resumen.innerHTML =
             '<div class="row text-center g-2">' +
@@ -628,10 +628,10 @@
             html +=
                 '<tr>' +
                     '<td class="text-center">' + (index + 1) + '</td>' +
-                    '<td class="text-center">' + alumno.cod + '</td>' +
-                    '<td>' + alumno.nombres + '</td>' +
-                    '<td class="text-center fw-bold ' + clase + '">' + alumno.estado + '</td>' +
-                    '<td class="text-center">' + alumno.dni + '</td>' +
+                    '<td class="text-center">' + escaparHtml(alumno.cod) + '</td>' +
+                    '<td>' + escaparHtml(alumno.nombres) + '</td>' +
+                    '<td class="text-center fw-bold ' + clase + '">' + escaparHtml(alumno.estado) + '</td>' +
+                    '<td class="text-center">' + escaparHtml(alumno.dni) + '</td>' +
                 '</tr>';
         });
         tbody.innerHTML = html;
@@ -687,19 +687,19 @@
             html +=
                 '<tr>' +
                     '<td class="text-center">' + (index + 1) + '</td>' +
-                    '<td>' + alumno.cod + '</td>' +
-                    '<td>' + alumno.nombres + '</td>' +
-                    '<td class="text-center">' + alumno.sec + '</td>' +
-                    '<td>' + alumno.responsable + '</td>' +
+                    '<td>' + escaparHtml(alumno.cod) + '</td>' +
+                    '<td>' + escaparHtml(alumno.nombres) + '</td>' +
+                    '<td class="text-center">' + escaparHtml(alumno.sec) + '</td>' +
+                    '<td>' + escaparHtml(alumno.responsable) + '</td>' +
                     '<td class="text-center">' +
                         '<input type="checkbox" class="form-check-input check-act-fisica" ' +
                                (alumno.actFisica ? 'checked' : '') + ' ' +
-                               'data-cod="' + alumno.cod + '">' +
+                               'data-cod="' + escaparHtml(alumno.cod) + '">' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<input type="checkbox" class="form-check-input check-act-virtual" ' +
                                (alumno.actVirtual ? 'checked' : '') + ' ' +
-                               'data-cod="' + alumno.cod + '">' +
+                               'data-cod="' + escaparHtml(alumno.cod) + '">' +
                     '</td>' +
                 '</tr>';
         });
@@ -786,7 +786,7 @@
                 return data;
             })
             .then(data => {
-                alertify.success(data.message);
+                alertify.success(escaparHtml(data.message));
 alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                 renderizarAsistenciaAlumnos();
                 actualizarResumenAlumnos();
@@ -796,7 +796,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
             })
             .catch(error => {
                 console.error('Error al guardar la asistencia:', error);
-                alertify.error('No se pudo guardar: ' + error.message);
+                alertify.error('No se pudo guardar: ' + escaparHtml(error.message));
             })
             .finally(() => {
                 btn.innerHTML = textoOriginal;
@@ -834,16 +834,16 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                     const despues = c.nuevo ? 'Asistió' : 'No asistió';
                     html +=
                         '<tr>' +
-                            '<td class="small">' + c.fecha + '</td>' +
-                            '<td>' + c.alumno + '</td>' +
-                            '<td>' + c.nombreAlumno + '</td>' +
-                            '<td>' + c.campoTexto + '</td>' +
+                            '<td class="small">' + escaparHtml(c.fecha) + '</td>' +
+                            '<td>' + escaparHtml(c.alumno) + '</td>' +
+                            '<td>' + escaparHtml(c.nombreAlumno) + '</td>' +
+                            '<td>' + escaparHtml(c.campoTexto) + '</td>' +
                             '<td class="small">' +
                                 '<span class="text-decoration-line-through text-muted">' + antes + '</span> ' +
                                 '<i class="fas fa-arrow-right mx-1"></i>' +
                                 '<strong class="' + (c.nuevo ? 'text-success' : 'text-danger') + '">' + despues + '</strong>' +
                             '</td>' +
-                            '<td class="small">' + c.responsable + '</td>' +
+                            '<td class="small">' + escaparHtml(c.responsable) + '</td>' +
                         '</tr>';
                 });
                 tbody.innerHTML = html;
@@ -920,19 +920,19 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
             const pendientes = s.estado === 0;
             html +=
                 '<tr>' +
-                    '<td class="small">' + (s.fecha || '-') + '</td>' +
-                    '<td>' + s.cod + '</td>' +
-                    '<td>' + s.alumno + '</td>' +
-                    '<td><span class="badge bg-light text-dark">' + s.tipoTexto + '</span></td>' +
-                    '<td class="small" title="' + s.motivo + '">' + s.motivo + '</td>' +
-                    '<td><span class="badge ' + s.estadoBadge + '">' + s.estadoTexto + '</span></td>' +
+                    '<td class="small">' + escaparHtml(s.fecha || '-') + '</td>' +
+                    '<td>' + escaparHtml(s.cod) + '</td>' +
+                    '<td>' + escaparHtml(s.alumno) + '</td>' +
+                    '<td><span class="badge bg-light text-dark">' + escaparHtml(s.tipoTexto) + '</span></td>' +
+                    '<td class="small" title="' + escaparHtml(s.motivo) + '">' + escaparHtml(s.motivo) + '</td>' +
+                    '<td><span class="badge ' + escaparHtml(s.estadoBadge) + '">' + escaparHtml(s.estadoTexto) + '</span></td>' +
                     '<td>' +
                         (pendientes
-                            ? '<button type="button" class="btn btn-sm btn-primary me-1 btn-resolver-solicitud" data-id="' + s.id + '" data-estado="1" title="Aprobar">' +
+                            ? '<button type="button" class="btn btn-sm btn-primary me-1 btn-resolver-solicitud" data-id="' + escaparHtml(s.id) + '" data-estado="1" title="Aprobar">' +
                               '<i class="fas fa-check"></i></button>' +
-                              '<button type="button" class="btn btn-sm btn-danger btn-resolver-solicitud" data-id="' + s.id + '" data-estado="2" title="Rechazar">' +
+                              '<button type="button" class="btn btn-sm btn-danger btn-resolver-solicitud" data-id="' + escaparHtml(s.id) + '" data-estado="2" title="Rechazar">' +
                               '<i class="fas fa-times"></i></button>'
-                            : '<span class="text-muted small">' + (s.comentario || (s.estadoTexto === 'APROBADA' ? 'Justificada' : 'No justificada')) + '</span>') +
+                            : '<span class="text-muted small">' + escaparHtml(s.comentario || (s.estadoTexto === 'APROBADA' ? 'Justificada' : 'No justificada')) + '</span>') +
                     '</td>' +
                 '</tr>';
         });
@@ -963,7 +963,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                 return data;
             })
             .then(data => {
-                alertify.success(data.message);
+                alertify.success(escaparHtml(data.message));
                 cargarSolicitudes(asistenciaSesionActual);
                 cargarAlumnos(asistenciaSesionActual);
                 cargarActa(asistenciaSesionActual);
@@ -971,7 +971,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
             })
             .catch(error => {
                 console.error('Error al resolver la solicitud:', error);
-                alertify.error('No se pudo resolver: ' + error.message);
+                alertify.error('No se pudo resolver: ' + escaparHtml(error.message));
             });
     }
 
@@ -1011,14 +1011,14 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                 return data;
             })
             .then(data => {
-                alertify.success(data.message);
+                alertify.success(escaparHtml(data.message));
                 document.getElementById('solMotivo').value = '';
                 document.getElementById('solDescripcion').value = '';
                 cargarSolicitudes(asistenciaSesionActual);
             })
             .catch(error => {
                 console.error('Error al registrar la solicitud:', error);
-                alertify.error('No se pudo registrar: ' + error.message);
+                alertify.error('No se pudo registrar: ' + escaparHtml(error.message));
             })
             .finally(() => {
                 btn.innerHTML = textoOriginal;
@@ -1036,10 +1036,10 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
 
         alumnosData.forEach(a => {
             const yaTiene = yaSolicitados.has(a.cod + ':0') || yaSolicitados.has(a.cod + ':1');
-            const texto = a.nombres + (yaTiene ? ' (ya tiene solicitud)' : '');
+            const texto = escaparHtml(a.nombres) + (yaTiene ? ' (ya tiene solicitud)' : '');
 
             select.innerHTML +=
-                '<option value="' + a.cod + '">' + texto + '</option>';
+                '<option value="' + escaparHtml(a.cod) + '">' + texto + '</option>';
         });
     }
 
@@ -1076,11 +1076,11 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
                 return data;
             })
             .then(data => {
-                alertify.success(data.message);
+                alertify.success(escaparHtml(data.message));
                 if (data.errores && data.errores.length) {
                     document.getElementById('importSolicitudesErrores').innerHTML =
                         '<strong>Filas omitidas:</strong><ul class="mb-0">' +
-                        data.errores.map(e => '<li>' + e + '</li>').join('') +
+                        data.errores.map(e => '<li>' + escaparHtml(e) + '</li>').join('') +
                         '</ul>';
                 }
                 input.value = '';
@@ -1088,7 +1088,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
             })
             .catch(error => {
                 console.error('Error al importar las solicitudes:', error);
-                alertify.error('No se pudo importar: ' + error.message);
+                alertify.error('No se pudo importar: ' + escaparHtml(error.message));
             })
             .finally(() => {
                 btn.innerHTML = textoOriginal;

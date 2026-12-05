@@ -5,8 +5,10 @@ use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InformacionController;
+use App\Http\Controllers\MensajeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SolicitudController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,6 +27,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Mensajería interna: cualquier cuenta activa puede enviar y recibir.
+Route::middleware(['auth', EnsureAccountIsActive::class])->group(function () {
+    Route::get('/mensajes', [MensajeController::class, 'index'])->name('mensajes.index');
+    Route::get('/mensajes/crear', [MensajeController::class, 'create'])->name('mensajes.create');
+    Route::get('/mensajes/destinatarios/buscar', [MensajeController::class, 'buscarDestinatarios'])->name('mensajes.destinatarios.buscar');
+    Route::post('/mensajes', [MensajeController::class, 'store'])->name('mensajes.store');
+    Route::delete('/mensajes/{mensaje}', [MensajeController::class, 'eliminar'])->name('mensajes.destroy');
+    Route::get('/mensajes/{mensaje}', [MensajeController::class, 'show'])->name('mensajes.show');
+    Route::get('/mensajes/{mensaje}/adjuntos/{adjunto}', [MensajeController::class, 'descargarAdjunto'])->name('mensajes.adjuntos.descargar');
 });
 
 // Módulos de DOCENTE (horario, asistencia, información, exportaciones) - solo docentes

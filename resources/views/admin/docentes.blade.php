@@ -392,7 +392,7 @@
                 e.preventDefault();
                 confirmarAccion(
                     'Confirmar acción',
-                    '¿Deseas ' + btnToggle.dataset.accion + ' la cuenta de <strong>' + btnToggle.dataset.nombre + '</strong>?',
+                    '¿Deseas ' + escaparHtml(btnToggle.dataset.accion) + ' la cuenta de <strong>' + escaparHtml(btnToggle.dataset.nombre) + '</strong>?',
                     function() {
                         document.getElementById(btnToggle.dataset.form).submit();
                     },
@@ -411,7 +411,7 @@
             e.preventDefault();
             confirmarAccion(
                 'Restablecer contraseña',
-                '¿Deseas restablecer la contraseña de <strong>' + form.dataset.nombre + '</strong>?',
+                '¿Deseas restablecer la contraseña de <strong>' + escaparHtml(form.dataset.nombre) + '</strong>?',
                 function() {
                     form.submit();
                 },

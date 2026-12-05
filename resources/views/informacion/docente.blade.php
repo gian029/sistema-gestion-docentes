@@ -725,17 +725,17 @@
                     const data = await response.json();
                     if (response.status === 422) {
                         const mensajes = Object.values(data.errors || {}).flat();
-                        mensajes.forEach(function(msg) { alertify.error(msg); });
+                        mensajes.forEach(function(msg) { alertify.error(escaparHtml(msg)); });
                         return;
                     }
                     if (!response.ok) {
-                        alertify.error('No se pudo guardar la foto: ' + (data.message || 'Error desconocido'));
+                        alertify.error('No se pudo guardar la foto: ' + escaparHtml(data.message || 'Error desconocido'));
                         return;
                     }
-                    alertify.success(data.message || 'Foto guardada correctamente');
+                    alertify.success(escaparHtml(data.message || 'Foto guardada correctamente'));
                 })
                 .catch(function(error) {
-                    alertify.error('Error al guardar la foto: ' + error.message);
+                    alertify.error('Error al guardar la foto: ' + escaparHtml(error.message));
                 })
                 .finally(function() {
                     input.value = '';
@@ -843,18 +843,18 @@
                 const data = await response.json();
                 if (response.status === 422) {
                     const mensajes = Object.values(data.errors || {}).flat();
-                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    mensajes.forEach(function(msg) { alertify.error(escaparHtml(msg)); });
                     return;
                 }
                 if (!response.ok) {
-                    alertify.error('Error al actualizar datos: ' + (data.message || 'Error desconocido'));
+                    alertify.error('Error al actualizar datos: ' + escaparHtml(data.message || 'Error desconocido'));
                     return;
                 }
-                alertify.success(data.message || 'Datos actualizados correctamente');
+                alertify.success(escaparHtml(data.message || 'Datos actualizados correctamente'));
                 cargarInformacion();
             })
             .catch(function(error) {
-                alertify.error('Error de red: ' + error.message);
+                alertify.error('Error de red: ' + escaparHtml(error.message));
             });
         });
 
@@ -884,11 +884,11 @@
                 const data = await response.json();
                 if (response.status === 422) {
                     const mensajes = Object.values(data.errors || {}).flat();
-                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    mensajes.forEach(function(msg) { alertify.error(escaparHtml(msg)); });
                     return;
                 }
                 if (!response.ok) {
-                    alertify.error('Error al guardar el domicilio: ' + (data.message || 'Error desconocido'));
+                    alertify.error('Error al guardar el domicilio: ' + escaparHtml(data.message || 'Error desconocido'));
                     return;
                 }
                 bootstrap.Modal.getInstance(document.getElementById('modalDomicilio')).hide();
@@ -897,7 +897,7 @@
                 cargarInformacion();
             })
             .catch(function(error) {
-                alertify.error('Error de red: ' + error.message);
+                alertify.error('Error de red: ' + escaparHtml(error.message));
             });
         });
 
@@ -928,11 +928,11 @@
                 const data = await response.json();
                 if (response.status === 422) {
                     const mensajes = Object.values(data.errors || {}).flat();
-                    mensajes.forEach(function(msg) { alertify.error(msg); });
+                    mensajes.forEach(function(msg) { alertify.error(escaparHtml(msg)); });
                     return;
                 }
                 if (!response.ok) {
-                    alertify.error('Error al guardar la formación: ' + (data.message || 'Error desconocido'));
+                    alertify.error('Error al guardar la formación: ' + escaparHtml(data.message || 'Error desconocido'));
                     return;
                 }
                 bootstrap.Modal.getInstance(document.getElementById('modalFormacion')).hide();
@@ -941,7 +941,7 @@
                 cargarInformacion();
             })
             .catch(function(error) {
-                alertify.error('Error de red: ' + error.message);
+                alertify.error('Error de red: ' + escaparHtml(error.message));
             });
         });
 
@@ -973,7 +973,7 @@
                     const errores = data.errors || {};
                     const mensajes = Object.values(errores).flat();
                     mensajes.forEach(function(msg) {
-                        alertify.error(msg);
+                        alertify.error(escaparHtml(msg));
                     });
                     if (mensajes.length === 0) {
                         alertify.error('No se pudo validar el familiar.');
@@ -982,7 +982,7 @@
                 }
 
                 if (!response.ok) {
-                    alertify.error('Error al guardar el familiar: ' + (data.message || 'Error desconocido'));
+                    alertify.error('Error al guardar el familiar: ' + escaparHtml(data.message || 'Error desconocido'));
                     return;
                 }
 
@@ -992,7 +992,7 @@
                 cargarInformacion();
             })
             .catch(function(error) {
-                alertify.error('Error de red: ' + error.message);
+                alertify.error('Error de red: ' + escaparHtml(error.message));
             });
         });
 
@@ -1070,14 +1070,14 @@
             .then(async function(response) {
                 const data = await response.json();
                 if (!response.ok) {
-                    alertify.error('Error al eliminar: ' + (data.message || 'Error desconocido'));
+                    alertify.error('Error al eliminar: ' + escaparHtml(data.message || 'Error desconocido'));
                     return;
                 }
                 fila.remove();
                 alertify.success(mensajeExito);
             })
             .catch(function(error) {
-                alertify.error('Error de red: ' + error.message);
+                alertify.error('Error de red: ' + escaparHtml(error.message));
             });
         }
     });
@@ -1100,7 +1100,7 @@
             })
             .catch(function(error) {
                 console.error('Error al cargar informacion.json:', error);
-                alertify.error('Error al cargar datos: ' + error.message);
+                alertify.error('Error al cargar datos: ' + escaparHtml(error.message));
             });
     }
 
@@ -1177,17 +1177,17 @@
 
         var html = '';
         domicilios.forEach(function(d) {
-            html += '<tr data-id="' + d.id + '">' +
-                '<td class="text-center">' + d.orden + '</td>' +
-                '<td>' + d.pais + '</td>' +
-                '<td>' + d.dirExtranjera + '</td>' +
-                '<td>' + d.departamento + '</td>' +
-                '<td>' + d.provincia + '</td>' +
-                '<td>' + d.distrito + '</td>' +
-                '<td>' + d.tipoVia + '</td>' +
-                '<td>' + d.nombreVia + '</td>' +
-                '<td>' + d.tipo + '</td>' +
-                '<td>' + d.numeroInmueble + '</td>' +
+            html += '<tr data-id="' + escaparHtml(d.id) + '">' +
+                '<td class="text-center">' + escaparHtml(d.orden) + '</td>' +
+                '<td>' + escaparHtml(d.pais) + '</td>' +
+                '<td>' + escaparHtml(d.dirExtranjera) + '</td>' +
+                '<td>' + escaparHtml(d.departamento) + '</td>' +
+                '<td>' + escaparHtml(d.provincia) + '</td>' +
+                '<td>' + escaparHtml(d.distrito) + '</td>' +
+                '<td>' + escaparHtml(d.tipoVia) + '</td>' +
+                '<td>' + escaparHtml(d.nombreVia) + '</td>' +
+                '<td>' + escaparHtml(d.tipo) + '</td>' +
+                '<td>' + escaparHtml(d.numeroInmueble) + '</td>' +
                 '<td><button class="btn btn-danger btn-sm btn-eliminar-domicilio"><i class="fas fa-trash"></i></button></td>' +
                 '</tr>';
         });
@@ -1219,17 +1219,17 @@
 
         var html = '';
         formacion.forEach(function(f) {
-            html += '<tr data-id="' + f.id + '">' +
-                '<td class="text-center">' + f.id + '</td>' +
-                '<td>' + (TIPOS_FORMACION[f.tipo] || f.tipo) + '</td>' +
-                '<td>' + f.pais + '</td>' +
-                '<td>' + f.universidad + '</td>' +
-                '<td>' + f.especialidad + '</td>' +
-                '<td>' + f.fechaInicio + '</td>' +
-                '<td>' + f.fechaFinal + '</td>' +
-                '<td>' + f.grado + '</td>' +
-                '<td>' + f.documento + '</td>' +
-                '<td>' + f.observacion + '</td>' +
+            html += '<tr data-id="' + escaparHtml(f.id) + '">' +
+                '<td class="text-center">' + escaparHtml(f.id) + '</td>' +
+                '<td>' + escaparHtml(TIPOS_FORMACION[f.tipo] || f.tipo) + '</td>' +
+                '<td>' + escaparHtml(f.pais) + '</td>' +
+                '<td>' + escaparHtml(f.universidad) + '</td>' +
+                '<td>' + escaparHtml(f.especialidad) + '</td>' +
+                '<td>' + escaparHtml(f.fechaInicio) + '</td>' +
+                '<td>' + escaparHtml(f.fechaFinal) + '</td>' +
+                '<td>' + escaparHtml(f.grado) + '</td>' +
+                '<td>' + escaparHtml(f.documento) + '</td>' +
+                '<td>' + escaparHtml(f.observacion) + '</td>' +
                 '<td><button class="btn btn-danger btn-sm btn-eliminar-formacion"><i class="fas fa-trash"></i></button></td>' +
                 '</tr>';
         });
@@ -1255,17 +1255,17 @@
         var html = '';
         familiares.forEach(function(f) {
             var depende = f.depende === 'S' ? 'Si' : 'No';
-            html += '<tr data-id="' + f.id + '">' +
-                '<td class="text-center">' + f.id + '</td>' +
-                '<td>' + f.nombre + '</td>' +
-                '<td>' + f.parentesco + '</td>' +
-                '<td>' + f.fechaNacimiento + '</td>' +
-                '<td>' + f.estadoCivil + '</td>' +
-                '<td>' + f.nivelEstudios + '</td>' +
-                '<td>' + f.ocupacion + '</td>' +
+            html += '<tr data-id="' + escaparHtml(f.id) + '">' +
+                '<td class="text-center">' + escaparHtml(f.id) + '</td>' +
+                '<td>' + escaparHtml(f.nombre) + '</td>' +
+                '<td>' + escaparHtml(f.parentesco) + '</td>' +
+                '<td>' + escaparHtml(f.fechaNacimiento) + '</td>' +
+                '<td>' + escaparHtml(f.estadoCivil) + '</td>' +
+                '<td>' + escaparHtml(f.nivelEstudios) + '</td>' +
+                '<td>' + escaparHtml(f.ocupacion) + '</td>' +
                 '<td class="text-center">' + depende + '</td>' +
                 '<td class="text-center">' +
-                    '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + f.id + '" title="Ver detalle">' +
+                    '<button class="btn btn-primary btn-sm btn-ver-familiar me-1" data-id="' + escaparHtml(f.id) + '" title="Ver detalle">' +
                         '<i class="fas fa-eye"></i>' +
                     '</button>' +
                     '<button class="btn btn-danger btn-sm btn-eliminar-familiar"><i class="fas fa-trash"></i></button>' +
@@ -1298,7 +1298,7 @@
         var html = '<option value="">Seleccionar</option>';
         if (ubigeo[pais]) {
             ubigeo[pais].departamentos.forEach(function(depto) {
-                html += '<option value="' + depto + '">' + depto + '</option>';
+                html += '<option value="' + escaparHtml(depto) + '">' + escaparHtml(depto) + '</option>';
             });
         }
         select.innerHTML = html;
@@ -1310,7 +1310,7 @@
         Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].provincias[depto]) {
                 ubigeo[pais].provincias[depto].forEach(function(prov) {
-                    html += '<option value="' + prov + '">' + prov + '</option>';
+                    html += '<option value="' + escaparHtml(prov) + '">' + escaparHtml(prov) + '</option>';
                 });
             }
         });
@@ -1323,7 +1323,7 @@
         Object.keys(ubigeo).forEach(function(pais) {
             if (ubigeo[pais].distritos[prov]) {
                 ubigeo[pais].distritos[prov].forEach(function(dist) {
-                    html += '<option value="' + dist + '">' + dist + '</option>';
+                    html += '<option value="' + escaparHtml(dist) + '">' + escaparHtml(dist) + '</option>';
                 });
             }
         });

@@ -1,74 +1,77 @@
 # AGENTS.md
 
-## Quick Start
+## Inicio rápido
 
 ```bash
-composer setup    # Install deps, generate key, migrate, npm install & build
-composer dev      # Run server, queue, logs, vite concurrently
+composer setup    # Instala dependencias, genera la clave, migra y compila el frontend
+composer dev      # Levanta servidor, colas, logs y Vite a la vez
 ```
 
-## Commands
+## Comandos
 
-| Task | Command |
+| Tarea | Comando |
 |------|---------|
 | Setup | `composer setup` |
-| Dev server | `composer dev` |
-| Tests | `composer test` or `php artisan test` |
-| Single test | `php artisan test --filter=TestName` |
-| Lint (PHP) | `./vendor/bin/pint` |
-| Build frontend | `npm run build` |
+| Servidor de desarrollo | `composer dev` |
+| Pruebas | `composer test` o `php artisan test` |
+| Una sola prueba | `php artisan test --filter=TestName` |
+| Linter (PHP) | `./vendor/bin/pint` |
+| Compilar frontend | `npm run build` |
 
-## Stack
+## Tecnologías
 
-- **Backend:** Laravel 12.67.0, PHP 8.3.33
-- **Auth:** Laravel Breeze (Blade + Alpine)
-- **Frontend:** Bootstrap 5.3.8 (primary, via CDN), JavaScript nativo con `fetch`, AlertifyJS, Font Awesome 6, FullCalendar 6
-- **Secondary CSS:** Tailwind CSS + Alpine.js (only in the auth/Breeze views; do not replace Bootstrap)
-- **Testing:** Pest PHP (not PHPUnit)
-- **Database:** MariaDB (mysql driver)
+- **Backend:** Laravel 12.70.1, PHP 8.3.36
+- **Autenticación:** Laravel Breeze (Blade + Alpine)
+- **Frontend:** Bootstrap 5.3.8 (principal, por CDN), JavaScript nativo con `fetch`, AlertifyJS, Font Awesome 6, FullCalendar 6
+- **CSS secundario:** Tailwind CSS + Alpine.js (solo en las vistas de autenticación y de Breeze; no reemplazar Bootstrap)
+- **Pruebas:** Pest PHP (no PHPUnit)
+- **Base de datos:** MariaDB (driver mysql)
 
-> jQuery, Select2, SweetAlert2 and PaginationJS **no se usan** (estuvieron en `package.json`: jQuery/Select2 se retiraron en `caa7a1d` y SweetAlert2/PaginationJS en `d26c0e0`). Los datos dinámicos se cargan con `fetch` nativo; Bootstrap por CDN; Tailwind solo en las vistas de auth/guest.
+> jQuery, Select2, SweetAlert2 y PaginationJS **no se usan**. Estuvieron en `package.json`: jQuery y Select2 se retiraron en `caa7a1d`, y SweetAlert2 y PaginationJS en `d26c0e0`. Los datos dinámicos se cargan con `fetch` nativo; Bootstrap va por CDN; Tailwind solo en las vistas de autenticación e invitado.
 
-## Architecture
+## Arquitectura
 
-- `app/Http/Controllers/` - Controllers (Auth/, ProfileController)
-- `app/Models/` - Eloquent models (19; the auth model is `Acceso`, table `acceso`, PK `codAcceso`)
-- `routes/web.php` - Web routes
-- `resources/views/` - Blade templates (auth/, components/, layouts/, profile/)
-- `database/migrations/` - Migrations (users, cache, jobs)
+- `app/Http/Controllers/`: controladores (Auth/ y ProfileController).
+- `app/Models/`: modelos Eloquent (22; el modelo de autenticación es `Acceso`, tabla `acceso`, PK `codAcceso`).
+- `routes/web.php`: rutas web.
+- `resources/views/`: plantillas Blade (auth/, components/, layouts/ y profile/).
+- `database/migrations/`: migraciones (users, cache y jobs).
 
-## Conventions
+## Convenciones
 
-- **Code style:** Laravel Pint (`./vendor/bin/pint`)
-- **Testing:** Pest PHP with `RefreshDatabase` trait
-- **Frontend:** Vite entry points: `resources/css/app.css`, `resources/css/custom.css`, `resources/js/app.js`
-- **Database:** MariaDB via mysql driver, migrations use `database/migrations/`
+- **Estilo de código:** Laravel Pint (`./vendor/bin/pint`).
+- **Pruebas:** Pest PHP con el trait `RefreshDatabase`.
+- **Frontend:** entradas de Vite: `resources/css/app.css`, `resources/css/custom.css` y `resources/js/app.js`.
+- **Base de datos:** MariaDB con el driver mysql; las migraciones van en `database/migrations/`.
 
 ## Comunicación con el usuario
 
-- Toda respuesta se escribe **en español** y se revisa antes de enviarse: sin errores de ortografía ni de escritura.
-- Cuando se use un **término técnico** (palabra en inglés, sigla o jerga), se explica su significado entre paréntesis (en lenguaje simple) la primera vez que aparezca en la conversación.
+- Toda respuesta se escribe en español y se revisa antes de enviarla, sin errores de ortografía ni de escritura.
+- Cuando se use un término técnico (una palabra en inglés, una sigla o jerga), se explica su significado entre paréntesis, en lenguaje simple, la primera vez que aparezca en la conversación.
+- El estilo de escritura se parece al del autor del proyecto: frases cortas, directas y sin adornos innecesarios.
 
-## Gotchas
+## Advertencias
 
-- Tests run against a dedicated MariaDB database `db_entrenamiento_test` (see `phpunit.xml`); create it before running the suite. `RefreshDatabase` does `migrate:fresh`, so never point tests at `db_entrenamiento`.
-- `composer test` clears config cache before running tests
-- Frontend currently includes Tailwind CSS and Bootstrap 5. Bootstrap is the primary styling framework for the training project.
-- Follow the 6 phases of the training guide for development
+- Las pruebas corren sobre una base MariaDB dedicada, `db_entrenamiento_test` (ver `phpunit.xml`). Hay que crearla antes de correr la suite. `RefreshDatabase` hace `migrate:fresh`, así que nunca hay que apuntar las pruebas a `db_entrenamiento`.
+- `composer test` limpia la caché de configuración antes de correr las pruebas.
+- El frontend incluye Tailwind CSS y Bootstrap 5. Bootstrap es el framework de estilos principal del proyecto de entrenamiento.
+- El desarrollo sigue las 6 fases de la guía de entrenamiento.
 
-## Constraints
+## Restricciones
 
-- Do not change versions, dependencies, .env, or important configuration
-- Do not make commits or git push automatically
-- Do not include passwords, API keys, tokens, or other secrets in AGENTS.md
+- No cambiar versiones, dependencias, `.env` ni configuración importante.
+- No hacer commits ni `git push` automáticamente.
+- No incluir contraseñas, claves de API, tokens ni otros secretos en `AGENTS.md`.
 
 ## Definición de terminado
 
 Todo cambio de código se da por terminado **solo** cuando cumple los cuatro puntos:
 
-- **a) Test:** incluye al menos un test Pest que lo cubra. Para bugs y fallos de seguridad, un **test de regresión** que falle sin el arreglo.
-- **b) Suite completa:** pasa `php artisan test` en su totalidad y se reporta el resultado (passed / failed).
-- **c) CHANGELOG.md:** se anota la entrada con **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por título del hallazgo, no por número).
+- **a) Prueba:** incluye al menos un test Pest que lo cubra. Para errores y fallos de seguridad, un **test de regresión** que falle sin el arreglo.
+- **b) Suite completa:** pasa `php artisan test` entera y se reporta el resultado (passed / failed).
+- **c) CHANGELOG.md:** se anota la entrada con la **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por el título del hallazgo, no por número).
 - **d) CONTEXTO_PROYECTO.md:** se actualiza **solo** si el cambio es estructural.
 
-En AUDITORIA_PROYECTO.md no se reescribe lo original; solo se agregan notas fechadas al final como "Actualización".
+**Revisión de calidad delegada:** antes de dar por terminado un cambio de código, el agente principal le pide al subagente `revisor-qa` (`.opencode/agents/revisor-qa.md`) que revise lo hecho, corra la suite y dé su veredicto. Ese veredicto (APROBADO o CAMBIOS NECESARIOS) se presenta junto con el resultado de las pruebas; si es CAMBIOS NECESARIOS, el agente principal corrige los hallazgos y pide una nueva revisión antes de cerrar.
+
+En AUDITORIA_PROYECTO.md no se reescribe lo original; solo se agregan notas fechadas al final como «Actualización».

@@ -46,6 +46,36 @@ class HorarioController extends Controller
             'secCurso' => ['required', 'string'],
         ]);
 
+        $docente = $this->docenteAutenticado();
+
+        if (! $docente) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        // Los horarios almacenan el número sin el prefijo del código de
+        // acceso (D00000001 -> 1). Usar substr coincide con los seeders y
+        // evita mezclar caracteres de prefijos distintos en la autorización.
+        $codigoAcceso = (string) $docente->codDocente_fk;
+        $numeroAcceso = strlen($codigoAcceso) > 1 ? substr($codigoAcceso, 1) : '';
+
+        if (! ctype_digit($numeroAcceso)) {
+            return response()->json(['message' => 'No autorizado.'], 403);
+        }
+
+        $codDocente = (int) $numeroAcceso;
+
+        $horario = Horario::where('semestre', $validated['semestre'])
+            ->where('codCurso', $validated['codCurso'])
+            ->where('secCurso', $validated['secCurso'])
+            ->where('codDocente', $codDocente)
+            ->first();
+
+        // Sin esta comprobación cualquier docente podía pedir alumnos de una
+        // sección ajena cambiando los parámetros de la URL (IDOR).
+        if (! $horario) {
+            return response()->json(['message' => 'No tienes acceso a los alumnos de esta sección.'], 403);
+        }
+
         $matriculas = Matricula::where('semestre', $validated['semestre'])
             ->where('codCurso', $validated['codCurso'])
             ->where('secCurso', $validated['secCurso'])
@@ -65,15 +95,10 @@ class HorarioController extends Controller
                 'email' => $a->email,
             ]);
 
-        $horario = Horario::where('semestre', $validated['semestre'])
-            ->where('codCurso', $validated['codCurso'])
-            ->where('secCurso', $validated['secCurso'])
-            ->first();
-
         return response()->json([
             'codCurso' => $validated['codCurso'],
             'secCurso' => $validated['secCurso'],
-            'codAula' => $horario?->codAula,
+            'codAula' => $horario->codAula,
             'semestre' => $validated['semestre'],
             'alumnos' => $alumnos,
         ]);
