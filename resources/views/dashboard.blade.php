@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', 'Panel de Control')
 
 @section('content')
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">

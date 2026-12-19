@@ -22,12 +22,12 @@ composer dev      # Levanta servidor, colas, logs y Vite a la vez
 
 - **Backend:** Laravel 12.70.1, PHP 8.3.36
 - **Autenticación:** Laravel Breeze (Blade + Alpine)
-- **Frontend:** Bootstrap 5.3.8 (principal, por CDN), JavaScript nativo con `fetch`, AlertifyJS, Font Awesome 6, FullCalendar 6
+- **Frontend:** Bootstrap 5.3.8 (principal, servido localmente desde `public/vendor/bootstrap`), JavaScript nativo con `fetch`, AlertifyJS (local), Font Awesome 6 (local) y FullCalendar 6 (local)
 - **CSS secundario:** Tailwind CSS + Alpine.js (solo en las vistas de autenticación y de Breeze; no reemplazar Bootstrap)
 - **Pruebas:** Pest PHP (no PHPUnit)
 - **Base de datos:** MariaDB (driver mysql)
 
-> jQuery, Select2, SweetAlert2 y PaginationJS **no se usan**. Estuvieron en `package.json`: jQuery y Select2 se retiraron en `caa7a1d`, y SweetAlert2 y PaginationJS en `d26c0e0`. Los datos dinámicos se cargan con `fetch` nativo; Bootstrap va por CDN; Tailwind solo en las vistas de autenticación e invitado.
+> jQuery, Select2, SweetAlert2 y PaginationJS **no se usan**. Estuvieron en `package.json`: jQuery y Select2 se retiraron en `caa7a1d`, y SweetAlert2 y PaginationJS en `d26c0e0`. Los datos dinámicos se cargan con `fetch` nativo; Bootstrap, AlertifyJS, FullCalendar y Font Awesome se sirven localmente desde `public/vendor`; Tailwind solo en las vistas de autenticación e invitado.
 
 ## Arquitectura
 

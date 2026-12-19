@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Asistencia Docente')
+
 @section('content')
 <div class="container-fluid">
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
@@ -102,6 +104,10 @@
                         <strong id="detalleDia">-</strong>
                     </div>
                     <div class="col-md-3">
+                        <small class="text-muted">Fecha:</small><br>
+                        <strong id="detalleFecha">-</strong>
+                    </div>
+                    <div class="col-md-3">
                         <small class="text-muted">Hora:</small><br>
                         <strong id="detalleHora">-</strong>
                     </div>
@@ -125,6 +131,9 @@
                         <small class="text-muted">Tema:</small><br>
                         <strong id="detalleTema">-</strong>
                     </div>
+                </div>
+                <div class="alert alert-info py-2 d-none" id="avisoSesionFutura" role="status">
+                    Esta clase todavía no ocurre. Puedes consultar el detalle, pero no registrar asistencia antes de la fecha.
                 </div>
 
                 <!-- Pestañas del detalle -->
@@ -366,8 +375,6 @@
 @endsection
 
 @push('styles')
-<!-- FullCalendar CSS -->
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
 <style>
     .fc-event {
         cursor: pointer;
@@ -377,6 +384,11 @@
     .fc-event-asistencia {
         background-color: #1276a8;
         border-color: #1276a8;
+    }
+    .fc-event-programada {
+        background-color: #4ab5df;
+        border-color: #1276a8;
+        color: #08344d;
     }
     .fc-event-feriado {
         background-color: #9c2b30;
@@ -406,14 +418,17 @@
 @endpush
 
 @push('scripts')
-<!-- FullCalendar JS -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.11/locales/es.global.min.js"></script>
+<!-- FullCalendar JS (servido localmente: no depende de CDN) -->
+<script src="{{ asset('vendor/fullcalendar/index.global.min.js') }}"></script>
+<script src="{{ asset('vendor/fullcalendar/locales/es.global.min.js') }}"></script>
 
 <script>
     let cursosHoyData = [];
     let alumnosData = [];
+    let fechaHoyData = '';
+    let diaHoyData = '';
     let asistenciaSesionActual = null;
+    let sesionSoloLectura = false;
     let solicitudesData = [];
 
     fetch('{{ route('asistencia.api') }}')
@@ -424,8 +439,10 @@
             return response.json();
         })
         .then(data => {
-            cursosHoyData = data.cursosHoy;
-            alumnosData = data.alumnos;
+            cursosHoyData = data.cursosHoy || [];
+            alumnosData = data.alumnos || [];
+            fechaHoyData = data.fechaHoy || '';
+            diaHoyData = data.diaHoy || '';
             renderizarCursosHoy();
             inicializarCalendario(data.eventos);
         })
@@ -465,15 +482,10 @@
         document.querySelector('#countEnCambio span').textContent = counts['EN CAMBIO'];
     }
 
-    function obtenerDiaActual() {
-        const dias = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
-        return dias[new Date().getDay()];
-    }
-
     function renderizarCursosHoy() {
         const tbody = document.getElementById('cursosHoyBody');
-        const diaActual = obtenerDiaActual();
-        const cursosDelDia = cursosHoyData.filter(c => c.dia === diaActual);
+        const diaActual = diaHoyData || 'hoy';
+        const cursosDelDia = cursosHoyData.filter(curso => curso.fecha === fechaHoyData);
         contarEstados(cursosDelDia);
 
         if (cursosDelDia.length === 0) {
@@ -497,7 +509,7 @@
 
             html +=
                 '<tr data-estado="' + escaparHtml(curso.estado) + '">' +
-                    '<td class="text-center">' + escaparHtml(curso.id) + '</td>' +
+                    '<td class="text-center">' + escaparHtml(curso.id ?? '—') + '</td>' +
                     '<td>' + escaparHtml(curso.curso) + '</td>' +
                     '<td class="text-center">' + escaparHtml(curso.hrClase) + '</td>' +
                     '<td class="text-center">' + escaparHtml(curso.hrMarcacion) + '</td>' +
@@ -506,12 +518,15 @@
                     '</td>' +
                     '<td class="text-center">' +
                         '<button class="btn btn-info btn-sm btn-detalle" ' +
-                                'data-id="' + escaparHtml(curso.id) + '" ' +
+                                'data-id="' + escaparHtml(curso.id ?? '') + '" ' +
+                                'data-id-horario="' + escaparHtml(curso.idHorario) + '" ' +
+                                'data-fecha="' + escaparHtml(curso.fecha) + '" ' +
                                 'data-sesion="' + escaparHtml(curso.sesion) + '" ' +
                                 'data-docente="' + escaparHtml(curso.docente) + '" ' +
                                 'data-dia="' + escaparHtml(curso.dia) + '" ' +
                                 'data-hora="' + escaparHtml(curso.hrClase) + '" ' +
                                 'data-hrmarcacion="' + escaparHtml(curso.hrMarcacion) + '" ' +
+                                'data-hr-salida="' + escaparHtml(curso.hrSalida) + '" ' +
                                 'data-curso="' + escaparHtml(curso.curso) + '" ' +
                                 'data-tema="' + escaparHtml(curso.tema) + '">' +
                             '<i class="fas fa-eye"></i>' +
@@ -522,12 +537,47 @@
         tbody.innerHTML = html;
     }
 
-    
+
+    async function abrirOcurrenciaAsistencia(ocurrencia, eventoCalendario = null) {
+        if (ocurrencia.id) {
+            abrirDetalleAsistencia(ocurrencia);
+            return;
+        }
+
+        try {
+            const respuesta = await fetch('{{ route('asistencia.sesion.asegurar') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': window.csrfToken
+                },
+                body: JSON.stringify({
+                    idHorario: ocurrencia.idHorario,
+                    fecha: ocurrencia.fecha
+                })
+            });
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(datos.message || 'No se pudo abrir la sesión.');
+            }
+
+            Object.assign(ocurrencia, datos);
+            eventoCalendario?.setExtendedProp('asistenciaId', datos.id);
+            abrirDetalleAsistencia(ocurrencia);
+        } catch (error) {
+            console.error('Error al abrir la sesión:', error);
+            alertify.error(escaparHtml(error.message));
+        }
+    }
+
     function inicializarCalendario(eventos) {
         const calendarEl = document.getElementById('calendarioAsistencia');
         const calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'dayGridMonth',
+            initialView: 'timeGridWeek',
             locale: 'es',
+            timeZone: 'local',
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
@@ -535,24 +585,28 @@
             },
             events: eventos,
             eventClick: function(info) {
-                if (info.event.extendedProps.tipo === 'asistencia') {
-                    const nombreCurso = info.event.title.split(' - ')[1];
-                    const curso = cursosHoyData.find(c => c.curso.includes(nombreCurso));
-                    if (curso) {
-                        abrirDetalleAsistencia({
-                            id: curso.id,
-                            sesion: curso.sesion,
-                            docente: curso.docente,
-                            dia: info.event.start.toLocaleDateString('es-PE', { weekday: 'long' }),
-                            hora: curso.hrClase,
-                            hrmarcacion: curso.hrMarcacion,
-                            curso: curso.curso,
-                            tema: curso.tema
-                        });
-                    }
-                } else {
-                    alertify.warning('Feriado: ' + escaparHtml(info.event.title));
+                const evento = info.event;
+                const propiedades = evento.extendedProps;
+
+                if (propiedades.tipo === 'feriado') {
+                    alertify.warning('Feriado: ' + escaparHtml(evento.title));
+
+                    return;
                 }
+
+                abrirOcurrenciaAsistencia({
+                    id: propiedades.asistenciaId,
+                    idHorario: propiedades.idHorario,
+                    fecha: propiedades.fecha,
+                    sesion: propiedades.sesion,
+                    docente: propiedades.docente,
+                    dia: propiedades.dia,
+                    hora: propiedades.hora,
+                    hrmarcacion: propiedades.hrmarcacion,
+                    hrSalida: propiedades.hrSalida,
+                    curso: propiedades.curso,
+                    tema: propiedades.tema
+                }, evento);
             },
             eventDidMount: function(info) {
                 if (info.event.extendedProps.tipo === 'feriado') {
@@ -569,14 +623,26 @@
         document.getElementById('detalleSesion').textContent = data.sesion;
         document.getElementById('detalleDocente').textContent = data.docente;
         document.getElementById('detalleDia').textContent = data.dia;
+        document.getElementById('detalleFecha').textContent = data.fecha
+            ? data.fecha.split('-').reverse().join('/')
+            : '-';
         document.getElementById('detalleHora').textContent = data.hora;
         document.getElementById('detalleCurso').textContent = data.curso;
-        const partesHora = (data.hora || '').split('-');
-        const horSalida = partesHora.length > 1 ? partesHora[1].trim() : '-';
-        document.getElementById('detalleHEntrada').textContent = data.hrmarcacion || horSalida;
-        document.getElementById('detalleHSalida').textContent = horSalida;
+        document.getElementById('detalleHEntrada').textContent = data.hrmarcacion && data.hrmarcacion !== '-'
+            ? data.hrmarcacion
+            : 'Pendiente';
+        document.getElementById('detalleHSalida').textContent = data.hrSalida && data.hrSalida !== '-'
+            ? data.hrSalida
+            : 'Pendiente';
         document.getElementById('detalleAsistencias').textContent = '-';
         document.getElementById('detalleTema').textContent = data.tema;
+        sesionSoloLectura = Boolean(data.fecha && fechaHoyData && data.fecha > fechaHoyData);
+        document.getElementById('avisoSesionFutura').classList.toggle('d-none', !sesionSoloLectura);
+        document.getElementById('btnGuardarAlumnos').disabled = true;
+        document.getElementById('btnNuevoSolicitud').disabled = sesionSoloLectura;
+        document.getElementById('btnImportarSolicitudes').disabled = sesionSoloLectura;
+        document.getElementById('formSolicitud').classList.add('d-none');
+        document.getElementById('zonaImportar').classList.add('d-none');
 
         cargarAlumnos(data.id);
         cargarActa(data.id);
@@ -694,11 +760,13 @@
                     '<td class="text-center">' +
                         '<input type="checkbox" class="form-check-input check-act-fisica" ' +
                                (alumno.actFisica ? 'checked' : '') + ' ' +
+                                (sesionSoloLectura ? 'disabled ' : '') +
                                'data-cod="' + escaparHtml(alumno.cod) + '">' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<input type="checkbox" class="form-check-input check-act-virtual" ' +
                                (alumno.actVirtual ? 'checked' : '') + ' ' +
+                                (sesionSoloLectura ? 'disabled ' : '') +
                                'data-cod="' + escaparHtml(alumno.cod) + '">' +
                     '</td>' +
                 '</tr>';
@@ -1099,13 +1167,16 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
     document.addEventListener('click', function(e) {
         const btnDetalle = e.target.closest('.btn-detalle');
         if (btnDetalle) {
-            abrirDetalleAsistencia({
-                id: btnDetalle.dataset.id,
+            abrirOcurrenciaAsistencia({
+                id: btnDetalle.dataset.id ? Number(btnDetalle.dataset.id) : null,
+                idHorario: Number(btnDetalle.dataset.idHorario),
+                fecha: btnDetalle.dataset.fecha,
                 sesion: btnDetalle.dataset.sesion,
                 docente: btnDetalle.dataset.docente,
                 dia: btnDetalle.dataset.dia,
                 hora: btnDetalle.dataset.hora,
                 hrmarcacion: btnDetalle.dataset.hrmarcacion,
+                hrSalida: btnDetalle.dataset.hrSalida,
                 curso: btnDetalle.dataset.curso,
                 tema: btnDetalle.dataset.tema
             });
@@ -1163,7 +1234,7 @@ alumnosData = data.alumnos.map(a => ({ ...a, responsable: data.responsable }));
     });
 
     document.addEventListener('change', function(e) {
-        if (!e.target.matches('.check-act-fisica, .check-act-virtual')) {
+        if (!e.target.matches('.check-act-fisica, .check-act-virtual') || sesionSoloLectura) {
             return;
         }
 

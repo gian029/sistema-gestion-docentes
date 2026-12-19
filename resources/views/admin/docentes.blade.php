@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Docentes')
+
 @section('content')
 <div class="container-fluid">
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">

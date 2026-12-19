@@ -112,3 +112,15 @@ test('rechaza un codigo de acceso con sufijo no numerico', function () {
         ->assertForbidden()
         ->assertJsonPath('message', 'No autorizado.');
 });
+
+test('en pantallas angostas el horario se muestra como lista de una sola columna', function () {
+    $docente = crearDocenteConHorario('D00000103', 'LOPEZ', 'DIAZ', 'MARIA', 'MBIF03', 'C');
+
+    $this->actingAs($docente)
+        ->get(route('horario.docente'))
+        ->assertOk()
+        ->assertSee('card shadow-sm d-none d-lg-block', false)
+        ->assertSee('id="listaHorario" class="d-lg-none"', false)
+        ->assertSee('renderizarListaHorario', false)
+        ->assertSee('item-horario-curso', false);
+});

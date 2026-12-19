@@ -11,6 +11,7 @@ use App\Models\AsistenciaDocente;
 use App\Models\AuditoriaAsistenciaAlumno;
 use App\Models\Docente;
 use App\Models\SolicitudAsistenciaAlumno;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -111,6 +112,7 @@ class SolicitudController extends Controller
     public function store(AsistenciaDocente $asistencia, Request $request): JsonResponse
     {
         $docente = $this->sesionAutorizada($asistencia);
+        $this->validarSesionModificable($asistencia);
 
         $datos = $request->validate([
             'cod' => ['required', 'string'],
@@ -161,6 +163,7 @@ class SolicitudController extends Controller
     public function resolver(AsistenciaDocente $asistencia, SolicitudAsistenciaAlumno $solicitud, Request $request): JsonResponse
     {
         $docente = $this->sesionAutorizada($asistencia);
+        $this->validarSesionModificable($asistencia);
 
         if ($solicitud->id_asistencia_fk !== $asistencia->id) {
             abort(404, 'La solicitud no pertenece a esta sesión.');
@@ -229,6 +232,7 @@ class SolicitudController extends Controller
     public function importar(AsistenciaDocente $asistencia, Request $request): JsonResponse
     {
         $this->sesionAutorizada($asistencia);
+        $this->validarSesionModificable($asistencia);
 
         $request->validate([
             'archivo' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048'],
@@ -263,6 +267,15 @@ class SolicitudController extends Controller
         return Excel::download(
             new SolicitudesPlantilla($asistencia),
             'Plantilla_Solicitudes_'.$asistencia->id.'.xlsx'
+        );
+    }
+
+    private function validarSesionModificable(AsistenciaDocente $asistencia): void
+    {
+        abort_if(
+            $asistencia->fechaMarcado?->gt(Carbon::today('America/Lima')),
+            422,
+            'No se pueden registrar solicitudes antes de la fecha de la clase.'
         );
     }
 

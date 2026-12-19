@@ -27,7 +27,7 @@
         <thead>
             <tr>
                 @foreach ($cabeceras as $col)
-                    <th>{{ $col }}</th>
+                    <th scope="col">{{ $col }}</th>
                 @endforeach
             </tr>
         </thead>

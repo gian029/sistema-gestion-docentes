@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Información Docente')
+
 @section('content')
 <div class="container-fluid">
     <!-- Encabezado: Foto + Nombre/DNI + Botones -->

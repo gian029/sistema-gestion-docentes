@@ -108,7 +108,7 @@ class OeraaeDataSeeder extends Seeder
             $anio = (int) substr((string) $codigo, 0, 4);
             $periodo = (int) substr((string) $codigo, 4, 1);
             $inicio = $periodo === 1 ? Carbon::create($anio, 3, 17) : Carbon::create($anio, 8, 10);
-            $fin = $periodo === 1 ? Carbon::create($anio, 7, 25) : Carbon::create($anio, 12, 19);
+            $fin = $periodo === 1 ? Carbon::create($anio, 7, 25) : Carbon::create($anio + 1, 2, 28);
 
             Semestre::updateOrCreate(
                 ['codPeriodo' => (string) $codigo],

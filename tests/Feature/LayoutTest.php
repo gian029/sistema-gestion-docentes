@@ -123,15 +123,25 @@ test('the login card stays vertically centered on short windows', function () {
         ->not->toContain('align-items: flex-start');
 });
 
-test('layout loads AlertifyJS from the build path of the CDN', function () {
-    $user = Acceso::factory()->create();
+test('el layout sirve Bootstrap, AlertifyJS, FullCalendar y Font Awesome desde el proyecto, sin CDN externos', function () {
+    $docente = Acceso::factory()->create(['rol' => 'D']);
 
-    $this
-        ->actingAs($user)
+    $this->actingAs($docente)
         ->get('/profile')
         ->assertOk()
-        ->assertSee('alertifyjs@1.14.0/build/alertify.min.js', false)
-        ->assertDontSee('alertifyjs@1.14.0/alertify.min.js', false);
+        ->assertSee('vendor/bootstrap/bootstrap.min.css', false)
+        ->assertSee('vendor/bootstrap/bootstrap.bundle.min.js', false)
+        ->assertSee('vendor/alertifyjs/alertify.min.js', false)
+        ->assertSee('vendor/fontawesome/css/all.min.css', false)
+        ->assertDontSee('cdn.jsdelivr.net', false)
+        ->assertDontSee('cdnjs.cloudflare.com', false);
+
+    $this->get(route('asistencia.docente'))
+        ->assertOk()
+        ->assertSee('vendor/fullcalendar/index.global.min.js', false)
+        ->assertSee('vendor/fullcalendar/locales/es.global.min.js', false)
+        ->assertDontSee('cdn.jsdelivr.net', false)
+        ->assertDontSee('cdnjs.cloudflare.com', false);
 });
 
 test('the top bar shows the full name and two initials in the avatar', function () {
@@ -182,6 +192,65 @@ test('los botones primarios conservan su color de texto original', function () {
         ->not->toContain('#52b933');
 });
 
+test('el escudo institucional reemplaza la marca genérica en la aplicación y bienvenida', function () {
+    $docente = Acceso::factory()->create(['rol' => 'D']);
+    $logo = public_path('images/uni-logo.png');
+    $componente = file_get_contents(resource_path('views/components/application-logo.blade.php'));
+    $bienvenida = view('welcome')->render();
+
+    expect(is_file($logo))->toBeTrue()
+        ->and(getimagesize($logo)[0])->toBe(600)
+        ->and(getimagesize($logo)[1])->toBe(600)
+        ->and($componente)->toContain("asset('images/uni-logo.png')")
+        ->and($componente)->toContain('alt="Escudo de la Universidad Nacional de Ingeniería"')
+        ->and($bienvenida)->toContain('images/uni-logo.png')
+        ->and($bienvenida)->not->toContain('Laravel Logo');
+
+    $this->actingAs($docente)
+        ->get('/profile')
+        ->assertOk()
+        ->assertSee('src="'.asset('images/uni-logo-blanco.png').'"', false)
+        ->assertSee('alt="Escudo de la Universidad Nacional de Ingeniería"', false);
+});
+
+test('el logo lateral va sin fondo blanco y el favicon usa el escudo de la UNI', function () {
+    $docente = Acceso::factory()->create(['rol' => 'D']);
+    $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+    $blanco = public_path('images/uni-logo-blanco.png');
+    $favicon = public_path('favicon.ico');
+
+    preg_match('/\.sidebar-logo-image\s*\{([^}]*)\}/', $layout, $coincidencia);
+    $css = $coincidencia[1] ?? '';
+
+    expect($css)->not->toContain('background')
+        ->and($css)->not->toContain('padding')
+        ->and($layout)->toContain("asset('images/uni-logo-blanco.png')")
+        ->and(is_file($blanco))->toBeTrue();
+
+    $imagen = imagecreatefrompng($blanco);
+    $esquina = imagecolorsforindex($imagen, imagecolorat($imagen, 0, 0));
+    expect($esquina['alpha'])->toBe(127);
+
+    $contenidoFavicon = file_get_contents($favicon);
+    expect(is_file($favicon))->toBeTrue()
+        ->and(strlen($contenidoFavicon))->toBeGreaterThan(1000)
+        ->and(substr($contenidoFavicon, 0, 4))->toBe("\x00\x00\x01\x00");
+
+    // El PNG incrustado en el .ico no debe traer fondo blanco
+    $icono = imagecreatefromstring(substr($contenidoFavicon, 22));
+    $esquinaIcono = imagecolorsforindex($icono, imagecolorat($icono, 0, 0));
+    expect($esquinaIcono['alpha'])->toBe(127);
+
+    $this->actingAs($docente)
+        ->get('/profile')
+        ->assertOk()
+        ->assertSee('rel="icon"', false)
+        ->assertSee('href="'.asset('images/uni-logo-blanco.png').'"', false)
+        ->assertSee('src="'.asset('images/uni-logo-blanco.png').'"', false);
+
+    expect(view('welcome')->render())->toContain('rel="icon"');
+});
+
 test('the top bar name wraps to two lines and the avatar uses the theme gradient', function () {
     $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
 
@@ -191,4 +260,43 @@ test('the top bar name wraps to two lines and the avatar uses the theme gradient
         ->toContain('max-width: 224px')
         ->toContain('width: 32px')
         ->toContain('height: 32px');
+});
+
+test('la pestaña del navegador muestra el nombre de la sección', function () {
+    $docente = Acceso::factory()->create(['rol' => 'D']);
+    $admin = Acceso::factory()->create(['rol' => 'A']);
+
+    $this->actingAs($docente)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('<title>Panel de Control</title>', false);
+
+    $this->get(route('horario.docente'))
+        ->assertOk()
+        ->assertSee('<title>Horario Docente</title>', false);
+
+    $this->get(route('asistencia.docente'))
+        ->assertOk()
+        ->assertSee('<title>Asistencia Docente</title>', false);
+
+    $this->get(route('informacion.docente'))
+        ->assertOk()
+        ->assertSee('<title>Información Docente</title>', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.docentes'))
+        ->assertOk()
+        ->assertSee('<title>Docentes</title>', false);
+
+    expect(view('welcome')->render())->toContain('<title>Sistema OERAAE</title>');
+});
+
+test('las URLs usan el dominio público cuando la petición llega del túnel local', function () {
+    $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+        ->withHeaders([
+            'X-Forwarded-Host' => 'demo-tunel.trycloudflare.com',
+            'X-Forwarded-Proto' => 'https',
+        ])
+        ->get('/')
+        ->assertRedirect('https://demo-tunel.trycloudflare.com/login');
 });

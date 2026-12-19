@@ -110,7 +110,8 @@
 
     <div class="obs">
         <strong>Leyenda:</strong> P = Presente &nbsp;|&nbsp; F = Falta.
-        El docente declara que la asistencia registrada corresponde a la sesión de clase indicada.
+        El docente declara que la asistencia registrada corresponde a la sesión de clase indicada.<br>
+        El sistema conserva el estado actual por alumno, no un histórico por sesión; en sesiones pasadas, P/F puede no representar el estado original.
     </div>
 
     <table class="firmas">

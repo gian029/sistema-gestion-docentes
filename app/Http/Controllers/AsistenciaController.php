@@ -12,6 +12,7 @@ use App\Models\Docente;
 use App\Models\Horario;
 use App\Models\Matricula;
 use App\Models\Semestre;
+use App\Services\AsistenciaSemanalService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,73 +26,55 @@ class AsistenciaController extends Controller
         return view('asistencia.docente');
     }
 
-    public function datos(): JsonResponse
+    public function datos(AsistenciaSemanalService $asistenciaSemanal): JsonResponse
     {
         $docente = $this->docenteAutenticado();
+        $fechaHoy = Carbon::now('America/Lima')->toDateString();
+        $diaHoy = Carbon::parse($fechaHoy, 'America/Lima')->locale('es')->isoFormat('dddd');
 
         if (! $docente) {
-            return response()->json(['cursosHoy' => [], 'alumnos' => [], 'eventos' => []]);
+            return response()->json(['cursosHoy' => [], 'alumnos' => [], 'eventos' => [], 'fechaHoy' => $fechaHoy, 'diaHoy' => $diaHoy]);
         }
 
         $semestre = Semestre::where('periodoActual', true)->first();
 
         if (! $semestre) {
-            return response()->json(['cursosHoy' => [], 'alumnos' => [], 'eventos' => []]);
+            return response()->json(['cursosHoy' => [], 'alumnos' => [], 'eventos' => [], 'fechaHoy' => $fechaHoy, 'diaHoy' => $diaHoy]);
         }
 
-        $asistencias = AsistenciaDocente::with('horario', 'docente')
-            ->where('codDocente_fk', $docente->codDocente_fk)
-            ->whereHas('horario', fn ($q) => $q->where('semestre', (int) $semestre->codPeriodo))
-            ->orderBy('fechaMarcado')
-            ->orderBy('horEntrada')
-            ->get();
-
-        // Para la lista diaria usamos solo la semana más reciente con marcaciones
-        $semanaActiva = $asistencias;
-        $ultimaFecha = $asistencias->max('fechaMarcado');
-        if ($ultimaFecha && $asistencias->isNotEmpty()) {
-            $inicioSemana = $ultimaFecha->copy()->startOfWeek(Carbon::MONDAY);
-            $finSemana = $ultimaFecha->copy()->endOfWeek(Carbon::SUNDAY);
-            $semanaActiva = $asistencias->reject(fn (AsistenciaDocente $a) => $a->fechaMarcado->lt($inicioSemana) || $a->fechaMarcado->gt($finSemana));
-        }
-
-        $diasMap = ['LU' => 'Lunes', 'MA' => 'Martes', 'MI' => 'Miercoles', 'JU' => 'Jueves', 'VI' => 'Viernes', 'SA' => 'Sabado', 'DO' => 'Domingo'];
-
-        $sesion = [];
-        $cursosHoy = $semanaActiva->map(function (AsistenciaDocente $a) use (&$sesion, $diasMap) {
-            $horario = $a->horario;
-            $clave = $horario->codCurso.'-'.$horario->secCurso.'-'.$a->fechaMarcado->isoFormat('YYYY-MM-DD');
-            $sesion[$clave] = ($sesion[$clave] ?? 0) + 1;
-
-            return [
-                'id' => $a->id,
-                'curso' => $horario->codCurso.' - '.$horario->nomCurso,
-                'hrClase' => $this->formatearHora($horario->hora),
-                'hrMarcacion' => $a->horEntrada?->format('H:i') ?? '-',
-                'estado' => $this->estadoTexto($a->estado),
-                'sesion' => $sesion[$clave],
-                'docente' => $a->docente ? trim($a->docente->apePaterno.' '.$a->docente->apeMaterno.', '.$a->docente->nombres) : '-',
-                'dia' => $diasMap[$horario->dia] ?? $horario->dia,
-                'tema' => $a->tema ?? '-',
-            ];
-        })->values();
-
+        $ocurrencias = collect($asistenciaSemanal->ocurrencias($docente, $semestre));
+        $cursosHoy = $ocurrencias->where('fecha', $fechaHoy)->values();
         $alumnos = $this->alumnosSemestre((int) $semestre->codPeriodo, $docente);
 
-        $eventos = $asistencias->map(fn (AsistenciaDocente $a) => [
-            'title' => $a->horario->codCurso.' - '.$a->horario->nomCurso,
-            'start' => $a->fechaMarcado->format('Y-m-d').'T'.$a->horEntrada?->format('H:i:s'),
-            'end' => $a->fechaMarcado->format('Y-m-d').'T'.$a->horSalida?->format('H:i:s'),
-            'className' => 'fc-event-asistencia',
-            'tipo' => 'asistencia',
-        ])->values();
+        $eventos = $ocurrencias->map(fn (array $ocurrencia) => [
+            'id' => $ocurrencia['idEvento'],
+            'title' => $ocurrencia['title'],
+            'start' => $ocurrencia['start'],
+            'end' => $ocurrencia['end'],
+            'className' => $ocurrencia['className'],
+            'tipo' => $ocurrencia['tipo'],
+            'asistenciaId' => $ocurrencia['id'],
+            'idHorario' => $ocurrencia['idHorario'],
+            'fecha' => $ocurrencia['fecha'],
+            'sesion' => $ocurrencia['sesion'],
+            'docente' => $ocurrencia['docente'],
+            'dia' => $ocurrencia['dia'],
+            'hora' => $ocurrencia['hrClase'],
+            'hrmarcacion' => $ocurrencia['hrMarcacion'],
+            'hrSalida' => $ocurrencia['hrSalida'],
+            'curso' => $ocurrencia['curso'],
+            'tema' => $ocurrencia['tema'],
+        ]);
 
         $feriados = CalendarioAcademico::where('codPeriodo', $semestre->codPeriodo)
             ->where('tipo', 'F')
+            ->whereNotNull('finicio')
             ->get()
-            ->map(fn (CalendarioAcademico $c) => [
-                'title' => $c->nombre_semana,
-                'start' => $c->finicio->format('Y-m-d'),
+            ->map(fn (CalendarioAcademico $calendario) => [
+                'id' => 'feriado-'.$calendario->id,
+                'title' => $calendario->nombre_semana,
+                'start' => $calendario->finicio->format('Y-m-d'),
+                'allDay' => true,
                 'className' => 'fc-event-feriado',
                 'tipo' => 'feriado',
             ]);
@@ -99,7 +82,40 @@ class AsistenciaController extends Controller
         return response()->json([
             'cursosHoy' => $cursosHoy,
             'alumnos' => $alumnos,
-            'eventos' => $eventos->merge($feriados),
+            'eventos' => $eventos->merge($feriados)->values(),
+            'fechaHoy' => $fechaHoy,
+            'diaHoy' => $diaHoy,
+        ]);
+    }
+
+    /**
+     * Crea de forma idempotente la sesión de una clase que aún no tiene registro.
+     */
+    public function asegurarSesion(Request $request, AsistenciaSemanalService $asistenciaSemanal): JsonResponse
+    {
+        $datos = $request->validate([
+            'idHorario' => ['required', 'integer', 'min:1'],
+            'fecha' => ['required', 'date_format:Y-m-d'],
+        ]);
+        $docente = $this->docenteAutenticado();
+
+        abort_unless($docente, 403, 'No se encontró el docente autenticado.');
+
+        $asistencia = $asistenciaSemanal->asegurarSesion($docente, (int) $datos['idHorario'], $datos['fecha']);
+        $horario = $asistencia->horario()->firstOrFail();
+
+        return response()->json([
+            'id' => $asistencia->id,
+            'fecha' => $asistencia->fechaMarcado?->format('Y-m-d'),
+            'sesion' => $this->numeroSesion($asistencia, $horario),
+            'docente' => $this->nombreDocente($asistencia),
+            'dia' => Carbon::parse($datos['fecha'], 'America/Lima')->locale('es')->isoFormat('dddd'),
+            'hora' => $this->formatearHora($horario->hora),
+            'hrmarcacion' => $asistencia->horEntrada?->format('H:i') ?? '-',
+            'hrSalida' => $asistencia->horSalida?->format('H:i') ?? '-',
+            'curso' => $horario->codCurso.' - '.$horario->nomCurso,
+            'tema' => $asistencia->tema ?? '-',
+            'estado' => $this->estadoTexto($asistencia->estado),
         ]);
     }
 
@@ -276,6 +292,10 @@ class AsistenciaController extends Controller
     public function actualizarAlumnos(AsistenciaDocente $asistencia, Request $request): JsonResponse
     {
         $docente = $this->sesionAutorizada($asistencia);
+
+        if ($asistencia->fechaMarcado?->gt(Carbon::today('America/Lima'))) {
+            return response()->json(['message' => 'No se puede registrar asistencia antes de la fecha de la clase.'], 422);
+        }
 
         $datos = $request->validate([
             'alumnos' => ['required', 'array', 'min:1'],

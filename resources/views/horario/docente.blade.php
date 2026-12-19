@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Horario Docente')
+
 @section('content')
 <div class="container-fluid">
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
@@ -25,20 +27,33 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-3" aria-label="Navegación por semana">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="semanaActual" aria-label="Ir a la semana actual" disabled>
+            <i class="fas fa-calendar-day me-1" aria-hidden="true"></i>Semana actual
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="semanaAnterior" aria-label="Semana anterior" disabled>
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <span class="fw-semibold text-center" id="rangoSemana" aria-live="polite">Selecciona un semestre</span>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="semanaSiguiente" aria-label="Semana siguiente" disabled>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <div class="card shadow-sm d-none d-lg-block">
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-bordered table-sm mb-0" id="tablaHorario">
                     <thead class="table-dark text-center">
                         <tr>
                             <th style="width: 80px;">Hora</th>
-                            <th>Lunes</th>
-                            <th>Martes</th>
-                            <th>Miércoles</th>
-                            <th>Jueves</th>
-                            <th>Viernes</th>
-                            <th>Sábado</th>
-                            <th>Domingo</th>
+                            <th data-dia="LU">Lunes</th>
+                            <th data-dia="MA">Martes</th>
+                            <th data-dia="MI">Miércoles</th>
+                            <th data-dia="JU">Jueves</th>
+                            <th data-dia="VI">Viernes</th>
+                            <th data-dia="SA">Sábado</th>
+                            <th data-dia="DO">Domingo</th>
                         </tr>
                     </thead>
                     <tbody id="horarioBody">
@@ -47,6 +62,9 @@
             </div>
         </div>
     </div>
+
+    <!-- En pantallas angostas el horario se muestra como lista de una sola columna -->
+    <div id="listaHorario" class="d-lg-none" aria-live="polite"></div>
 </div>
 
 <!-- Modal Alumnos -->
@@ -105,6 +123,15 @@
         background-color: rgba(18, 118, 168, 0.15) !important;
         box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
+
+    #listaHorario .item-horario-curso {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        text-align: left;
+    }
+    #listaHorario .item-horario-curso:hover {
+        border-color: var(--bs-primary) !important;
+    }
 </style>
 @endpush
 
@@ -116,10 +143,15 @@
     const DIAS_LABELS = { 'LU': 'Lunes', 'MA': 'Martes', 'MI': 'Miércoles', 'JU': 'Jueves', 'VI': 'Viernes', 'SA': 'Sábado', 'DO': 'Domingo' };
 
     let horariosData = [];
+    let semestresData = [];
     let semestreSeleccionado = '';
+    let inicioSemanaSeleccionada = null;
 
     document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('semestre').addEventListener('change', onCambioSemestre);
+        document.getElementById('semanaActual').addEventListener('click', irASemanaActual);
+        document.getElementById('semanaAnterior').addEventListener('click', function() { moverSemana(-1); });
+        document.getElementById('semanaSiguiente').addEventListener('click', function() { moverSemana(1); });
 
         generarTablaHorario();
         cargarHorarios();
@@ -127,28 +159,46 @@
 
     async function cargarHorarios() {
         try {
-            const response = await fetch('{{ route('horario.api') }}');
-            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            horariosData = await response.json();
+            const respuestaHorarios = await fetch('{{ route('horario.api') }}');
+            if (!respuestaHorarios.ok) throw new Error(`HTTP ${respuestaHorarios.status}: ${respuestaHorarios.statusText}`);
+            horariosData = await respuestaHorarios.json();
+
+            try {
+                const respuestaSemestres = await fetch('{{ route('horario.semestres.api') }}');
+                if (respuestaSemestres.ok) semestresData = await respuestaSemestres.json();
+            } catch (errorFechas) {
+                console.warn('No se pudieron cargar las fechas de los semestres.', errorFechas);
+            }
+
             cargarSemestres();
         } catch (error) {
             console.error('Error al cargar horarios:', error);
             alertify.error('Error al cargar horarios: ' + escaparHtml(error.message));
             horariosData = [];
+            semestresData = [];
             renderizarHorario();
+            actualizarNavegacionSemana();
             calcularCargaHoraria();
         }
     }
 
     function onCambioSemestre() {
         semestreSeleccionado = document.getElementById('semestre').value || '';
+        inicioSemanaSeleccionada = semanaInicialSemestre();
         renderizarHorario();
+        actualizarNavegacionSemana();
         calcularCargaHoraria();
         actualizarEnlacesExportacion();
     }
 
     function cargarSemestres() {
-        const semestres = [...new Set(horariosData.map(h => String(h.semestre)))].sort().reverse();
+        const disponibles = new Map(semestresData.map(semestre => [String(semestre.codPeriodo), semestre]));
+        horariosData.forEach(horario => {
+            const codigo = String(horario.semestre);
+            if (!disponibles.has(codigo)) disponibles.set(codigo, { codPeriodo: codigo, fecInicio: null, fecFinal: null });
+        });
+        semestresData = [...disponibles.values()].sort((a, b) => String(b.codPeriodo).localeCompare(String(a.codPeriodo)));
+        const semestres = semestresData.map(semestre => String(semestre.codPeriodo));
         const select = document.getElementById('semestre');
         select.innerHTML = '<option value="">Seleccionar semestre</option>';
         semestres.forEach(sem => {
@@ -159,6 +209,135 @@
         });
         select.value = semestres[0] || '';
         onCambioSemestre();
+    }
+
+    function fechaLocal(iso) {
+        const partes = String(iso || '').slice(0, 10).split('-').map(Number);
+        return partes.length === 3 && partes.every(Number.isFinite)
+            ? new Date(partes[0], partes[1] - 1, partes[2])
+            : null;
+    }
+
+    function sumarDias(fecha, dias) {
+        const resultado = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+        resultado.setDate(resultado.getDate() + dias);
+        return resultado;
+    }
+
+    function lunesDe(fecha) {
+        const dia = (fecha.getDay() + 6) % 7;
+        return sumarDias(fecha, -dia);
+    }
+
+    function semestreSeleccionadoData() {
+        return semestresData.find(semestre => String(semestre.codPeriodo) === semestreSeleccionado);
+    }
+
+    function semanaInicialSemestre() {
+        const semestre = semestreSeleccionadoData();
+        const inicio = fechaLocal(semestre?.fecInicio);
+        const fin = fechaLocal(semestre?.fecFinal);
+
+        if (!inicio || !fin) return null;
+
+        const hoy = new Date();
+        const lunesHoy = lunesDe(hoy);
+        const domingoHoy = sumarDias(lunesHoy, 6);
+
+        if (domingoHoy >= inicio && lunesHoy <= fin) return lunesHoy;
+
+        return lunesDe(inicio);
+    }
+
+    function actualizarNavegacionSemana() {
+        const semestre = semestreSeleccionadoData();
+        const inicio = fechaLocal(semestre?.fecInicio);
+        const fin = fechaLocal(semestre?.fecFinal);
+        const etiqueta = document.getElementById('rangoSemana');
+        const actual = document.getElementById('semanaActual');
+        const anterior = document.getElementById('semanaAnterior');
+        const siguiente = document.getElementById('semanaSiguiente');
+        const dias = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO'];
+        const nombres = DIAS_LABELS;
+
+        if (!inicioSemanaSeleccionada || !inicio || !fin) {
+            etiqueta.textContent = semestreSeleccionado ? 'Fechas del semestre no disponibles' : 'Selecciona un semestre';
+            actual.disabled = true;
+            anterior.disabled = true;
+            siguiente.disabled = true;
+            return;
+        }
+
+        const domingo = sumarDias(inicioSemanaSeleccionada, 6);
+        const desde = inicioSemanaSeleccionada < inicio ? inicio : inicioSemanaSeleccionada;
+        const hasta = domingo > fin ? fin : domingo;
+        const formato = fecha => fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        etiqueta.textContent = `Semana del ${formato(desde)} al ${formato(hasta)}`;
+        actual.disabled = !semestreParaFechaActual();
+        anterior.disabled = sumarDias(inicioSemanaSeleccionada, -1) < inicio;
+        siguiente.disabled = sumarDias(inicioSemanaSeleccionada, 7) > fin;
+
+        document.querySelectorAll('#tablaHorario thead th[data-dia]').forEach(function(cabecera) {
+            const codigo = cabecera.dataset.dia;
+            const indice = dias.indexOf(codigo);
+            const fecha = sumarDias(inicioSemanaSeleccionada, indice);
+            cabecera.textContent = fecha < inicio || fecha > fin
+                ? nombres[codigo]
+                : `${nombres[codigo]} ${fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' })}`;
+            cabecera.classList.toggle('text-muted', fecha < inicio || fecha > fin);
+        });
+    }
+
+    function semestreParaFechaActual() {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const disponibles = semestresData.filter(semestre => dentroDelRango(semestre, hoy));
+
+        return disponibles.find(semestre => semestre.periodoActual) || disponibles[0] || null;
+    }
+
+    function dentroDelRango(semestre, fecha) {
+        const inicio = fechaLocal(semestre?.fecInicio);
+        const fin = fechaLocal(semestre?.fecFinal);
+
+        return inicio !== null && fin !== null && fecha >= inicio && fecha <= fin;
+    }
+
+    function irASemanaActual() {
+        const semestre = semestreParaFechaActual();
+
+        if (!semestre) {
+            alertify.warning('La semana actual no está dentro de los semestres disponibles.');
+            return;
+        }
+
+        document.getElementById('semestre').value = String(semestre.codPeriodo);
+        onCambioSemestre();
+    }
+
+    function moverSemana(direccion) {
+        if (!inicioSemanaSeleccionada) return;
+
+        inicioSemanaSeleccionada = sumarDias(inicioSemanaSeleccionada, direccion * 7);
+        renderizarHorario();
+        actualizarNavegacionSemana();
+    }
+
+    function fechaDiaHorario(codigo) {
+        const dias = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO'];
+        const indice = dias.indexOf(codigo);
+
+        return indice === -1 || !inicioSemanaSeleccionada ? null : sumarDias(inicioSemanaSeleccionada, indice);
+    }
+
+    function dentroDelSemestre(fecha) {
+        const semestre = semestreSeleccionadoData();
+        const inicio = fechaLocal(semestre?.fecInicio);
+        const fin = fechaLocal(semestre?.fecFinal);
+
+        if (!inicio || !fin) return true;
+
+        return fecha !== null && fecha >= inicio && fecha <= fin;
     }
 
     function actualizarEnlacesExportacion() {
@@ -203,6 +382,8 @@
 
         const data = horariosFiltrados();
 
+        renderizarListaHorario(data);
+
         if (data.length === 0) {
             document.getElementById('horarioBody').innerHTML =
                 '<tr><td colspan="8" class="text-center text-muted py-4">' +
@@ -213,6 +394,9 @@
         }
 
         data.forEach(function(horario) {
+            const fechaHorario = fechaDiaHorario(horario.dia);
+            if (semestreSeleccionadoData() && !dentroDelSemestre(fechaHorario)) return;
+
             const partes = horario.hora.split('-');
             const horaInicio = parseInt(partes[0]);
             const horaFin = parseInt(partes[1]);
@@ -244,6 +428,60 @@
                 }
             }
         });
+    }
+
+    function renderizarListaHorario(data) {
+        const contenedor = document.getElementById('listaHorario');
+        if (!contenedor) return;
+
+        const vacio = '<div class="alert alert-light border text-center text-muted mb-0">' +
+            '<i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>' +
+            'No existen horarios disponibles para el semestre seleccionado.' +
+            '</div>';
+
+        if (data.length === 0) {
+            contenedor.innerHTML = vacio;
+            return;
+        }
+
+        const dias = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO'];
+        const ordenados = data.slice().sort(function(a, b) {
+            const diferenciaDia = dias.indexOf(a.dia) - dias.indexOf(b.dia);
+            return diferenciaDia !== 0 ? diferenciaDia : parseInt(a.hora) - parseInt(b.hora);
+        });
+
+        let html = '';
+        ordenados.forEach(function(horario) {
+            const fecha = fechaDiaHorario(horario.dia);
+            if (semestreSeleccionadoData() && !dentroDelSemestre(fecha)) return;
+
+            const partes = horario.hora.split('-');
+            const dia = DIAS_LABELS[horario.dia] || horario.dia;
+            const fechaTexto = fecha ? ' ' + fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' }) : '';
+            const esPractica = horario.teopra === 'P';
+            const badgeClass = esPractica ? 'bg-warning text-dark' : 'bg-primary';
+            const tipoLabel = esPractica ? 'Práctica' : 'Teoría';
+
+            html +=
+                '<button type="button" class="list-group-item list-group-item-action item-horario-curso w-100 rounded border mb-2" ' +
+                    'data-codcurso="' + escaparHtml(horario.codCurso) + '" ' +
+                    'data-seccurso="' + escaparHtml(horario.secCurso) + '" ' +
+                    'data-semestre="' + escaparHtml(horario.semestre) + '">' +
+                    '<div class="d-flex justify-content-between align-items-start gap-2">' +
+                        '<div>' +
+                            '<div class="fw-semibold">' + escaparHtml(dia) + fechaTexto + '</div>' +
+                            '<div class="small text-muted">' + escaparHtml(partes[0]) + ':00 - ' + escaparHtml(partes[1]) + ':00 · Aula ' + escaparHtml(horario.codAula) + '</div>' +
+                        '</div>' +
+                        '<span class="badge ' + badgeClass + '">' + tipoLabel + '</span>' +
+                    '</div>' +
+                    '<div class="d-flex justify-content-between align-items-center mt-2">' +
+                        '<strong>' + escaparHtml(horario.codCurso) + '-' + escaparHtml(horario.secCurso) + '</strong>' +
+                        '<span class="small text-primary"><i class="fas fa-users me-1"></i>Ver alumnos</span>' +
+                    '</div>' +
+                '</button>';
+        });
+
+        contenedor.innerHTML = html || vacio;
     }
 
     function calcularCargaHoraria() {
@@ -299,8 +537,8 @@
     }
 
     document.addEventListener('click', function(e) {
-        const celda = e.target.closest('.celda-horario.celda-curso');
-        if (!celda) return;
+        const celda = e.target.closest('.celda-horario.celda-curso, .item-horario-curso');
+        if (!celda || !celda.dataset.codcurso) return;
         abrirModalAlumnos(celda.dataset.codcurso, celda.dataset.seccurso, celda.dataset.semestre);
     });
 </script>

@@ -2,6 +2,51 @@
 
 Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por el título del hallazgo, no por número ni ruta).
 
+## [2026-12-12]
+
+### Interfaz: el horario docente se ve en una sola columna en móvil
+- Causa: la tabla semanal tiene 8 columnas (hora y siete días) y mide unos 848 px; en un teléfono solo cabían dos días y había que desplazar la página en horizontal.
+- `resources/views/horario/docente.blade.php`: la tabla queda oculta por debajo de 992 px (`d-none d-lg-block`) y se añade `#listaHorario` (`d-lg-none`), una lista de tarjetas de una sola columna con día, fecha, hora, aula, curso-sección y tipo. Cada tarjeta abre el mismo modal de alumnos.
+- `tests/Feature/HorarioTest.php`: prueba de regresión del marcado de la lista y de la tabla por breakpoint.
+- **Hallazgo que cierra:** ninguno de la auditoría (ajuste de presentación en pantallas angostas).
+- **Resultado:** 114 passed / 597 aserciones; Pint PASS (127 archivos).
+
+### Interfaz: Bootstrap, AlertifyJS, FullCalendar y Font Awesome servidos localmente
+- Causa: el navegador no cargaba los archivos de jsDelivr; la página quedaba sin Bootstrap (botones, formularios, tablas y tarjetas sin estilo) mientras el CSS propio y Font Awesome (cdnjs) sí cargaban.
+- `public/vendor/`: se copian Bootstrap 5.3.8 (CSS y bundle JS), AlertifyJS 1.14.0 (CSS, tema y JS), FullCalendar 6.1.11 (JS y locale español) y Font Awesome 6.5.1 (CSS y webfonts) para no depender de CDN externos.
+- `resources/views/layouts/app.blade.php` y `resources/views/asistencia/docente.blade.php`: los enlaces usan `asset()` con las rutas locales; se elimina el `<link>` de FullCalendar que devolvía 404 (en la versión 6 los estilos van dentro del JS).
+- `tests/Feature/LayoutTest.php`: prueba de regresión que exige las rutas locales y prohíbe `cdn.jsdelivr.net` y `cdnjs.cloudflare.com`.
+- `AGENTS.md` y `_contexto/CONTEXTO_PROYECTO.md`: se actualiza la descripción del frontend.
+- **Hallazgo que cierra:** ninguno de la auditoría (incidente de carga de estilos en las vistas del docente).
+- **Resultado:** 113 passed / 592 aserciones; Pint PASS (127 archivos).
+
+## [2026-12-08]
+
+### Interfaz: acceso a la semana actual e imagen institucional
+- `resources/views/horario/docente.blade.php`: se añade «Semana actual» a la izquierda de la navegación semanal; vuelve a la semana de la fecha de hoy y selecciona el semestre que la contiene.
+- `public/images/uni-logo.png`: se incorpora la imagen proporcionada. Reemplaza el engranaje de la barra lateral, el SVG de Laravel de la pantalla de bienvenida y el logo compartido de las vistas Breeze.
+- `public/images/uni-logo-blanco.png`: versión con trazo blanco y fondo transparente para la barra lateral; se elimina el círculo blanco del CSS (`.sidebar-logo-image`).
+- `public/favicon.ico` y las tres cabeceras (`layouts/app`, `layouts/guest` y `welcome`): el ícono de pestaña estaba vacío y el navegador mostraba la llama de Laravel guardada; ahora usa el escudo de la UNI sin fondo blanco (trazo blanco sobre fondo transparente).
+- `resources/views/components/application-logo.blade.php`, `resources/views/layouts/app.blade.php`, `resources/views/layouts/guest.blade.php`, `resources/views/layouts/navigation.blade.php` y `resources/views/welcome.blade.php`: usan la imagen con texto alternativo, dimensiones reservadas y prioridad de carga para las imágenes principales.
+- Test: `tests/Feature/LayoutTest.php` verifica el archivo, la marca en la barra lateral y bienvenida, el logo lateral sin fondo blanco y el favicon; `tests/Feature/AsistenciaSemanalTest.php` cubre el control de semana actual.
+- **Hallazgo que cierra:** ninguno de la auditoría (ajuste de interfaz solicitado).
+- **Resultado:** 110 passed / 561 aserciones; Pint PASS (127 archivos); `artisan view:cache` correcto.
+
+### Asistencia: clases hasta el final del semestre y título de pestaña
+- `database/seeders/OeraaeDataSeeder.php` y datos de `semestres`: el período 2 termina el 28 de febrero del año siguiente; el semestre activo 20262 queda del 10/08/2026 al 28/02/2027.
+- `app/Services/AsistenciaSemanalService.php`: las ocurrencias se generan por repetición semanal sobre todo el rango del semestre, no solo dentro de las semanas registradas en el calendario académico; el calendario solo excluye feriados y semanas no lectivas. Al abrir una ocurrencia sin semana registrada, la sesión se crea con `semana_id` nulo.
+- `resources/views/` (dashboard, horario, asistencia, información y admin) y `layouts/app`, `layouts/guest` y `welcome`: la pestaña muestra el nombre de la sección («Panel de Control», «Horario Docente», «Asistencia Docente», «Información Docente», «Docentes») y «Sistema OERAAE» como respaldo, en lugar de «Laravel».
+- Test: `tests/Feature/AsistenciaSemanalTest.php` comprueba que haya clases de diciembre a febrero y que no pasen de la fecha final; `tests/Feature/LayoutTest.php` comprueba los títulos de pestaña.
+- **Hallazgo que cierra:** ninguno de la auditoría (corrección funcional del calendario y la interfaz).
+- **Resultado:** 112 passed / 581 aserciones; Pint PASS (127 archivos); `artisan view:cache` correcto.
+
+### Despliegue: túnel público de prueba
+- `bootstrap/app.php`: se confía en el proxy local (`127.0.0.1` y `::1`) para que Laravel lea `X-Forwarded-Host` y `X-Forwarded-Proto` del túnel de Cloudflare y genere enlaces y cookies con el dominio público, en lugar de la URL interna `entrenamiento.test`.
+- `C:\laragon\www\tunel-entrenamiento.bat` (fuera del repositorio): levanta `cloudflared` hacia `http://localhost:80` con el encabezado `Host` de Laragon y muestra el link `https://….trycloudflare.com`. El link cambia al reiniciar el túnel y requiere la PC y Apache encendidos.
+- Test: `tests/Feature/LayoutTest.php` comprueba que una petición con `X-Forwarded-Host`/`X-Forwarded-Proto` desde loopback redirija al dominio público.
+- **Hallazgo que cierra:** ninguno de la auditoría (puesta en línea temporal para demostración).
+- **Resultado:** 113 passed / 583 aserciones; Pint PASS (127 archivos); `artisan view:cache` correcto.
+
 ## [2026-12-05]
 
 ### Interfaz: tarjeta duplicada del dashboard y color del botón primario
@@ -11,6 +56,23 @@ Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué 
 - Test: `tests/Feature/LayoutTest.php` comprueba que el panel del docente no muestra «Nuevo icono» y que el tema conserva el color de texto original.
 - **Hallazgo que cierra:** ninguno de la auditoría (corrección de interfaz tras revisión visual).
 - **Resultado:** 98 passed / 468 aserciones; Pint PASS (123 archivos). Este commit incluye además los lotes de mensajería (17/11) y de seguridad (21/11), ya documentados abajo.
+
+### Exportaciones: datos completos y tolerancia a registros incompletos
+- `app/Http/Controllers/ExportController.php`: el horario se filtra por el código numérico asignado al docente, no por el nombre duplicado en `horarios`, y muestra el nombre actual de su ficha. La asistencia incluye fecha, semana/semestre en el subtítulo y conserva marcaciones sin fecha con una etiqueta explícita, evitando el acceso a valores nulos.
+- `app/Exports/InformacionDocenteExport.php` y `resources/views/exportaciones/pdf/informacion.blade.php`: las descargas de información incluyen datos personales, domicilios, familiares y formación. Excel los separa en cuatro hojas y el PDF usa secciones y encabezados de tabla. La foto no se exporta como dato binario.
+- `resources/views/exportaciones/pdf/acta.blade.php`: el acta funciona si no hay fecha y advierte que el estado de asistencia es global por alumno y no un histórico por sesión.
+- Test: `tests/Feature/ExportacionesTest.php` cubre el filtro de horario aunque el nombre esté desactualizado, fechas faltantes, contenido de las cuatro hojas, descargas PDF y aislamiento de los datos de otros docentes.
+- **Hallazgo que cierra:** ninguno de la auditoría; mejora de consistencia y robustez de las exportaciones.
+- **Resultado:** 104 passed / 502 aserciones; Pint PASS (125 archivos); `artisan view:cache` correcto. Sin cambios en el modelo de datos.
+
+### Asistencia: calendario semanal sincronizado con los horarios
+- `app/Services/AsistenciaSemanalService.php` y `app/Http/Controllers/AsistenciaController.php`: el calendario ahora genera las ocurrencias de cada horario dentro de las semanas lectivas del semestre, omite feriados y conserva marcaciones o sesiones de recuperación existentes. «Cursos de hoy» se filtra por la fecha actual de Lima, no por el día de la semana de una sesión anterior. Las sesiones futuras se pueden consultar, pero no permiten registrar asistencia antes de la fecha.
+- `routes/web.php`: nueva ruta protegida para crear o recuperar la sesión al abrir una ocurrencia sin registro. Repetir la petición no duplica filas. Se valida que el horario pertenezca al docente, que la fecha esté en el semestre activo y que sea lectiva.
+- `app/Http/Controllers/HorarioController.php` y `resources/views/horario/docente.blade.php`: la tabla deja de depender del nombre copiado en `horarios`, muestra las fechas y permite navegar semanas anteriores y posteriores dentro del semestre.
+- `resources/views/asistencia/docente.blade.php`: el calendario abre por defecto en vista semanal; las ocurrencias programadas y registradas abren el detalle correspondiente, que muestra la fecha.
+- Test: `tests/Feature/AsistenciaSemanalTest.php` cubre que no aparezcan cursos de una fecha pasada en «Cursos de hoy», la creación sin duplicados, el rechazo de horarios ajenos, fechas fuera del semestre y feriados, la restricción de marcado futuro y la navegación semanal.
+- **Hallazgo que cierra:** ninguno de la auditoría; corrección de discrepancia funcional entre horario, cursos de hoy y calendario.
+- **Resultado:** 108 passed / 534 aserciones; Pint PASS (127 archivos); `artisan view:cache` correcto. Sin migraciones nuevas.
 
 ## [2026-11-21]
 

@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // El túnel de Cloudflare (cloudflared) llega desde loopback y reenvía
+        // X-Forwarded-Host/Proto; solo se confía en ese proxy local para que
+        // las URLs y las cookies se generen con el dominio público del túnel.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'docente' => EnsureUserIsDocente::class,

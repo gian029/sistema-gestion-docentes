@@ -5,20 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name', 'Entrenamiento'))</title>
+    <title>@yield('title', 'Sistema OERAAE')</title>
+
+    <link rel="icon" type="image/png" href="{{ asset('images/uni-logo-blanco.png') }}">
 
     <!-- Lora (todo el texto): precarga del archivo variable -->
     <link rel="preload" href="/fonts/lora/lora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Font Awesome 6 (servido localmente: no depende de CDN) -->
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 
-    <!-- Bootstrap 5.3.8 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap 5.3.8 CSS (servido localmente: no depende de CDN) -->
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
 
-    <!-- AlertifyJS 1.14.0 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/alertify.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/default.min.css">
+    <!-- AlertifyJS 1.14.0 CSS (local) -->
+    <link rel="stylesheet" href="{{ asset('vendor/alertifyjs/alertify.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/alertifyjs/themes/default.min.css') }}">
 
     <!-- Paleta institucional (sobrescribe Bootstrap; debe ir despues) -->
     @vite(['resources/css/custom.css'])
@@ -59,6 +61,14 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+        .sidebar-logo-image {
+            display: block;
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            margin: 0 auto .5rem;
+        }
+
         .sidebar .logo h4 {
             margin: 0;
             font-weight: 700;
@@ -68,20 +78,6 @@
         .sidebar .logo small {
             color: rgba(255, 255, 255, 0.6);
             font-size: 0.75rem;
-        }
-
-        .fa-spin-slow {
-            display: inline-block;
-            animation: fa-spin-slow 6s linear infinite;
-        }
-
-        @keyframes fa-spin-slow {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
         }
 
         .sidebar .nav {
@@ -330,7 +326,8 @@
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="logo">
-            <h4><i class="fas fa-gear fa-spin-slow me-2"></i>Sistema OERAAE</h4>
+            <img class="sidebar-logo-image" src="{{ asset('images/uni-logo-blanco.png') }}" alt="Escudo de la Universidad Nacional de Ingeniería" width="48" height="48">
+            <h4>Sistema OERAAE</h4>
             <small><i class="fas fa-chalkboard-teacher me-1"></i>Módulo Docentes</small>
             <button type="button" class="sidebar-close" id="sidebarClose" title="Ocultar menú" aria-label="Ocultar menú">
                 <i class="fas fa-chevron-left"></i>
@@ -433,10 +430,10 @@
     </div>
 
     <!-- Bootstrap 5.3.8 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 
     <!-- AlertifyJS 1.14.0 -->
-    <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/alertify.min.js"></script>
+    <script src="{{ asset('vendor/alertifyjs/alertify.min.js') }}"></script>
 
     <script>
         // Sidebar Toggle: colapsa/expande en todas las resoluciones.

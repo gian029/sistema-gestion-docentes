@@ -49,10 +49,12 @@ Route::middleware(['auth', 'docente'])->group(function () {
 
     // FASE 4 - API de lectura (READ) para Horario Docente
     Route::get('/api/horarios', [HorarioController::class, 'horarios'])->name('horario.api');
+    Route::get('/api/horarios/semestres', [HorarioController::class, 'semestres'])->name('horario.semestres.api');
     Route::get('/api/horarios/alumnos', [HorarioController::class, 'alumnos'])->name('horario.alumnos.api');
 
     // FASE 4 - API de lectura Asistencia
     Route::get('/api/asistencia', [AsistenciaController::class, 'datos'])->name('asistencia.api');
+    Route::post('/api/asistencia/sesiones', [AsistenciaController::class, 'asegurarSesion'])->name('asistencia.sesion.asegurar');
     Route::get('/api/asistencia/{asistencia}/acta', [AsistenciaController::class, 'acta'])->name('asistencia.acta.api');
     Route::get('/api/asistencia/{asistencia}/alumnos', [AsistenciaController::class, 'alumnos'])->name('asistencia.alumnos.api');
     Route::put('/api/asistencia/{asistencia}/alumnos', [AsistenciaController::class, 'actualizarAlumnos'])->name('asistencia.alumnos.update');

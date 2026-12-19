@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\EstadoAsistencia;
 use App\Exports\ExportTabla;
+use App\Exports\InformacionDocenteExport;
 use App\Models\AsistenciaDocente;
 use App\Models\Docente;
 use App\Models\Horario;
@@ -39,46 +40,58 @@ class ExportController extends Controller
         return ['COD', 'CURSO', 'SEC', 'AULA', 'CÓD DOCENTE', 'DOCENTE', 'T/P', 'HORA', 'DÍA', 'SEMESTRE'];
     }
 
+    private function numeroDocenteHorario(Docente $docente): ?int
+    {
+        $codigo = (string) $docente->codDocente_fk;
+        $numero = strlen($codigo) > 1 ? substr($codigo, 1) : '';
+
+        return ctype_digit($numero) ? (int) $numero : null;
+    }
+
     private function filasHorario(): array
     {
         $docente = $this->docenteAutenticado();
+        $numeroDocente = $docente ? $this->numeroDocenteHorario($docente) : null;
 
-        if (! $docente) {
+        if (! $docente || $numeroDocente === null) {
             return [];
         }
 
-        $query = Horario::where('docente', trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres));
+        $query = Horario::where('codDocente', $numeroDocente);
 
         if (request()->filled('semestre')) {
             $query->where('semestre', request()->integer('semestre'));
         }
 
+        $nombreDocente = trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres);
+
         return $query->orderBy('semestre')->orderBy('dia')->orderBy('hora')
             ->get()
             ->map(fn (Horario $h) => [
                 $h->codCurso, $h->nomCurso, $h->secCurso, $h->codAula, $h->codDocente,
-                $h->docente, $h->teopra, $h->hora, $h->dia, $h->semestre,
+                $nombreDocente, $h->teopra, $h->hora, $h->dia, $h->semestre,
             ])
             ->all();
     }
 
     private function cabecerasAsistencia(): array
     {
-        return ['ID', 'CURSO', 'HR CLASE', 'HR MARCACIÓN', 'ESTADO', 'SESIÓN', 'DOCENTE', 'DÍA', 'TEMA'];
+        return ['ID', 'CURSO', 'FECHA', 'HR CLASE', 'HR MARCACIÓN', 'ESTADO', 'SESIÓN', 'DOCENTE', 'DÍA', 'TEMA'];
     }
 
-    private function filasAsistencia(): array
+    /**
+     * Devuelve las marcaciones de la semana más reciente del semestre actual.
+     * Las filas sin fecha se conservan al final con fecha y sesión indicadas como no registradas.
+     *
+     * @return array{filas: array<int, array<int, string|int>>, subtitulo: string}
+     */
+    private function datosAsistenciaExportable(): array
     {
         $docente = $this->docenteAutenticado();
-
-        if (! $docente) {
-            return [];
-        }
-
         $semestre = Semestre::where('periodoActual', true)->first();
 
-        if (! $semestre) {
-            return [];
+        if (! $docente || ! $semestre) {
+            return ['filas' => [], 'subtitulo' => 'No hay un semestre actual con marcaciones para exportar.'];
         }
 
         $asistencias = AsistenciaDocente::with('horario', 'docente')
@@ -88,68 +101,210 @@ class ExportController extends Controller
             ->orderBy('horEntrada')
             ->get();
 
-        $ultimaFecha = $asistencias->max('fechaMarcado');
+        $ultimaFecha = $asistencias->filter(fn (AsistenciaDocente $a) => $a->fechaMarcado !== null)->max('fechaMarcado');
+        $inicioSemana = $ultimaFecha?->copy()->startOfWeek(Carbon::MONDAY);
+        $finSemana = $ultimaFecha?->copy()->endOfWeek(Carbon::SUNDAY);
 
-        if ($ultimaFecha && $asistencias->isNotEmpty()) {
-            $inicioSemana = $ultimaFecha->copy()->startOfWeek(Carbon::MONDAY);
-            $finSemana = $ultimaFecha->copy()->endOfWeek(Carbon::SUNDAY);
-            $asistencias = $asistencias->reject(fn (AsistenciaDocente $a) => $a->fechaMarcado->lt($inicioSemana) || $a->fechaMarcado->gt($finSemana));
+        $asistencias = $asistencias->filter(function (AsistenciaDocente $asistencia) use ($inicioSemana, $finSemana): bool {
+            if ($asistencia->fechaMarcado === null || $inicioSemana === null || $finSemana === null) {
+                return true;
+            }
+
+            return $asistencia->fechaMarcado->betweenIncluded($inicioSemana, $finSemana);
+        });
+
+        $diasMap = [
+            'LU' => 'Lunes', 'MA' => 'Martes', 'MI' => 'Miércoles', 'JU' => 'Jueves',
+            'VI' => 'Viernes', 'SA' => 'Sábado', 'DO' => 'Domingo',
+        ];
+        $sesion = [];
+        $filas = $asistencias->map(function (AsistenciaDocente $asistencia) use (&$sesion, $diasMap): array {
+            $horario = $asistencia->horario;
+            $fecha = $asistencia->fechaMarcado;
+            $clave = $horario->codCurso.'-'.$horario->secCurso.'-'.($fecha?->format('Y-m-d') ?? 'sin-fecha');
+            $sesion[$clave] = ($sesion[$clave] ?? 0) + 1;
+
+            return [
+                $asistencia->id,
+                $horario->codCurso.' - '.$horario->nomCurso,
+                $fecha?->format('d/m/Y') ?? 'Sin fecha',
+                $this->formatearHora($horario->hora),
+                $asistencia->horEntrada?->format('H:i') ?? '-',
+                $this->estadoTexto($asistencia->estado),
+                $fecha ? $sesion[$clave] : '-',
+                $asistencia->docente ? trim($asistencia->docente->apePaterno.' '.$asistencia->docente->apeMaterno.', '.$asistencia->docente->nombres) : '-',
+                $diasMap[$horario->dia] ?? $horario->dia,
+                $asistencia->tema ?? '-',
+            ];
+        })->values()->all();
+
+        $subtitulo = $ultimaFecha
+            ? 'Semestre '.$semestre->codPeriodo.' · Semana del '.$inicioSemana->format('d/m/Y').' al '.$finSemana->format('d/m/Y')
+            : 'Semestre '.$semestre->codPeriodo.' · Marcaciones sin fecha registrada';
+
+        if ($asistencias->contains(fn (AsistenciaDocente $a) => $a->fechaMarcado === null)) {
+            $subtitulo .= ' · Incluye registros sin fecha';
         }
 
-        $diasMap = ['LU' => 'Lunes', 'MA' => 'Martes', 'MI' => 'Miercoles', 'JU' => 'Jueves', 'VI' => 'Viernes', 'SA' => 'Sabado', 'DO' => 'Domingo'];
-
-        $sesion = [];
-
-        return $asistencias
-            ->map(function (AsistenciaDocente $a) use (&$sesion, $diasMap) {
-                $horario = $a->horario;
-                $clave = $horario->codCurso.'-'.$horario->secCurso.'-'.$a->fechaMarcado->isoFormat('YYYY-MM-DD');
-                $sesion[$clave] = ($sesion[$clave] ?? 0) + 1;
-
-                return [
-                    $a->id,
-                    $horario->codCurso.' - '.$horario->nomCurso,
-                    $this->formatearHora($horario->hora),
-                    $a->horEntrada?->format('H:i') ?? '-',
-                    $this->estadoTexto($a->estado),
-                    $sesion[$clave],
-                    $a->docente ? trim($a->docente->apePaterno.' '.$a->docente->apeMaterno.', '.$a->docente->nombres) : '-',
-                    $diasMap[$horario->dia] ?? $horario->dia,
-                    $a->tema ?? '-',
-                ];
-            })
-            ->values()
-            ->all();
+        return ['filas' => $filas, 'subtitulo' => $subtitulo];
     }
 
-    private function cabecerasInformacion(): array
-    {
-        return ['ID', 'TIPO', 'PAÍS', 'UNIVERSIDAD', 'ESPECIALIDAD', 'F. INICIO', 'F. FIN', 'GRADO', 'DOCUMENTO', 'OBSERVACIÓN'];
-    }
-
-    private function filasInformacion(): array
+    /**
+     * @return array{personales: array<int, array{0: string, 1: string}>, domicilios: array<int, array<int, string>>, familiares: array<int, array<int, string>>, formaciones: array<int, array<int, string>>, nombre: string}
+     */
+    private function datosInformacionDocente(): array
     {
         $docente = $this->docenteAutenticado();
 
         if (! $docente) {
-            return [];
+            return ['personales' => [], 'domicilios' => [], 'familiares' => [], 'formaciones' => [], 'nombre' => 'Docente'];
         }
 
-        return $docente->formaciones()->orderBy('id')
-            ->get()
-            ->map(fn ($f) => [
-                $f->id, $f->tipo, $f->pais, $f->universidad, $f->especialidad,
-                $f->fechaInicio, $f->fechaFinal, $f->grado, $f->documento, $f->observacion,
-            ])
-            ->all();
+        $docente->loadMissing(['datos', 'domicilios', 'familiares', 'formaciones']);
+        $datos = $docente->datos;
+        $vehiculo = $datos?->vehiculo ?? [];
+        $nacimiento = $datos?->lugarNacimiento ?? [];
+        $nombre = trim($docente->apePaterno.' '.$docente->apeMaterno.', '.$docente->nombres);
+        $personales = [
+            ['Nombre', $nombre],
+            ['Código docente', (string) $docente->codDocente_fk],
+            ['Correo', $docente->email ?: 'No registrado'],
+            ['Sexo', $this->sexoTexto($datos?->sexo ?? $docente->sexo)],
+            ['Fecha de nacimiento', $this->fechaTexto($datos?->fechaNacimiento ?? $docente->fecNacimiento)],
+            ['DNI', $datos?->dni ?: 'No registrado'],
+            ['Teléfono fijo', $datos?->telefonoFijo ?? $docente->telefono ?? 'No registrado'],
+            ['Celular', $datos?->celular ?? $docente->celular ?? 'No registrado'],
+            ['RUC', $datos?->ruc ?: 'No registrado'],
+            ['Libreta militar', $datos?->libMilitar ?: 'No registrado'],
+            ['Brevete', $datos?->brevete ?: 'No registrado'],
+            ['Categoría', $this->categoriaTexto($datos?->categoria)],
+            ['Estado civil', $this->estadoCivilTexto($datos?->estadoCivil)],
+            ['Fecha de matrimonio', $this->fechaTexto($datos?->fechaMatrimonio)],
+            ['Grupo sanguíneo', $datos?->grupoSanguineo ?: 'No registrado'],
+            ['¿Tiene vehículo?', $datos?->tieneVehiculo === 'S' ? 'Sí' : ($datos?->tieneVehiculo === 'N' ? 'No' : 'No registrado')],
+            ['Vehículo', $this->componerDetalle($vehiculo, ['modelo' => 'Modelo', 'placa' => 'Placa', 'anio' => 'Año', 'color' => 'Color'])],
+            ['Lugar de nacimiento', $this->componerDetalle($nacimiento, [
+                'pais' => 'País', 'departamento' => 'Departamento', 'provincia' => 'Provincia',
+                'distrito' => 'Distrito', 'direccionExtranjera' => 'Dirección',
+            ])],
+        ];
+
+        $domicilios = $docente->domicilios->sortBy('orden')->map(fn ($domicilio) => [
+            (string) $domicilio->orden,
+            $domicilio->pais ?: '—',
+            $domicilio->dirExtranjera ?: '—',
+            $domicilio->departamento ?: '—',
+            $domicilio->provincia ?: '—',
+            $domicilio->distrito ?: '—',
+            $domicilio->tipoVia ?: '—',
+            $domicilio->nombreVia ?: '—',
+            $domicilio->tipo ?: '—',
+            $domicilio->numeroInmueble ?: '—',
+        ])->values()->all();
+
+        $familiares = $docente->familiares->sortBy('id')->map(fn ($familiar) => [
+            $familiar->nombre ?: '—',
+            $familiar->parentesco ?: '—',
+            $this->fechaTexto($familiar->fechaNacimiento),
+            $this->estadoCivilTexto($familiar->estadoCivil),
+            $familiar->nivelEstudios ?: '—',
+            $familiar->ocupacion ?: '—',
+            $familiar->depende === 'S' ? 'Sí' : ($familiar->depende === 'N' ? 'No' : '—'),
+        ])->values()->all();
+
+        $formaciones = $docente->formaciones->sortBy('id')->map(fn ($formacion) => [
+            $this->tipoFormacionTexto($formacion->tipo),
+            $formacion->pais ?: '—',
+            $formacion->universidad ?: '—',
+            $formacion->especialidad ?: '—',
+            $this->fechaTexto($formacion->fechaInicio),
+            $this->fechaTexto($formacion->fechaFinal),
+            $formacion->grado ?: '—',
+            $formacion->documento ?: '—',
+            $formacion->observacion ?: '—',
+        ])->values()->all();
+
+        return compact('personales', 'domicilios', 'familiares', 'formaciones', 'nombre');
+    }
+
+    private function fechaTexto(mixed $fecha): string
+    {
+        return $fecha?->format('d/m/Y') ?? 'No registrado';
+    }
+
+    private function sexoTexto(?string $sexo): string
+    {
+        return match ($sexo) {
+            'M' => 'Masculino',
+            'F' => 'Femenino',
+            default => 'No registrado',
+        };
+    }
+
+    private function estadoCivilTexto(?string $estadoCivil): string
+    {
+        return match ($estadoCivil) {
+            'S' => 'Soltero/a',
+            'C' => 'Casado/a',
+            'D' => 'Divorciado/a',
+            'V' => 'Viudo/a',
+            'U' => 'Unión de hecho',
+            default => $estadoCivil ?: 'No registrado',
+        };
+    }
+
+    private function categoriaTexto(?string $categoria): string
+    {
+        return match ($categoria) {
+            'PRINCIPAL' => 'Principal',
+            'ASOCIADO' => 'Asociado',
+            'AUXILIAR' => 'Auxiliar',
+            'SIN_CATEGORIA' => 'Sin categoría',
+            default => $categoria ?: 'No registrado',
+        };
+    }
+
+    private function tipoFormacionTexto(?string $tipo): string
+    {
+        return match ($tipo) {
+            'PROFESIONAL' => 'Profesional', 'TECNICO' => 'Técnico', 'TECNOLOGO' => 'Tecnólogo',
+            'BACHILLER' => 'Bachiller', 'POSTGRADO' => 'Postgrado', 'TECNICA' => 'Técnico Superior',
+            'CURSO' => 'Curso', 'DIPLOMADO' => 'Diplomado', 'MAESTRIA' => 'Maestría',
+            'DOCTORADO' => 'Doctorado', 'OTRO' => 'Otro', default => $tipo ?: 'No registrado',
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $datos
+     * @param  array<string, string>  $etiquetas
+     */
+    private function componerDetalle(?array $datos, array $etiquetas): string
+    {
+        if (! $datos) {
+            return 'No registrado';
+        }
+
+        $partes = [];
+        foreach ($etiquetas as $clave => $etiqueta) {
+            $valor = $datos[$clave] ?? null;
+            if ($valor !== null && $valor !== '') {
+                $partes[] = $etiqueta.': '.$valor;
+            }
+        }
+
+        return $partes === [] ? 'No registrado' : implode('; ', $partes);
     }
 
     /** PDF — Horario Docente */
     public function horarioPdf(): Response
     {
+        $semestre = request()->query('semestre');
+        $subtitulo = $semestre !== null && $semestre !== ''
+            ? 'Semestre académico '.$semestre
+            : 'Todos los semestres';
         $pdf = Dompdf::loadView('exportaciones.pdf.tabla', [
             'titulo' => 'Horario Docente',
-            'subtitulo' => 'Semestre Académico '.now()->year,
+            'subtitulo' => $subtitulo,
             'cabeceras' => $this->cabecerasHorario(),
             'filas' => $this->filasHorario(),
         ]);
@@ -160,27 +315,25 @@ class ExportController extends Controller
     /** PDF — Asistencia Docente */
     public function asistenciaPdf(): Response
     {
+        $datos = $this->datosAsistenciaExportable();
         $pdf = Dompdf::loadView('exportaciones.pdf.tabla', [
             'titulo' => 'Asistencia Docente',
-            'subtitulo' => 'Marcaciones de la semana',
+            'subtitulo' => $datos['subtitulo'],
             'cabeceras' => $this->cabecerasAsistencia(),
-            'filas' => $this->filasAsistencia(),
+            'filas' => $datos['filas'],
         ]);
 
         return $pdf->download('Asistencia_Docente.pdf');
     }
 
-    /** PDF — Información Docente (Formación Profesional) */
+    /** PDF — Información completa del docente */
     public function informacionPdf(): Response
     {
-        $pdf = Dompdf::loadView('exportaciones.pdf.tabla', [
-            'titulo' => 'Información Docente',
-            'subtitulo' => 'Formación Profesional',
-            'cabeceras' => $this->cabecerasInformacion(),
-            'filas' => $this->filasInformacion(),
-        ]);
+        $datos = $this->datosInformacionDocente();
+        $pdf = Dompdf::loadView('exportaciones.pdf.informacion', $datos)
+            ->setPaper('a4', 'landscape');
 
-        return $pdf->download('Informacion_Docente_Formacion.pdf');
+        return $pdf->download('Informacion_Docente.pdf');
     }
 
     /** Excel — Horario Docente */
@@ -195,18 +348,27 @@ class ExportController extends Controller
     /** Excel — Asistencia Docente */
     public function asistenciaExcel(): BinaryFileResponse
     {
+        $datos = $this->datosAsistenciaExportable();
+
         return Excel::download(
-            new ExportTabla('Asistencia Docente', $this->cabecerasAsistencia(), $this->filasAsistencia()),
+            new ExportTabla('Asistencia Docente', $this->cabecerasAsistencia(), $datos['filas']),
             'Asistencia_Docente.xlsx'
         );
     }
 
-    /** Excel — Información Docente (Formación Profesional) */
+    /** Excel — Información completa del docente */
     public function informacionExcel(): BinaryFileResponse
     {
+        $datos = $this->datosInformacionDocente();
+
         return Excel::download(
-            new ExportTabla('Información Docente (Formación)', $this->cabecerasInformacion(), $this->filasInformacion()),
-            'Informacion_Docente_Formacion.xlsx'
+            new InformacionDocenteExport(
+                $datos['personales'],
+                $datos['domicilios'],
+                $datos['familiares'],
+                $datos['formaciones'],
+            ),
+            'Informacion_Docente.xlsx'
         );
     }
 
@@ -248,9 +410,15 @@ class ExportController extends Controller
             ->values()
             ->all();
 
-        $previas = AsistenciaDocente::where('idHorario_fk', $asistencia->idHorario_fk)
-            ->whereDate('fechaMarcado', '<=', $asistencia->fechaMarcado)
-            ->count();
+        $consultaSesiones = AsistenciaDocente::where('idHorario_fk', $asistencia->idHorario_fk);
+
+        if ($asistencia->fechaMarcado !== null) {
+            $consultaSesiones->whereDate('fechaMarcado', '<=', $asistencia->fechaMarcado);
+        } else {
+            $consultaSesiones->where('id', '<=', $asistencia->id);
+        }
+
+        $previas = $consultaSesiones->count();
 
         $pdf = Dompdf::loadView('exportaciones.pdf.acta', [
             'institucion' => 'Universidad Nacional de Educación Enrique Guzmán y Valle',
@@ -258,8 +426,8 @@ class ExportController extends Controller
             'departamento' => 'Departamento Académico',
             'sesion' => [
                 'numero' => max(1, $previas),
-                'fecha' => $asistencia->fechaMarcado?->format('d/m/Y'),
-                'fechaTexto' => $asistencia->fechaMarcado?->locale('es')->isoFormat('dddd D [de] MMMM [de] Y'),
+                'fecha' => $asistencia->fechaMarcado?->format('d/m/Y') ?? 'Sin fecha registrada',
+                'fechaTexto' => $asistencia->fechaMarcado?->locale('es')->isoFormat('dddd D [de] MMMM [de] Y') ?? 'Sin fecha registrada',
                 'modalidad' => $asistencia->es_virtual ? 'VIRTUAL' : 'PRESENCIAL',
             ],
             'curso' => [
