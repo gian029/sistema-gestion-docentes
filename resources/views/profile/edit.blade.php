@@ -39,7 +39,7 @@
     <div class="col-12 col-lg-8">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white">
-                <h5 class="mb-0"><i class="fas fa-lock me-2 text-warning"></i>Actualizar Contraseña</h5>
+                <h5 class="mb-0"><i class="fas fa-lock me-2 text-primary"></i>Actualizar Contraseña</h5>
             </div>
             <div class="card-body">
                 <form method="post" action="{{ route('password.update') }}" class="row g-3">
@@ -73,7 +73,7 @@
                     </div>
 
                     <div class="col-12 d-flex align-items-center gap-2">
-                        <button type="submit" class="btn btn-warning">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fas fa-key me-1"></i>Guardar
                         </button>
 

@@ -14,7 +14,7 @@ body {
     font-family: 'Lora', Georgia, 'Times New Roman', serif;
     /* 600: instancia real de Lora, igual que el resto del portal */
     font-weight: 600;
-    font-size: 14.4px;
+    font-size: 16px;
     font-variant-numeric: lining-nums;
 }
 
@@ -60,7 +60,7 @@ textarea {
 .login-card {
     position: relative;
     z-index: 1;
-    width: min(304px, calc(100% - 1.6rem));
+    width: min(330px, calc(100% - 1.6rem));
     padding: 24px;
 
     background: #0a3b58;
@@ -81,14 +81,14 @@ textarea {
     margin: 0;
     font-family: 'Lora', Georgia, 'Times New Roman', serif;
     font-variant-numeric: lining-nums;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     color: #ffffff;
 }
 
 .login-title p {
     color: #e9f4fa;
-    font-size: 12px;
+    font-size: 13.5px;
 }
 
 .form-group {
@@ -104,8 +104,8 @@ textarea {
 
 .form-input {
     width: 100%;
-    padding: 8px;
-    font-size: 14.4px;
+    padding: 9px;
+    font-size: 16px;
 
     border: 1px solid #cfcabc;
     border-radius: 4px;
@@ -124,8 +124,8 @@ textarea {
 
 .login-button {
     width: 100%;
-    padding: 8.8px;
-    font-size: 14.4px;
+    padding: 10px;
+    font-size: 16px;
     font-weight: 600;
 
     border: none;
@@ -144,7 +144,7 @@ textarea {
 .error {
     margin-top: 4px;
     color: #f3b4b6;
-    font-size: 11.2px;
+    font-size: 12.8px;
 }
 
 .forgot-password {
@@ -159,7 +159,7 @@ textarea {
     text-align: center;
 
     color: #e9f4fa;
-    font-size: 11.2px;
+    font-size: 12.8px;
 
     cursor: pointer;
 }
@@ -180,7 +180,7 @@ textarea {
     background: rgba(255, 255, 255, 0.1);
 
     color: #e9f4fa;
-    font-size: 11.2px;
+    font-size: 12.8px;
     line-height: 1.5;
     text-align: left;
 }

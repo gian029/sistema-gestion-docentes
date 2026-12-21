@@ -2,6 +2,33 @@
 
 Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por el título del hallazgo, no por número ni ruta).
 
+## [2026-12-19]
+
+### Interfaz: letra más grande y legible para personas mayores
+- `resources/css/custom.css`: la base tipográfica pasa de 14,4 px (90 %) a 16 px (100 %); los textos secundarios del panel, las etiquetas y las insignias crecen en proporción (0,86 rem en descripciones y datos; 0,8 rem en insignias).
+- `resources/views/layouts/app.blade.php`: subtítulos, rol y contador más grandes; los enlaces del menú quedan en 14 px (0,88 rem) con relleno horizontal más ajustado para que «Información Docente» se lea completo.
+- `resources/css/login.css` y `resources/views/layouts/guest.blade.php`: inicio de sesión y vistas de autenticación a 16 px, con campos y botón de 16 px y tarjeta de 330 px.
+- `resources/views/asistencia/docente.blade.php`: el calendario usa botones compactos para que el encabezado quepa en escritorio y, en móvil, cabecera de días con inicial y número (`L 14`) para que las fechas no se superpongan; el detalle del evento conserva la fecha completa.
+- `tests/Feature/LayoutTest.php`: pruebas de la nueva escala de 16 px, los textos secundarios, el inicio de sesión y la cabecera móvil del calendario (incluido su actualización al cruzar el umbral de ancho).
+- **Hallazgo que cierra:** ninguno de la auditoría (legibilidad solicitada para personas mayores).
+- **Resultado final del lote:** 120 passed / 654 aserciones; Pint PASS (127 archivos); compilación Vite correcta; sin desbordamiento horizontal en 1280×800 y 390×844.
+
+### Interfaz: rediseño azul plano y sobrio del portal institucional
+- `resources/css/custom.css`: paleta plana con un azul institucional (`#0a7db5`) para la barra lateral, un celeste (`#4ac8f5`) para la barra superior, tinta azul marino (`#08344d`), lienzo gris muy claro (`#f4f6f8`) y tarjetas blancas con borde de 1 px y radio de 6–8 px; sin degradados, vidrio ni sombras en las tarjetas. Botones primarios celestes con texto azul marino (contraste AA) y cabeceras de color sólidas.
+- `resources/views/layouts/app.blade.php`: barra lateral azul sólida con íconos blancos sueltos, escudo sin recuadro e ítem activo con barra blanca; barra superior celeste plana con texto e íconos azul marino (contraste AA), acciones de Mensajes y Mi Cuenta y usuario sin cápsula; avatar plano.
+- `resources/views/dashboard.blade.php`: encabezado compacto «Panel de Control» con «Bienvenido al Sistema OERAAE», fecha, usuario y engranajes SVG grises estáticos; una sola rejilla de accesos y se elimina la lista duplicada «Acceso Rápido».
+- `resources/views/horario/docente.blade.php`, `resources/views/asistencia/docente.blade.php`, `resources/views/informacion/docente.blade.php`, `resources/views/profile/edit.blade.php` y `resources/views/admin/docentes.blade.php`: encabezados de tabla y tarjetas planos, íconos de estado sueltos y acciones de guardar en el celeste primario; los colores de estado quedan solo donde indican condición.
+- `tests/Feature/LayoutTest.php`: pruebas del portal plano (sin degradados, vidrio ni sombra en tarjetas), contraste AA de texto blanco sobre azul y azul marino sobre celeste, rol en la barra superior, bienvenida con engranajes SVG y panel sin accesos duplicados; se conservan las pruebas funcionales y el menú en una columna.
+- **Hallazgo que cierra:** ninguno de la auditoría (rediseño visual del frontend autenticado).
+- **Resultado al cerrar ese paso:** 119 passed / 642 aserciones; Pint PASS (127 archivos); compilación Vite correcta; sin desbordamiento horizontal en 1280×800 y 390×844.
+
+### Interfaz: menú lateral en una sola columna en ventanas bajas
+- Causa: el `ul.nav` del menú lateral hereda de Bootstrap `flex-wrap: wrap`. En ventanas de poca altura (teléfono en horizontal, con el teclado abierto o ventana reducida) los ítems no caben en vertical y se reparten en varias columnas hacia la derecha; el propio menú mostraba barra de desplazamiento horizontal y el texto quedaba cortado.
+- `resources/views/layouts/app.blade.php`: `.sidebar .nav` fija `flex-wrap: nowrap`, `min-height: 0` y `overflow-x: hidden`; conserva `overflow-y: auto` para desplazarse solo en vertical.
+- `tests/Feature/LayoutTest.php`: prueba de regresión del bloque CSS del menú (sin salto de columna ni desplazamiento horizontal).
+- **Hallazgo que cierra:** ninguno de la auditoría (corrección de presentación del menú lateral).
+- **Resultado al cerrar ese paso:** 115 passed / 600 aserciones; Pint PASS (127 archivos).
+
 ## [2026-12-12]
 
 ### Interfaz: el horario docente se ve en una sola columna en móvil

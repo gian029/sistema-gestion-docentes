@@ -24,8 +24,8 @@
             }
 
             html {
-                /* 90 % ≈ 14,4 px: misma escala que el portal y el login */
-                font-size: 90%;
+                /* 100 % = 16 px: letra base legible para todas las edades */
+                font-size: 100%;
             }
 
             html,

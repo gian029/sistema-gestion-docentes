@@ -33,7 +33,7 @@
         <div class="col">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center py-2 px-3">
-                    <div class="bg-primary bg-opacity-10 rounded-3 p-2 me-2">
+                    <div class="me-2">
                         <i class="fas fa-chalkboard-teacher fa-lg text-primary"></i>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">
@@ -46,7 +46,7 @@
         <div class="col">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center py-2 px-3">
-                    <div class="bg-success bg-opacity-10 rounded-3 p-2 me-2">
+                    <div class="me-2">
                         <i class="fas fa-user-check fa-lg text-success"></i>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">
@@ -59,7 +59,7 @@
         <div class="col">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center py-2 px-3">
-                    <div class="bg-danger bg-opacity-10 rounded-3 p-2 me-2">
+                    <div class="me-2">
                         <i class="fas fa-user-slash fa-lg text-danger"></i>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">

@@ -382,12 +382,12 @@
         border-radius: 3px;
     }
     .fc-event-asistencia {
-        background-color: #1276a8;
-        border-color: #1276a8;
+        background-color: var(--teal-700);
+        border-color: var(--teal-700);
     }
     .fc-event-programada {
         background-color: #4ab5df;
-        border-color: #1276a8;
+        border-color: var(--teal-700);
         color: #08344d;
     }
     .fc-event-feriado {
@@ -395,7 +395,11 @@
         border-color: #9c2b30;
     }
     .fc-toolbar-title {
-        font-size: 1.2rem;
+        font-size: 1.05rem;
+    }
+    .fc .fc-button {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.85rem;
     }
 
     @media (max-width: 575.98px) {
@@ -412,6 +416,17 @@
 
         .fc-toolbar-title {
             font-size: 1rem;
+        }
+
+        /* En pantallas angostas la cabecera usa una inicial y el día
+           para mantenerse legible sin superponerse entre columnas. */
+        .fc .fc-col-header-cell-cushion {
+            display: block;
+            max-width: 100%;
+            padding: 0.25rem 0.05rem !important;
+            font-size: 0.85rem;
+            line-height: 1.2;
+            white-space: nowrap;
         }
     }
 </style>
@@ -574,10 +589,16 @@
 
     function inicializarCalendario(eventos) {
         const calendarEl = document.getElementById('calendarioAsistencia');
+        const esPantallaAngosta = () => window.innerWidth <= 575.98;
+        let eraPantallaAngosta = esPantallaAngosta();
+        const formatoCabecera = () => esPantallaAngosta()
+            ? { weekday: 'narrow', day: 'numeric' }
+            : { weekday: 'short', day: 'numeric', month: 'numeric' };
         const calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'timeGridWeek',
             locale: 'es',
             timeZone: 'local',
+            dayHeaderFormat: formatoCabecera(),
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
@@ -615,6 +636,15 @@
             }
         });
         calendar.render();
+
+        window.addEventListener('resize', function() {
+            const esAngostaAhora = esPantallaAngosta();
+            if (esAngostaAhora === eraPantallaAngosta) {
+                return;
+            }
+            eraPantallaAngosta = esAngostaAhora;
+            calendar.setOption('dayHeaderFormat', formatoCabecera());
+        });
     }
 
     function abrirDetalleAsistencia(data) {

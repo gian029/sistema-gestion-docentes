@@ -295,9 +295,9 @@
         <!-- Pestaña 4to: FAMILIARES -->
         <div class="tab-pane fade" id="cuarto" role="tabpanel">
             <div class="card mb-4">
-                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="fas fa-users me-2"></i>FAMILIARES</h6>
-                    <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#modalFamiliar">
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalFamiliar">
                         <i class="fas fa-plus me-1"></i>AGREGAR FAMILIAR
                     </button>
                 </div>
@@ -486,9 +486,9 @@
 <div class="modal fade" id="modalFamiliar" tabindex="-1" aria-labelledby="modalFamiliarLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header bg-warning">
+            <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="modalFamiliarLabel">Agregar Familiar</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
@@ -562,7 +562,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                <button type="button" class="btn btn-warning" id="guardarFamiliar">GUARDAR</button>
+                <button type="button" class="btn btn-primary" id="guardarFamiliar">GUARDAR</button>
             </div>
         </div>
     </div>
@@ -572,9 +572,9 @@
 <div class="modal fade" id="modalDetalleFamiliar" tabindex="-1" aria-labelledby="modalDetalleFamiliarLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header bg-warning">
+            <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="modalDetalleFamiliarLabel">Detalle del Familiar</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <table class="table table-bordered table-sm mb-0">

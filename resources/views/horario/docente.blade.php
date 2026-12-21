@@ -44,7 +44,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-bordered table-sm mb-0" id="tablaHorario">
-                    <thead class="table-dark text-center">
+                    <thead class="text-center">
                         <tr>
                             <th style="width: 80px;">Hora</th>
                             <th data-dia="LU">Lunes</th>
@@ -120,7 +120,7 @@
         border-radius: 4px;
     }
     .celda-horario.celda-curso:hover {
-        background-color: rgba(18, 118, 168, 0.15) !important;
+        background-color: rgba(12, 133, 193, 0.16) !important;
         box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
 
@@ -423,7 +423,7 @@
                         '<div class="text-center small">' +
                             '<strong>' + escaparHtml(horario.codCurso) + '-' + escaparHtml(horario.secCurso) + '</strong><br>' +
                             '<small class="text-muted">' + escaparHtml(horario.codAula) + '</small><br>' +
-                            '<span class="badge ' + badgeClass + '" style="font-size:0.6rem">' + tipoLabel + '</span>' +
+                            '<span class="badge ' + badgeClass + '" style="font-size:0.72rem">' + tipoLabel + '</span>' +
                         '</div>';
                 }
             }
