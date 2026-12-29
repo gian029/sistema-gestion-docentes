@@ -1,59 +1,155 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema OERAAE
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Portal docente de la Universidad Nacional de Educación «Enrique Guzmán y Valle», Facultad de Ciencias. Permite al docente revisar su horario, controlar la asistencia de sus clases, atender solicitudes de justificación, mantener su información personal y exportar documentos. Incluye mensajería interna y un panel de administración de cuentas.
 
-## About Laravel
+## Funcionalidades
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Inicio de sesión:** con código de acceso (`codAcceso`) y contraseña. No hay registro público; las cuentas las crea el administrador.
+- **Roles:** administrador (`A`), docente (`D`) y usuario o alumno (`U`, sin módulos propios).
+- **Horario Docente:** parrilla semanal por semestre, carga horaria y lista de alumnos por grupo.
+- **Asistencia Docente:** cursos de hoy, calendario semanal de sesiones, registro de asistencia por alumno, acta, bitácora de cambios y solicitudes de justificación (con importación desde Excel).
+- **Información Docente:** datos personales, foto, domicilios, familiares y formación académica.
+- **Exportaciones:** PDF y Excel de horario, asistencia, acta e información docente.
+- **Mensajería interna:** bandeja de recibidos y enviados, varios destinatarios, asunto opcional y adjuntos de imagen.
+- **Panel de administración:** alta de docentes, activación/desactivación y reseteo de contraseña.
+- **Mi Cuenta:** edición del perfil y cambio de contraseña.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tecnologías
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** Laravel 12 y PHP 8.2 o superior (probado con PHP 8.3.36).
+- **Base de datos:** MariaDB con el driver `mysql`.
+- **Autenticación:** Laravel Breeze (Blade y Alpine.js).
+- **Frontend:** Bootstrap 5.3.8 como framework principal, JavaScript nativo con `fetch` y librerías locales en `public/vendor`: AlertifyJS, FullCalendar y Font Awesome. Tailwind CSS se usa solo en las vistas de autenticación.
+- **Compilación:** Vite 7 con Node.js 20.19+ o 22.12+.
+- **Documentos:** DOMPDF para PDF y Laravel Excel (`maatwebsite/excel`) para hojas de cálculo.
+- **Pruebas y estilo:** Pest PHP y Laravel Pint.
 
-## Learning Laravel
+No se usan jQuery, Select2, SweetAlert2, PaginationJS ni recursos por CDN.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Requisitos
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2 o superior con las extensiones habituales de Laravel y la extensión de MariaDB (`pdo_mysql`).
+- Composer 2.
+- MariaDB o MySQL.
+- Node.js y npm.
 
-## Laravel Sponsors
+## Instalación
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. Clona el repositorio e instala las dependencias de PHP:
 
-### Premium Partners
+   ```bash
+   composer install
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+2. Crea el archivo de entorno a partir de `.env.example` y configura la base de datos:
 
-## Contributing
+   ```bash
+   cp .env.example .env
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   En `.env`, cambia la conexión a MariaDB:
 
-## Code of Conduct
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_entrenamiento
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+3. Genera la clave de la aplicación y crea la base de datos:
 
-## Security Vulnerabilities
+   ```bash
+   php artisan key:generate
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+4. Ejecuta las migraciones y carga los datos de ejemplo:
 
-## License
+   ```bash
+   php artisan migrate --seed
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+5. Instala y compila el frontend:
+
+   ```bash
+   npm install
+   npm run build
+   ```
+
+6. Levanta el proyecto:
+
+   ```bash
+   composer dev
+   ```
+
+   Esto inicia a la vez el servidor, la cola, los logs y Vite. También puedes usar `php artisan serve` si no necesitas Vite en modo desarrollo.
+
+Si ya tienes `.env` configurado, el comando `composer setup` ejecuta los pasos 1, 3, 4 (sin los datos de ejemplo) y 5 en una sola vez. Después corre `php artisan db:seed` si quieres cargar los datos de ejemplo.
+
+## Datos de ejemplo
+
+El seeder principal (`database/seeders/OeraaeDataSeeder.php`) lee los archivos JSON de `database/seeders/data/` y crea semestres, cursos, aulas, horarios, docentes, alumnos, matrículas, asistencias y cuentas de prueba.
+
+Cuentas de desarrollo:
+
+| Rol | Código | Contraseña |
+|---|---|---|
+| Administrador | `A00000001` | `password123` |
+| Docente | `D00000001` | `password123` |
+
+Las cuentas de ejemplo son solo para desarrollo local. Cambia las contraseñas en cualquier entorno compartido.
+
+## Pruebas
+
+Las pruebas usan Pest y el trait `RefreshDatabase`, por lo que **borran y reconstruyen** la base de datos de pruebas en cada ejecución.
+
+1. Crea una base dedicada para las pruebas:
+
+   ```bash
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
+
+2. El archivo `phpunit.xml` ya apunta a `db_entrenamiento_test` con el driver `mysql`. No uses la base `db_entrenamiento` para pruebas.
+
+3. Ejecuta la suite y el linter:
+
+   ```bash
+   composer test
+   ./vendor/bin/pint --test
+   ```
+
+Para correr una sola prueba:
+
+```bash
+php artisan test --filter=NombreDeLaPrueba
+```
+
+Para aplicar el estilo de código:
+
+```bash
+./vendor/bin/pint
+```
+
+## Estructura del proyecto
+
+- `app/Http/Controllers/`: controladores de la aplicación y de autenticación (Breeze).
+- `app/Http/Middleware/`: control de acceso por rol y cuentas activas.
+- `app/Models/`: modelos Eloquent. La autenticación usa el modelo `Acceso` (tabla `acceso`, clave `codAcceso`).
+- `app/Services/`: lógica de asistencia semanal.
+- `app/Imports/`, `app/Exports/`: importación de solicitudes y exportaciones.
+- `routes/web.php` y `routes/auth.php`: rutas web.
+- `resources/views/`: plantillas Blade.
+- `resources/css/` y `resources/js/`: entradas de Vite (`app.css`, `login.css`, `custom.css`, `app.js`).
+- `public/vendor/`: Bootstrap, AlertifyJS, FullCalendar y Font Awesome servidos localmente.
+- `database/migrations/`: migraciones.
+- `database/seeders/`: seeders y archivos JSON de datos de ejemplo en `database/seeders/data/`.
+- `tests/`: pruebas de Pest.
+
+## Documentación del proyecto
+
+- `AGENTS.md`: comandos, convenciones y reglas de trabajo.
+- `CHANGELOG.md`: historial de cambios y hallazgos cerrados.
+
+Proyecto de práctica académica desarrollado por Gianfranco Ore Jiménez.
