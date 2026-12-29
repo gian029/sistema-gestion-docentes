@@ -69,9 +69,9 @@ Todo cambio de código se da por terminado **solo** cuando cumple los cuatro pun
 
 - **a) Prueba:** incluye al menos un test Pest que lo cubra. Para errores y fallos de seguridad, un **test de regresión** que falle sin el arreglo.
 - **b) Suite completa:** pasa `php artisan test` entera y se reporta el resultado (passed / failed).
-- **c) CHANGELOG.md:** se anota la entrada con la **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por el título del hallazgo, no por número).
+- **c) CHANGELOG.md:** se anota la entrada con la **fecha**, **qué cambió** y **qué hallazgo de `_contexto/AUDITORIA_PROYECTO.md` cierra** (por el título del hallazgo, no por número).
 - **d) CONTEXTO_PROYECTO.md:** se actualiza **solo** si el cambio es estructural.
 
 **Revisión de calidad delegada:** antes de dar por terminado un cambio de código, el agente principal le pide al subagente `revisor-qa` (`.opencode/agents/revisor-qa.md`) que revise lo hecho, corra la suite y dé su veredicto. Ese veredicto (APROBADO o CAMBIOS NECESARIOS) se presenta junto con el resultado de las pruebas; si es CAMBIOS NECESARIOS, el agente principal corrige los hallazgos y pide una nueva revisión antes de cerrar.
 
-En AUDITORIA_PROYECTO.md no se reescribe lo original; solo se agregan notas fechadas al final como «Actualización».
+En `_contexto/AUDITORIA_PROYECTO.md` no se reescribe lo original; solo se agregan notas fechadas al final como «Actualización».

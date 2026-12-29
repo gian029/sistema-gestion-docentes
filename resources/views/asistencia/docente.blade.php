@@ -260,7 +260,7 @@
                         <div id="zonaImportar" class="border rounded p-3 mb-3 d-none">
                             <label class="form-label small mb-1" for="solArchivo">
                                 Archivo con las solicitudes (.xlsx, .xls o .csv). Columnas: CODIGO, TIPO, MOTIVO,
-                                DESCRIPCION, FECHA, ESTADO.
+                                DESCRIPCION, FECHA, ESTADO (dejar PENDIENTE).
                             </label>
                             <input type="file" id="solArchivo" accept=".xlsx,.xls,.csv" class="form-control form-control-sm mb-2">
                             <div class="d-flex gap-2">

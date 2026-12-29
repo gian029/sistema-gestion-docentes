@@ -51,6 +51,34 @@ test('cada docente guarda y recibe su propia foto', function () {
         ->assertJsonPath('datosPersonales.foto', null);
 });
 
+test('datos personales mal formados devuelven 422 y no un error 500', function () {
+    $docente = crearAccesoDocente('D00000005');
+
+    $this->actingAs($docente)
+        ->putJson('/api/informacion/datos', [
+            'lugarNacimiento' => 'Lima',
+            'vehiculo' => 'Auto',
+        ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['lugarNacimiento', 'vehiculo']);
+});
+
+test('el correo admite más de 225 caracteres y rechaza longitudes excesivas', function () {
+    $docente = crearAccesoDocente('D00000006');
+    $correoLargo = str_repeat('a', 60).'@'.str_repeat('b', 62).'.'.str_repeat('c', 62).'.'.str_repeat('d', 37).'.com';
+
+    expect(strlen($correoLargo))->toBe(228);
+
+    $this->actingAs($docente)
+        ->putJson('/api/informacion/datos', ['email' => $correoLargo])
+        ->assertOk();
+
+    $this->actingAs($docente)
+        ->putJson('/api/informacion/datos', ['email' => str_repeat('a', 300).'@example.com'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('email');
+});
+
 test('la foto debe ser una imagen válida', function () {
     $docente = crearAccesoDocente('D00000003');
 

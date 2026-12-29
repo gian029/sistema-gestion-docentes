@@ -31,9 +31,9 @@ class OeraaeDataSeeder extends Seeder
      */
     public function run(): void
     {
-        $horariosRaw = json_decode(file_get_contents(public_path('json/horarios.json')), true);
-        $alumnosRaw = json_decode(file_get_contents(public_path('json/alumnos.json')), true);
-        $infoRaw = json_decode(file_get_contents(public_path('json/informacion.json')), true);
+        $horariosRaw = json_decode(file_get_contents(database_path('seeders/data/horarios.json')), true);
+        $alumnosRaw = json_decode(file_get_contents(database_path('seeders/data/alumnos.json')), true);
+        $infoRaw = json_decode(file_get_contents(database_path('seeders/data/informacion.json')), true);
 
         // --- Cuenta administradora (rol 'A') ---
         Acceso::updateOrCreate(

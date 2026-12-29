@@ -83,6 +83,7 @@ class InformacionController extends Controller
             'brevete' => ['nullable', 'string', 'max:20'],
             'categoria' => ['nullable', 'in:PRINCIPAL,ASOCIADO,AUXILIAR,SIN_CATEGORIA'],
             'tieneVehiculo' => ['nullable', 'in:S,N'],
+            'vehiculo' => ['nullable', 'array'],
             'vehiculo.modelo' => ['nullable', 'string', 'max:50'],
             'vehiculo.placa' => ['nullable', 'string', 'max:10'],
             'vehiculo.anio' => ['nullable', 'integer', 'between:1900,2099'],
@@ -90,7 +91,8 @@ class InformacionController extends Controller
             'estadoCivil' => ['nullable', 'in:S,C,D,V,U'],
             'fechaMatrimonio' => ['nullable', 'date'],
             'grupoSanguineo' => ['nullable', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
-            'email' => ['nullable', 'email', 'max:225'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'lugarNacimiento' => ['nullable', 'array'],
             'lugarNacimiento.pais' => ['nullable', 'string', 'max:30'],
             'lugarNacimiento.departamento' => ['nullable', 'string', 'max:50'],
             'lugarNacimiento.provincia' => ['nullable', 'string', 'max:50'],
@@ -99,12 +101,12 @@ class InformacionController extends Controller
         ]);
 
         $lugarNacimiento = array_filter(
-            $request->input('lugarNacimiento', []),
+            (array) $request->input('lugarNacimiento', []),
             fn ($valor) => ! is_null($valor) && $valor !== ''
         );
 
         $vehiculo = array_filter(
-            $request->input('vehiculo', []),
+            (array) $request->input('vehiculo', []),
             fn ($valor) => ! is_null($valor) && $valor !== ''
         );
 

@@ -46,8 +46,10 @@ class LoginRequest extends FormRequest
         $user = Acceso::where('codAcceso', $this->string('codAcceso'))->first();
 
         if ($user && ! $user->activo) {
+            RateLimiter::hit($this->throttleKey());
+
             throw ValidationException::withMessages([
-                'codAcceso' => 'Tu cuenta está desactivada. Contacta al administrador.',
+                'codAcceso' => trans('auth.failed'),
             ]);
         }
 

@@ -47,6 +47,15 @@ test('el escape global protege los caracteres usados en HTML y atributos', funct
         ->and($layout)->toContain('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
 });
 
+test('los json con datos personales salen de la carpeta publica y la depuracion viene apagada', function () {
+    foreach (['alumnos.json', 'asistencia.json', 'horarios.json', 'informacion.json'] as $archivo) {
+        expect(public_path('json/'.$archivo))->not->toBeFile()
+            ->and(database_path('seeders/data/'.$archivo))->toBeFile();
+    }
+
+    expect(file_get_contents(base_path('.env.example')))->toContain('APP_DEBUG=false');
+});
+
 test('el titulo de feriado y los catalogos ubigeo se sanean', function () {
     $asistencia = contenidoVista('asistencia/docente.blade.php');
     $informacion = contenidoVista('informacion/docente.blade.php');

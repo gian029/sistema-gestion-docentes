@@ -4,7 +4,6 @@ namespace App\Imports;
 
 use App\Enums\EstadoSolicitud;
 use App\Models\AsistenciaDocente;
-use App\Models\Docente;
 use App\Models\SolicitudAsistenciaAlumno;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -16,10 +15,14 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 /**
  * Importa solicitudes de justificación desde Excel/CSV.
  *
- * El archivo debe traer las columnas: CODIGO, TIPO, MOTIVO, DESCRIPCION, FECHA.
+ * El archivo debe traer las columnas: CODIGO, TIPO, MOTIVO, DESCRIPCION, FECHA, ESTADO.
  * Se ignoran (con aviso) los códigos que no están matriculados en la sección de
  * la sesión, de modo que un archivo con alumnos de otra sección no ensucia la
  * sesión. Reimportar el mismo archivo actualiza en vez de duplicar.
+ *
+ * La importación nunca aprueba ni rechaza: las filas con un estado resuelto se
+ * omiten y la aprobación solo ocurre en la lista de solicitudes, que actualiza
+ * los datos del alumno y deja registro en la auditoría.
  */
 class SolicitudesImport implements ToCollection, WithHeadingRow
 {
@@ -56,10 +59,9 @@ class SolicitudesImport implements ToCollection, WithHeadingRow
             ->pluck('codAlumno_fk')
             ->flip();
 
-        $docente = Docente::where('codDocente_fk', $this->asistencia->codDocente_fk)->first();
         $fila = 2; // la 1 es el encabezado
 
-        DB::transaction(function () use ($rows, $matriculados, $docente, &$fila) {
+        DB::transaction(function () use ($rows, $matriculados, &$fila) {
             foreach ($rows as $row) {
                 $fila++;
                 $cod = trim((string) ($row['codigo'] ?? $row['cod'] ?? ''));
@@ -97,7 +99,13 @@ class SolicitudesImport implements ToCollection, WithHeadingRow
                     ->first();
 
                 $descripcion = trim((string) ($row['descripcion'] ?? '')) ?: null;
-                $estado = $this->normalizarEstado($row['estado'] ?? null);
+                $estado = mb_strtoupper(trim((string) ($row['estado'] ?? '')));
+
+                if ($estado !== '' && $estado !== 'PENDIENTE') {
+                    $this->errores[] = "Fila {$fila}: el estado '{$estado}' no se puede aplicar desde la importación; use la lista para aprobar o rechazar (se omite).";
+
+                    continue;
+                }
 
                 if ($existente) {
                     // Sólo se actualizan los datos de la solicitud; el estado que
@@ -108,14 +116,6 @@ class SolicitudesImport implements ToCollection, WithHeadingRow
                         'fecha_solicitud' => $fecha,
                         'lote_importacion' => $this->lote,
                     ]);
-
-                    if ($estado !== null && $existente->estado !== $estado) {
-                        $existente->update([
-                            'estado' => $estado,
-                            'resuelto_por' => $docente?->codDocente_fk,
-                            'fecha_resolucion' => now(),
-                        ]);
-                    }
 
                     $this->actualizadas++;
 
@@ -129,9 +129,9 @@ class SolicitudesImport implements ToCollection, WithHeadingRow
                     'motivo' => mb_substr($motivo, 0, 150),
                     'descripcion' => $descripcion,
                     'fecha_solicitud' => $fecha,
-                    'estado' => $estado ?? EstadoSolicitud::PENDIENTE,
-                    'resuelto_por' => $estado !== null ? $docente?->codDocente_fk : null,
-                    'fecha_resolucion' => $estado !== null ? now() : null,
+                    'estado' => EstadoSolicitud::PENDIENTE,
+                    'resuelto_por' => null,
+                    'fecha_resolucion' => null,
                     'lote_importacion' => $this->lote,
                 ]);
 
@@ -187,20 +187,6 @@ class SolicitudesImport implements ToCollection, WithHeadingRow
         $clave = mb_strtoupper(trim($valor));
 
         return self::TIPOS[$clave] ?? null;
-    }
-
-    private function normalizarEstado(mixed $valor): ?EstadoSolicitud
-    {
-        if ($valor === null || trim((string) $valor) === '') {
-            return null;
-        }
-
-        return match (mb_strtoupper(trim((string) $valor))) {
-            'PENDIENTE' => EstadoSolicitud::PENDIENTE,
-            'APROBADA', 'APROBADO' => EstadoSolicitud::APROBADA,
-            'RECHAZADA', 'RECHAZADO' => EstadoSolicitud::RECHAZADA,
-            default => null,
-        };
     }
 
     private function normalizarFecha(mixed $valor): Carbon

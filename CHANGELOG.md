@@ -1,8 +1,20 @@
 # CHANGELOG
 
-Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué hallazgo de AUDITORIA_PROYECTO.md cierra** (por el título del hallazgo, no por número ni ruta).
+Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué hallazgo de `_contexto/AUDITORIA_PROYECTO.md` cierra** (por el título del hallazgo, no por número ni ruta).
 
-## [2026-12-19]
+## [2026-12-22]
+
+### Seguridad y robustez: cierre de hallazgos abiertos de la auditoría
+- `app/Imports/SolicitudesImport.php`: la importación de Excel ya no acepta estados resueltos; las filas con `APROBADA` o `RECHAZADA` se omiten con aviso y las nuevas solicitudes siempre nacen `PENDIENTE`. Las reimportaciones tampoco pisan un estado ya resuelto. La aprobación queda solo en la lista de solicitudes, que actualiza los datos del alumno y registra la auditoría. Se añade `tests/Feature/SolicitudesImportTest.php` con pruebas de regresión.
+- `app/Http/Requests/Auth/LoginRequest.php`: una cuenta desactivada recibe el mismo mensaje genérico que una contraseña incorrecta y suma el intento al límite de intentos, evitando la enumeración de cuentas. Prueba de regresión en `tests/Feature/Auth/AuthenticationTest.php`.
+- `app/Http/Controllers/InformacionController.php`: `lugarNacimiento` y `vehiculo` se validan como arreglos y se normalizan con `(array)` para evitar errores 500 con datos mal formados; el límite de `email` pasa de `max:225` a `max:255`. La migración `database/migrations/2026_12_22_000001_widen_email_on_docentes_table.php` amplía `docentes.email` a 255 caracteres para que el correo guardado no se corte. Pruebas en `tests/Feature/InformacionTest.php`.
+- `database/seeders/data/` (desde `public/json/`): los archivos JSON con datos personales salen de la carpeta pública y el seeder los lee desde `database/seeders/data/`. `.env.example` deja `APP_DEBUG=false`. Prueba de regresión en `tests/Feature/SeguridadFrontendTest.php`.
+- `resources/views/asistencia/docente.blade.php`: la etiqueta de importación indica que `ESTADO` debe quedar en `PENDIENTE`.
+- Documentación: se corrige la fecha de la entrada anterior a `2026-12-21` y la ruta de referencia a la auditoría en `CHANGELOG.md` y `AGENTS.md`.
+- **Hallazgo que cierra:** «Bypass de aprobación por import», «Enumeración de cuentas + throttle evadible», «500 por `array_filter` sobre no-array», «Typos/validaciones» (`email max:225`) y «PII pública» (`public/json/*.json` accesibles por URL); además `APP_DEBUG=true` en `.env.example`, pendiente de la auditoría.
+- **Resultado:** 126 passed / 692 aserciones; Pint PASS (129 archivos).
+
+## [2026-12-21]
 
 ### Interfaz: letra más grande y legible para personas mayores
 - `resources/css/custom.css`: la base tipográfica pasa de 14,4 px (90 %) a 16 px (100 %); los textos secundarios del panel, las etiquetas y las insignias crecen en proporción (0,86 rem en descripciones y datos; 0,8 rem en insignias).

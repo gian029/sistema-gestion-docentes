@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Acceso;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -29,6 +31,31 @@ test('users can not authenticate with invalid password', function () {
     ]);
 
     $this->assertGuest();
+});
+
+test('una cuenta desactivada recibe el error genérico y suma intentos al limite', function () {
+    $user = Acceso::factory()->create([
+        'codAcceso' => 'D00008001',
+        'activo' => false,
+    ]);
+
+    $this->post('/login', [
+        'codAcceso' => $user->codAcceso,
+        'password' => 'password',
+    ])->assertSessionHasErrors(['codAcceso' => trans('auth.failed')]);
+
+    $this->assertGuest();
+
+    for ($intento = 0; $intento < 4; $intento++) {
+        $this->post('/login', [
+            'codAcceso' => $user->codAcceso,
+            'password' => 'password',
+        ]);
+    }
+
+    $llave = Str::transliterate(Str::lower($user->codAcceso).'|127.0.0.1');
+
+    expect(RateLimiter::attempts($llave))->toBeGreaterThanOrEqual(5);
 });
 
 test('users can logout', function () {
