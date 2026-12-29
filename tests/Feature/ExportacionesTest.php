@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExportController;
 use App\Models\Acceso;
 use App\Models\AsistenciaDocente;
 use App\Models\Docente;
@@ -235,6 +236,37 @@ test('el acta PDF no falla si la sesión no tiene fecha y advierte que la asiste
 
     expect(file_get_contents(resource_path('views/exportaciones/pdf/acta.blade.php')))
         ->toContain('no un histórico por sesión');
+});
+
+test('el acta PDF usa la identificación de la UNI y de la Facultad de Ingeniería Mecánica', function () {
+    $docente = crearDocenteParaExportacion('D00001006');
+    $horario = Horario::create([
+        'codCurso' => 'MBIF06',
+        'nomCurso' => 'CURSO DE PRUEBA',
+        'secCurso' => 'A',
+        'codAula' => 'AULA-6',
+        'codDocente' => 1006,
+        'docente' => 'TORRES RAMOS, ANA',
+        'teopra' => 'T',
+        'hora' => '07-09',
+        'dia' => 'LU',
+        'semestre' => 20251,
+    ]);
+    $asistencia = AsistenciaDocente::create([
+        'idHorario_fk' => $horario->id,
+        'codDocente_fk' => $docente->codAcceso,
+        'fechaMarcado' => null,
+        'estado' => 0,
+    ]);
+
+    $this->actingAs($docente)
+        ->get(route('export.asistencia.acta.pdf', $asistencia))
+        ->assertOk()
+        ->assertDownload('Acta_MBIF06_A_S1.pdf');
+
+    expect(ExportController::INSTITUCION)->toBe('Universidad Nacional de Ingeniería')
+        ->and(ExportController::FACULTAD)->toBe('Facultad de Ingeniería Mecánica')
+        ->and(ExportController::DEPARTAMENTO)->toBe('Oficina de Estadística, Registros Académicos y Apoyo a la Enseñanza');
 });
 
 test('el export de información no incluye datos de otro docente', function () {

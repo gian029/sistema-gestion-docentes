@@ -2,6 +2,15 @@
 
 Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué hallazgo de `_contexto/AUDITORIA_PROYECTO.md` cierra** (por el título del hallazgo, no por número ni ruta).
 
+## [2026-12-29]
+
+### Documentación e identificación institucional: UNI y Facultad de Ingeniería Mecánica
+- `README.md`: se reescribe como documentación técnica neutral del proyecto, con funcionalidades, stack con versiones verificadas, diagrama de arquitectura, instalación local, cuentas de demostración, pruebas, seguridad y enlaces a la documentación existente. Se corrige la institución: Universidad Nacional de Ingeniería (UNI), Facultad de Ingeniería Mecánica (FIM), orientado a la EARPFIM.
+- `app/Http/Controllers/ExportController.php`: la cabecera del acta PDF pasa de «Universidad Nacional de Educación Enrique Guzmán y Valle / Facultad de Ciencias» a «Universidad Nacional de Ingeniería / Facultad de Ingeniería Mecánica / Oficina de Estadística, Registros Académicos y Apoyo a la Enseñanza», mediante constantes de la clase.
+- `tests/Feature/ExportacionesTest.php`: prueba de regresión de la identificación institucional del acta PDF.
+- **Hallazgo que cierra:** ninguno de la auditoría (corrección de institución en la documentación y en el acta PDF).
+- **Resultado:** 127 passed / 697 aserciones; Pint PASS (129 archivos).
+
 ## [2026-12-22]
 
 ### Seguridad y robustez: cierre de hallazgos abiertos de la auditoría

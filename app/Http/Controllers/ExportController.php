@@ -24,6 +24,12 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class ExportController extends Controller
 {
+    public const INSTITUCION = 'Universidad Nacional de Ingeniería';
+
+    public const FACULTAD = 'Facultad de Ingeniería Mecánica';
+
+    public const DEPARTAMENTO = 'Oficina de Estadística, Registros Académicos y Apoyo a la Enseñanza';
+
     private function docenteAutenticado(): ?Docente
     {
         $user = auth()->user();
@@ -421,9 +427,9 @@ class ExportController extends Controller
         $previas = $consultaSesiones->count();
 
         $pdf = Dompdf::loadView('exportaciones.pdf.acta', [
-            'institucion' => 'Universidad Nacional de Educación Enrique Guzmán y Valle',
-            'facultad' => 'Facultad de Ciencias',
-            'departamento' => 'Departamento Académico',
+            'institucion' => self::INSTITUCION,
+            'facultad' => self::FACULTAD,
+            'departamento' => self::DEPARTAMENTO,
             'sesion' => [
                 'numero' => max(1, $previas),
                 'fecha' => $asistencia->fechaMarcado?->format('d/m/Y') ?? 'Sin fecha registrada',

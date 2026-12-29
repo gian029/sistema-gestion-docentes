@@ -1,155 +1,199 @@
-# Sistema OERAAE
+# Sistema de Gestión de Docentes — OERAAE (UNI · FIM)
 
-Portal docente de la Universidad Nacional de Educación «Enrique Guzmán y Valle», Facultad de Ciencias. Permite al docente revisar su horario, controlar la asistencia de sus clases, atender solicitudes de justificación, mantener su información personal y exportar documentos. Incluye mensajería interna y un panel de administración de cuentas.
+Sistema web de gestión académico-docente de la **Universidad Nacional de Ingeniería (UNI)**, **Facultad de Ingeniería Mecánica (FIM)**, orientado a la **EARPFIM**. Centraliza el horario, la asistencia de clases, las solicitudes de justificación, la información docente, las exportaciones en PDF/Excel, la mensajería interna y la administración de cuentas.
 
-## Funcionalidades
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-MySQL-003545?logo=mariadb&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.8-7952B3?logo=bootstrap&logoColor=white)
+![Pest](https://img.shields.io/badge/Pest-4.7-4E9A06)
+![Vite](https://img.shields.io/badge/Vite-7.0-646CFF?logo=vite&logoColor=white)
 
-- **Inicio de sesión:** con código de acceso (`codAcceso`) y contraseña. No hay registro público; las cuentas las crea el administrador.
-- **Roles:** administrador (`A`), docente (`D`) y usuario o alumno (`U`, sin módulos propios).
-- **Horario Docente:** parrilla semanal por semestre, carga horaria y lista de alumnos por grupo.
-- **Asistencia Docente:** cursos de hoy, calendario semanal de sesiones, registro de asistencia por alumno, acta, bitácora de cambios y solicitudes de justificación (con importación desde Excel).
-- **Información Docente:** datos personales, foto, domicilios, familiares y formación académica.
-- **Exportaciones:** PDF y Excel de horario, asistencia, acta e información docente.
-- **Mensajería interna:** bandeja de recibidos y enviados, varios destinatarios, asunto opcional y adjuntos de imagen.
-- **Panel de administración:** alta de docentes, activación/desactivación y reseteo de contraseña.
-- **Mi Cuenta:** edición del perfil y cambio de contraseña.
+## Vista previa
 
-## Tecnologías
+<!--
+Capturas pendientes. Guarda las imágenes en docs/capturas/ y enlázalas aquí con rutas
+relativas cuando existan, por ejemplo:
+![Horario docente](docs/capturas/horario-docente.png)
+![Asistencia docente](docs/capturas/asistencia-docente.png)
+Video demo (opcional): docs/capturas/demo.mp4
+-->
 
-- **Backend:** Laravel 12 y PHP 8.2 o superior (probado con PHP 8.3.36).
-- **Base de datos:** MariaDB con el driver `mysql`.
-- **Autenticación:** Laravel Breeze (Blade y Alpine.js).
-- **Frontend:** Bootstrap 5.3.8 como framework principal, JavaScript nativo con `fetch` y librerías locales en `public/vendor`: AlertifyJS, FullCalendar y Font Awesome. Tailwind CSS se usa solo en las vistas de autenticación.
-- **Compilación:** Vite 7 con Node.js 20.19+ o 22.12+.
-- **Documentos:** DOMPDF para PDF y Laravel Excel (`maatwebsite/excel`) para hojas de cálculo.
-- **Pruebas y estilo:** Pest PHP y Laravel Pint.
+## Funcionalidades principales
 
-No se usan jQuery, Select2, SweetAlert2, PaginationJS ni recursos por CDN.
+| Módulo | Qué incluye |
+|---|---|
+| Autenticación y cuentas | Inicio de sesión con código de acceso (`codAcceso`) y contraseña; roles administrador (`A`), docente (`D`) y usuario/alumno (`U`, sin módulos propios). Sin registro público. |
+| Horario docente | Parrilla semanal por semestre, carga horaria, navegación entre semanas y listado de alumnos por grupo; vista en lista en pantallas angostas. |
+| Asistencia docente | Cursos de hoy, calendario semanal de sesiones, creación y reutilización de sesiones propias, registro de asistencia por alumno, acta, bitácora de cambios y solicitudes de justificación (manuales y por importación Excel con plantilla; la importación nunca aprueba ni rechaza). |
+| Información docente | Datos personales, foto, domicilios, familiares y formación académica, con validación y operaciones de alta/baja. |
+| Exportaciones | PDF de horario, asistencia, acta e información docente; Excel de horario, asistencia e información docente. |
+| Mensajería interna | Bandeja de recibidos y enviados, varios destinatarios, asunto opcional, adjuntos de imagen (JPG/PNG), lectura y borrado por destinatario. |
+| Panel de administración | Alta de docentes con validación de formato, búsqueda y filtros en vivo, activación/desactivación y restablecimiento de contraseña. |
+| Mi Cuenta | Edición del perfil, cambio de contraseña y eliminación de la cuenta con confirmación. |
 
-## Requisitos
+## Stack tecnológico
 
-- PHP 8.2 o superior con las extensiones habituales de Laravel y la extensión de MariaDB (`pdo_mysql`).
+Versiones declaradas en `composer.json` y `package.json`; entre paréntesis, la versión instalada en los archivos de bloqueo (`composer.lock` / `package-lock.json`).
+
+| Categoría | Tecnología |
+|---|---|
+| Backend | PHP `^8.2` (probado con 8.3.36); Laravel `^12.0` (12.70.1); Laravel Breeze `^2.4` (2.4.2) para autenticación con Blade y Alpine.js; barryvdh/laravel-dompdf `^3.1` (3.1.2) para PDF; maatwebsite/excel `^4.0` (4.0.3) con PhpSpreadsheet 5.9.0 para Excel. |
+| Frontend y compilación | Vite `^7.0.7` (7.3.6) y laravel-vite-plugin `^2.0.0` (2.1.0); Bootstrap `^5.3.8` (5.3.8); Tailwind CSS `^3.1.0` (3.4.19, solo vistas de autenticación); Alpine.js `^3.4.2` (3.16.2); AlertifyJS `^1.14.0` (1.14.0); Axios `^1.11.0` (1.19.0). |
+| Frontend local | JavaScript nativo con `fetch`; Bootstrap, AlertifyJS, FullCalendar y Font Awesome se sirven desde `public/vendor/`, sin CDN externos. |
+| Base de datos | MariaDB con el driver `mysql` de Laravel (compatible con MySQL); base local `db_entrenamiento` y base de pruebas `db_entrenamiento_test`. |
+| Pruebas y calidad | Pest `^4.7` (4.7.8) y pest-plugin-laravel `^4.1` (4.1.0); PHPUnit 12.5.33; Mockery `^1.6` (1.6.14); FakerPHP `^1.23` (1.24.1); Laravel Pint `^1.24` (1.30.5); Collision `^8.6` (8.9.5). |
+
+## Arquitectura y estructura clave
+
+```mermaid
+flowchart LR
+    N["Navegador: Blade + Bootstrap + JS nativo"] --> R["Rutas web y auth"]
+    R --> M["Middlewares: auth, verified, docente, admin, cuenta activa"]
+    M --> C["Controladores"]
+    C --> S["Servicios, Imports y Exports"]
+    C --> E["Modelos Eloquent"]
+    S --> E
+    E --> D[("MariaDB / MySQL")]
+    C --> V["Vistas Blade"]
+    S --> F["PDF (DomPDF) y Excel (Maatwebsite)"]
+```
+
+```text
+.
+├── app/
+│   ├── Enums/, Exceptions/, Services/
+│   ├── Http/
+│   │   ├── Controllers/          # Auth/, Admin, Asistencia, Export, Horario, Informacion, Mensaje, Profile, Solicitud
+│   │   ├── Middleware/           # Control de rol y de cuenta activa
+│   │   └── Requests/             # Validación de formularios
+│   ├── Imports/ y Exports/       # Solicitudes Excel, plantillas y exportaciones PDF/Excel
+│   ├── Models/                   # Modelos Eloquent; autenticación con Acceso (tabla acceso, clave codAcceso)
+│   └── View/Components/
+├── database/
+│   ├── migrations/               # Esquema de la base de datos
+│   ├── seeders/                  # OeraaeDataSeeder y datos de ejemplo en data/*.json
+│   └── factories/
+├── public/
+│   ├── vendor/                   # Bootstrap, AlertifyJS, FullCalendar y Font Awesome locales
+│   └── images/                   # Escudos de la UNI
+├── resources/
+│   ├── views/                    # Plantillas Blade (auth, layouts, módulos, perfil, admin)
+│   ├── css/ y js/                # Entradas de Vite
+│   └── images/
+├── routes/                       # web.php, auth.php, console.php
+├── tests/                        # Pruebas Pest: Unit/ y Feature/
+├── AGENTS.md
+├── CHANGELOG.md
+└── README.md
+```
+
+## Requisitos previos
+
+- PHP 8.2 o superior con las extensiones habituales de Laravel y las requeridas por PhpSpreadsheet (`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `xml`, `gd`).
 - Composer 2.
-- MariaDB o MySQL.
-- Node.js y npm.
+- MariaDB o MySQL en ejecución.
+- Node.js `^20.19.0` o `>=22.12.0` (requisito de Vite 7) y npm.
+- Git.
 
-## Instalación
+## Instalación local
 
-1. Clona el repositorio e instala las dependencias de PHP:
+```bash
+git clone git@gitlab.com:practica-uni1/practica-uni-20262-gianfranco-ore-jimenez.git
+cd practica-uni-20262-gianfranco-ore-jimenez
+composer install
+npm install
+npm run build
+cp .env.example .env
+php artisan key:generate
+```
 
-   ```bash
-   composer install
-   ```
+En Windows con PowerShell, usa `copy .env.example .env` en lugar de `cp`.
 
-2. Crea el archivo de entorno a partir de `.env.example` y configura la base de datos:
+Edita `.env` y configura la conexión a MariaDB/MySQL (en `.env.example` la conexión por defecto es `sqlite` y las variables de MySQL están comentadas):
 
-   ```bash
-   cp .env.example .env
-   ```
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_entrenamiento
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-   En `.env`, cambia la conexión a MariaDB:
+Crea la base de datos, aplica las migraciones y carga los datos de ejemplo:
 
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=db_entrenamiento
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+php artisan migrate --seed
+```
 
-3. Genera la clave de la aplicación y crea la base de datos:
+Levanta el servidor:
 
-   ```bash
-   php artisan key:generate
-   mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   ```
+```bash
+php artisan serve
+```
 
-4. Ejecuta las migraciones y carga los datos de ejemplo:
+La aplicación queda en `http://127.0.0.1:8000`. También puedes usar `composer dev` para iniciar a la vez servidor, cola, logs y Vite en modo desarrollo. El comando `composer setup` ejecuta `composer install`, copia `.env.example` si no existe `.env`, genera la clave, corre `migrate --force`, instala dependencias de npm y compila el frontend (no carga los datos de ejemplo; luego ejecuta `php artisan db:seed`).
 
-   ```bash
-   php artisan migrate --seed
-   ```
+El proyecto funciona en Linux, macOS o Windows. En Windows es compatible con Laragon: clona el proyecto dentro de `C:\laragon\www`, inicia MariaDB/MySQL desde Laragon y ejecuta los comandos anteriores en su terminal.
 
-5. Instala y compila el frontend:
+## Cuentas de demostración
 
-   ```bash
-   npm install
-   npm run build
-   ```
+Cuentas creadas por `OeraaeDataSeeder` para desarrollo local:
 
-6. Levanta el proyecto:
-
-   ```bash
-   composer dev
-   ```
-
-   Esto inicia a la vez el servidor, la cola, los logs y Vite. También puedes usar `php artisan serve` si no necesitas Vite en modo desarrollo.
-
-Si ya tienes `.env` configurado, el comando `composer setup` ejecuta los pasos 1, 3, 4 (sin los datos de ejemplo) y 5 en una sola vez. Después corre `php artisan db:seed` si quieres cargar los datos de ejemplo.
-
-## Datos de ejemplo
-
-El seeder principal (`database/seeders/OeraaeDataSeeder.php`) lee los archivos JSON de `database/seeders/data/` y crea semestres, cursos, aulas, horarios, docentes, alumnos, matrículas, asistencias y cuentas de prueba.
-
-Cuentas de desarrollo:
-
-| Rol | Código | Contraseña |
+| Rol | Código / Correo | Contraseña |
 |---|---|---|
-| Administrador | `A00000001` | `password123` |
-| Docente | `D00000001` | `password123` |
+| Administrador | `A00000001` · `gian999@gian.com` | `password123` |
+| Docente | `D00000001` · `docente@test.com` | `password123` |
+| Docente | `D00000002` · `juan@test.com` | `password123` |
+| Docente | `D00000003` · `maria@test.com` | `password123` |
+| Docente | `D00000004` · `ana@test.com` | `password123` |
+| Docente | `D00000005` · `carlos@test.com` | `password123` |
 
-Las cuentas de ejemplo son solo para desarrollo local. Cambia las contraseñas en cualquier entorno compartido.
+El seeder también crea cuentas de alumno (`U`) a partir de `database/seeders/data/alumnos.json` con contraseña `password`, sin módulos propios. Estas credenciales son solo para desarrollo local; cámbialas en cualquier entorno compartido.
 
-## Pruebas
+## Pruebas y calidad de código
 
-Las pruebas usan Pest y el trait `RefreshDatabase`, por lo que **borran y reconstruyen** la base de datos de pruebas en cada ejecución.
+Las pruebas usan Pest con el trait `RefreshDatabase`, por lo que **recrean** el esquema de la base de datos de pruebas en cada ejecución. `phpunit.xml` apunta a `db_entrenamiento_test` con el driver `mysql`; no uses `db_entrenamiento` para pruebas.
 
-1. Crea una base dedicada para las pruebas:
+1. Crea la base de pruebas:
 
    ```bash
    mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
    ```
 
-2. El archivo `phpunit.xml` ya apunta a `db_entrenamiento_test` con el driver `mysql`. No uses la base `db_entrenamiento` para pruebas.
-
-3. Ejecuta la suite y el linter:
+2. Ejecuta la suite (unitarias y de integración):
 
    ```bash
    composer test
-   ./vendor/bin/pint --test
+   # equivalente a: php artisan test
    ```
 
-Para correr una sola prueba:
+3. Revisa o aplica el estilo con Laravel Pint:
 
-```bash
-php artisan test --filter=NombreDeLaPrueba
-```
+   ```bash
+   ./vendor/bin/pint --test
+   ./vendor/bin/pint
+   ```
 
-Para aplicar el estilo de código:
+Para correr una sola prueba: `php artisan test --filter=NombreDeLaPrueba`.
 
-```bash
-./vendor/bin/pint
-```
+## Seguridad y consideraciones técnicas
 
-## Estructura del proyecto
+- **Autenticación:** contraseñas con hash (`hashed` en el modelo `Acceso`, bcrypt con 12 rondas en `.env.example`), sesión regenerada al iniciar y tokens invalidados al cerrar sesión. No hay registro público ni recuperación automática de contraseña: el administrador crea cuentas y restablece contraseñas.
+- **Límite de intentos:** máximo 5 intentos por minuto por código de acceso e IP; una cuenta desactivada recibe el mismo mensaje genérico que una contraseña incorrecta y consume intentos.
+- **Control de acceso:** middlewares `auth`, `verified`, `docente` y `admin`, más `EnsureAccountIsActive` para cerrar sesiones de cuentas desactivadas. Cada operación sobre sesiones, solicitudes, exportaciones y mensajes verifica la propiedad del recurso.
+- **Validación:** validación del lado del servidor en FormRequests y controladores; protección CSRF estándar de Laravel. La foto de perfil se valida como imagen PNG/JPG/WEBP en data URL (máximo 1 000 000 caracteres); los adjuntos de mensajes admiten JPG/JPEG/PNG, máximo 5 archivos, 5 MB por archivo y 25 MB en total.
+- **Configuración y archivos:** `.env` está en `.gitignore`; solo se versiona `.env.example` con `APP_DEBUG=false`. Los JSON de ejemplo viven en `database/seeders/data/`, fuera de `public/`. Todos los recursos del frontend se sirven localmente, sin CDN.
 
-- `app/Http/Controllers/`: controladores de la aplicación y de autenticación (Breeze).
-- `app/Http/Middleware/`: control de acceso por rol y cuentas activas.
-- `app/Models/`: modelos Eloquent. La autenticación usa el modelo `Acceso` (tabla `acceso`, clave `codAcceso`).
-- `app/Services/`: lógica de asistencia semanal.
-- `app/Imports/`, `app/Exports/`: importación de solicitudes y exportaciones.
-- `routes/web.php` y `routes/auth.php`: rutas web.
-- `resources/views/`: plantillas Blade.
-- `resources/css/` y `resources/js/`: entradas de Vite (`app.css`, `login.css`, `custom.css`, `app.js`).
-- `public/vendor/`: Bootstrap, AlertifyJS, FullCalendar y Font Awesome servidos localmente.
-- `database/migrations/`: migraciones.
-- `database/seeders/`: seeders y archivos JSON de datos de ejemplo en `database/seeders/data/`.
-- `tests/`: pruebas de Pest.
+## Documentación adicional
 
-## Documentación del proyecto
+No existe una carpeta `docs/` en el repositorio. La documentación auxiliar está en la raíz:
 
-- `AGENTS.md`: comandos, convenciones y reglas de trabajo.
-- `CHANGELOG.md`: historial de cambios y hallazgos cerrados.
+- [AGENTS.md](AGENTS.md): comandos, convenciones y reglas de trabajo.
+- [CHANGELOG.md](CHANGELOG.md): historial de cambios y hallazgos cerrados.
 
-Proyecto de práctica académica desarrollado por Gianfranco Ore Jiménez.
+## Autor
+
+Gianfranco Oré Jiménez — [github.com/gian029](https://github.com/gian029).
