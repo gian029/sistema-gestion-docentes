@@ -1,6 +1,6 @@
 # Sistema de Gestión de Docentes — OERAAE (UNI · FIM)
 
-Sistema web de gestión académico-docente de la **Universidad Nacional de Ingeniería (UNI)**, **Facultad de Ingeniería Mecánica (FIM)**, orientado a la **EARPFIM**. Centraliza el horario, la asistencia de clases, las solicitudes de justificación, la información docente, las exportaciones en PDF/Excel, la mensajería interna y la administración de cuentas.
+Sistema web de gestión académico-docente de la **Universidad Nacional de Ingeniería (UNI)**, **Facultad de Ingeniería Mecánica (FIM)**, orientado a la **EARPFIM** (área de la FIM encargada de la gestión docente). El sistema **OERAAE** (Oficina de Estadística, Registros Académicos y Apoyo a la Enseñanza) centraliza el horario, la asistencia de clases, las solicitudes de justificación, la información docente, las exportaciones en PDF/Excel, la mensajería interna y la administración de cuentas.
 
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
@@ -11,13 +11,13 @@ Sistema web de gestión académico-docente de la **Universidad Nacional de Ingen
 
 ## Vista previa
 
-<!--
-Capturas pendientes. Guarda las imágenes en docs/capturas/ y enlázalas aquí con rutas
-relativas cuando existan, por ejemplo:
-![Horario docente](docs/capturas/horario-docente.png)
-![Asistencia docente](docs/capturas/asistencia-docente.png)
-Video demo (opcional): docs/capturas/demo.mp4
--->
+| Docente | Administración / acceso |
+| --- | --- |
+| ![Panel docente](docs/screenshots/panel-docente.png) | ![Panel de administración](docs/screenshots/panel-admin.png) |
+| ![Horario docente](docs/screenshots/horario-docente.png) | ![Mensajería (administrador)](docs/screenshots/mensajes-admin.png) |
+| ![Asistencia docente](docs/screenshots/asistencia-docente.png) | ![Inicio de sesión](docs/screenshots/login.png) |
+| ![Información docente](docs/screenshots/informacion-docente.png) | ![Mensajería (docente)](docs/screenshots/mensajes-docente.png) |
+| ![Exportación de reporte](docs/screenshots/exportacion-reporte.png) | ![Perfil docente](docs/screenshots/perfil-docente.png) |
 
 ## Funcionalidades principales
 
@@ -28,7 +28,7 @@ Video demo (opcional): docs/capturas/demo.mp4
 | Asistencia docente | Cursos de hoy, calendario semanal de sesiones, creación y reutilización de sesiones propias, registro de asistencia por alumno, acta, bitácora de cambios y solicitudes de justificación (manuales y por importación Excel con plantilla; la importación nunca aprueba ni rechaza). |
 | Información docente | Datos personales, foto, domicilios, familiares y formación académica, con validación y operaciones de alta/baja. |
 | Exportaciones | PDF de horario, asistencia, acta e información docente; Excel de horario, asistencia e información docente. |
-| Mensajería interna | Bandeja de recibidos y enviados, varios destinatarios, asunto opcional, adjuntos de imagen (JPG/PNG), lectura y borrado por destinatario. |
+| Mensajería interna | Bandeja de recibidos y enviados, varios destinatarios, asunto opcional, adjuntos de imagen (JPG/JPEG/PNG), lectura y borrado por destinatario. |
 | Panel de administración | Alta de docentes con validación de formato, búsqueda y filtros en vivo, activación/desactivación y restablecimiento de contraseña. |
 | Mi Cuenta | Edición del perfil, cambio de contraseña y eliminación de la cuenta con confirmación. |
 
@@ -145,6 +145,8 @@ Cuentas creadas por `OeraaeDataSeeder` para desarrollo local:
 | Rol | Código / Correo | Contraseña |
 |---|---|---|
 | Administrador | `A00000001` · `gian999@gian.com` | `password123` |
+| Administrador | `A00000002` · `rosa@test.com` | `password123` |
+| Administrador | `A00000003` · `luis@test.com` | `password123` |
 | Docente | `D00000001` · `docente@test.com` | `password123` |
 | Docente | `D00000002` · `juan@test.com` | `password123` |
 | Docente | `D00000003` · `maria@test.com` | `password123` |
@@ -183,14 +185,13 @@ Para correr una sola prueba: `php artisan test --filter=NombreDeLaPrueba`.
 
 - **Autenticación:** contraseñas con hash (`hashed` en el modelo `Acceso`, bcrypt con 12 rondas en `.env.example`), sesión regenerada al iniciar y tokens invalidados al cerrar sesión. No hay registro público ni recuperación automática de contraseña: el administrador crea cuentas y restablece contraseñas.
 - **Límite de intentos:** máximo 5 intentos por minuto por código de acceso e IP; una cuenta desactivada recibe el mismo mensaje genérico que una contraseña incorrecta y consume intentos.
-- **Control de acceso:** middlewares `auth`, `verified`, `docente` y `admin`, más `EnsureAccountIsActive` para cerrar sesiones de cuentas desactivadas. Cada operación sobre sesiones, solicitudes, exportaciones y mensajes verifica la propiedad del recurso.
+- **Control de acceso:** middlewares `auth`, `verified`, `docente` y `admin`, más `EnsureAccountIsActive` en las rutas de mensajería para cerrar sesiones de cuentas desactivadas. Cada operación sobre sesiones, solicitudes, exportaciones y mensajes verifica la propiedad del recurso.
 - **Validación:** validación del lado del servidor en FormRequests y controladores; protección CSRF estándar de Laravel. La foto de perfil se valida como imagen PNG/JPG/WEBP en data URL (máximo 1 000 000 caracteres); los adjuntos de mensajes admiten JPG/JPEG/PNG, máximo 5 archivos, 5 MB por archivo y 25 MB en total.
 - **Configuración y archivos:** `.env` está en `.gitignore`; solo se versiona `.env.example` con `APP_DEBUG=false`. Los JSON de ejemplo viven en `database/seeders/data/`, fuera de `public/`. Todos los recursos del frontend se sirven localmente, sin CDN.
 
 ## Documentación adicional
 
-No existe una carpeta `docs/` en el repositorio. La documentación auxiliar está en la raíz:
-
+- [docs/screenshots/](docs/screenshots/): capturas de las pantallas principales del sistema.
 - [AGENTS.md](AGENTS.md): comandos, convenciones y reglas de trabajo.
 - [CHANGELOG.md](CHANGELOG.md): historial de cambios y hallazgos cerrados.
 
