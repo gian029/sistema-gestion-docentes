@@ -9,6 +9,7 @@ Registro de cambios. Cada entrada anota la **fecha**, **qué cambió** y **qué 
 - `app/Http/Controllers/ExportController.php`: la cabecera del acta PDF pasa de «Universidad Nacional de Educación Enrique Guzmán y Valle / Facultad de Ciencias» a «Universidad Nacional de Ingeniería / Facultad de Ingeniería Mecánica / Oficina de Estadística, Registros Académicos y Apoyo a la Enseñanza», mediante constantes de la clase.
 - `tests/Feature/ExportacionesTest.php`: prueba de regresión de la identificación institucional del acta PDF.
 - `docs/screenshots/` y `README.md`: se añaden diez capturas de las pantallas principales y se enlazan en la vista previa; se precisan las siglas OERAAE/EARPFIM, las cuentas de demostración, los formatos de adjuntos y el alcance de `EnsureAccountIsActive`.
+- `README.md`: se indica que no hay demo online y que la prueba en vivo requiere instalación local; el `git clone`/`cd` pasa a la URL HTTPS de GitHub; se documentan requisitos de extensiones, Node/Vite, permisos de `storage/` y `bootstrap/cache/`, y las notas verificadas de `migrate --seed`, `.env.example`, `config/database.php` y ausencia de `storage:link`.
 - **Hallazgo que cierra:** ninguno de la auditoría (corrección de institución en la documentación y en el acta PDF).
 - **Resultado:** 127 passed / 697 aserciones; Pint PASS (129 archivos).
 

@@ -19,6 +19,8 @@ Sistema web de gestión académico-docente de la **Universidad Nacional de Ingen
 | ![Información docente](docs/screenshots/informacion-docente.png) | ![Mensajería (docente)](docs/screenshots/mensajes-docente.png) |
 | ![Exportación de reporte](docs/screenshots/exportacion-reporte.png) | ![Perfil docente](docs/screenshots/perfil-docente.png) |
 
+> **Nota:** por el momento el proyecto no cuenta con un despliegue ni una demo online. Para probar el sistema en vivo es necesario clonar el repositorio e instalar sus dependencias en un entorno local (compatible con Laragon, XAMPP o un entorno PHP/Node nativo).
+
 ## Funcionalidades principales
 
 | Módulo | Qué incluye |
@@ -90,17 +92,18 @@ flowchart LR
 
 ## Requisitos previos
 
-- PHP 8.2 o superior con las extensiones habituales de Laravel y las requeridas por PhpSpreadsheet (`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`, `xml`, `gd`).
+- PHP 8.2 o superior con las extensiones habituales de Laravel y las requeridas por PhpSpreadsheet (`pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `zip`, `xml`, `dom`, `ctype`, `iconv`, `tokenizer`, `session`). Puedes comprobarlas con `php -m`.
 - Composer 2.
 - MariaDB o MySQL en ejecución.
-- Node.js `^20.19.0` o `>=22.12.0` (requisito de Vite 7) y npm.
+- Node.js `^20.19.0` o `>=22.12.0` (requisito de Vite 7; `package.json` no declara `engines`) y npm.
 - Git.
+- Permisos de escritura en `storage/` y `bootstrap/cache/` (en Linux/macOS, `chmod -R ug+rwX storage bootstrap/cache` si hace falta).
 
 ## Instalación local
 
 ```bash
-git clone git@gitlab.com:practica-uni1/practica-uni-20262-gianfranco-ore-jimenez.git
-cd practica-uni-20262-gianfranco-ore-jimenez
+git clone https://github.com/gian029/sistema-gestion-docentes.git
+cd sistema-gestion-docentes
 composer install
 npm install
 npm run build
@@ -128,6 +131,8 @@ mysql -u root -e "CREATE DATABASE IF NOT EXISTS db_entrenamiento CHARACTER SET u
 php artisan migrate --seed
 ```
 
+`php artisan migrate --seed` crea todas las tablas necesarias (incluidas `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches` y `failed_jobs`) y carga los datos de ejemplo desde una base vacía; no hace falta ejecutar migraciones ni seeders adicionales.
+
 Levanta el servidor:
 
 ```bash
@@ -136,7 +141,14 @@ php artisan serve
 
 La aplicación queda en `http://127.0.0.1:8000`. También puedes usar `composer dev` para iniciar a la vez servidor, cola, logs y Vite en modo desarrollo. El comando `composer setup` ejecuta `composer install`, copia `.env.example` si no existe `.env`, genera la clave, corre `migrate --force`, instala dependencias de npm y compila el frontend (no carga los datos de ejemplo; luego ejecuta `php artisan db:seed`).
 
-El proyecto funciona en Linux, macOS o Windows. En Windows es compatible con Laragon: clona el proyecto dentro de `C:\laragon\www`, inicia MariaDB/MySQL desde Laragon y ejecuta los comandos anteriores en su terminal.
+Notas de instalación:
+
+- `.env.example` viene con `DB_CONNECTION=sqlite` y las variables de MySQL comentadas; si usas MariaDB/MySQL, deja los valores del bloque anterior. `config/database.php` ya usa `utf8mb4` con `utf8mb4_unicode_ci` y modo estricto por defecto, sin ajustes extra.
+- No se necesita `php artisan storage:link`: la foto de perfil se guarda en la base de datos y los adjuntos de mensajes van a `storage/app/private/mensajes` y se descargan mediante un controlador.
+- Ajusta `APP_URL` a la URL local si lo necesitas (por ejemplo `http://localhost:8000` con `php artisan serve`). El correo usa `MAIL_MAILER=log`, así que los mensajes se registran en `storage/logs/laravel.log` y no se envían a un servidor SMTP.
+- En Linux/macOS, si el servidor no puede escribir en `storage/` o `bootstrap/cache/`, aplica `chmod -R ug+rwX storage bootstrap/cache` o ajusta el propietario de esas carpetas.
+
+El proyecto funciona en Linux, macOS o Windows. En Windows es compatible con Laragon o XAMPP: usa la carpeta `www` o `htdocs` correspondiente, inicia MariaDB/MySQL y ejecuta los comandos anteriores en la terminal del entorno; también funciona con PHP y Node instalados de forma nativa.
 
 ## Cuentas de demostración
 
